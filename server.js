@@ -42,7 +42,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ================= DATABASE =================
-const db = new sqlite3.Database(path.join(__dirname, 'alif.db'));
+const db = new sqlite3.Database('/tmp/alif.db');
 
 const run = (sql, params = []) =>
   new Promise((resolve, reject) =>
