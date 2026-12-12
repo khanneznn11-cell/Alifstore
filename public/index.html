@@ -158,38 +158,39 @@ body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
             </button>
         </div>
     </section>
-
         <!-- DRAG TO SPIN CAROUSEL -->
-        <div class="swiper mySwiper mt-6">
-            <div class="swiper-wrapper" id="gameSlides"></div>
-        </div>
-        <p class="text-center text-[11px] font-bold tracking-[0.3em] text-gray-500">DRAG TO SPIN</p>
+    <div class="swiper mySwiper mt-6">
+        <div class="swiper-wrapper" id="gameSlides"></div>
+    </div>
+    <p class="text-center text-[11px] font-bold tracking-[0.3em] text-gray-500 mt-2 mb-8">DRAG TO SPIN</p>
 
-        <section class="px-5 mt-6">
-            <div class="flex justify-between items-end mb-4">
-                <h3 class="text-xl font-bold"><i class="fa-solid fa-gamepad text-gray-400 mr-2"></i> What do you play?</h3>
-                <a href="#" class="text-blue-500 text-xs font-bold mb-1">See all</a>
-            </div>
-            <div id="gameFilter" class="flex gap-2 overflow-x-auto pb-3 mb-2"></div>
-            <div class="grid grid-cols-2 gap-4" id="userProductList"></div>
-        </section>
+    <section class="px-5 mt-6">
+        <div class="flex justify-between items-end mb-4">
+            <h3 class="text-xl font-bold"><i class="fa-solid fa-gamepad text-gray-400 mr-2"></i> What do you play?</h3>
+            <a href="#" class="text-blue-500 text-xs font-bold mb-1">See all</a>
         </div>
+        <div id="gameFilter" class="flex gap-2 overflow-x-auto pb-3 mb-2"></div>
+        <!-- YEH DABBA MISSING THA -->
+        <div class="grid grid-cols-2 gap-4" id="userProductList"></div>
+    </section>
+</div>
 
-        <div id="v-games" class="view hidden px-5 pt-6">
-            <h2 class="text-2xl font-extrabold mb-4"><i class="fa-solid fa-gamepad text-gray-400 mr-2"></i> All games/h2>
-            <div id="gamesGrid" class="grid grid-cols-2 gap-4"></div>
-        </div>
+<div id="v-games" class="view hidden px-5 pt-6">
+    <h2 class="text-2xl font-extrabold mb-4"><i class="fa-solid fa-gamepad text-gray-400 mr-2"></i> All games</h2>
+    <div id="gamesGrid" class="grid grid-cols-2 gap-4"></div>
+</div>
 
-        <div id="v-updates" class="view hidden px-5 pt-6">
-            <h2 class="text-2xl font-extrabold mb-4"><</h2>
-            <div id="updatesList"><i class="fa-solid fa-bullhorn text-gray-400 mr-2"></i> Updates</div>
-        </div>
+<div id="v-updates" class="view hidden px-5 pt-6">
+    <h2 class="text-2xl font-extrabold mb-4"><i class="fa-solid fa-bullhorn text-gray-400 mr-2"></i> Updates</h2>
+    <!-- YEH DABBA BHI MISSING THA -->
+    <div id="updatesList"></div>
+</div>
 
-        <div id="v-account" class="view hidden px-5 pt-6">
-            <h2 class="text-2xl font-extrabold mb-4"><i class="fa-solid fa-user text-gray-400 mr-2"></i> My account</h2>
-            <div id="accountBox"></div>
-        </div>
-
+<div id="v-account" class="view hidden px-5 pt-6">
+    <h2 class="text-2xl font-extrabold mb-4"><i class="fa-solid fa-user text-gray-400 mr-2"></i> My account</h2>
+    <div id="accountBox"></div>
+</div>
+        
         <!-- Premium Bottom Nav -->
 <nav class="bottom-nav glass-nav" style="position:fixed; bottom:15px; left:50%; transform:translateX(-50%); width:calc(100% - 30px); max-width:400px; display:flex; justify-content:space-around; padding:12px 10px; border-radius:35px; z-index:100;">
     <a href="#" class="nav-item active flex flex-col items-center gap-1 text-blue-400" data-view="home" onclick="showView('home');return false;">
