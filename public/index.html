@@ -111,24 +111,24 @@ body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
 
     <div id="mainWebsite">
       <!-- Premium Header -->
+<!-- Premium Header -->
 <header class="sticky top-3 z-50 mx-3 mt-3 px-5 py-3 rounded-full glass-nav flex justify-between items-center transition-all duration-300">
-    <div class="flex items-center gap-3">
-        <h1 class="m-0 text-2xl font-black tracking-tighter neon-text">ALIF<span class="text-white">STORE</span></h1>
-    </div>
-    <div class="flex items-center gap-4">
-        <button class="text-white/70 hover:text-white transition" aria-label="Search">
-            <i class="fa-solid fa-magnifying-glass text-lg"></i>
-        </button>
-        <div class="relative">
-            <button class="text-white/70 hover:text-white transition" aria-label="Cart">
-                <i class="fa-solid fa-cart-shopping text-lg"></i>
+    <div class="flex items-center justify-between w-full">
+        <h1 class="m-0 text-xl font-black tracking-tighter neon-text whitespace-nowrap">ALIF<span class="text-white">STORE</span></h1>
+        <div class="flex items-center gap-3 ml-2">
+            <button class="text-white/70 hover:text-white transition" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
             </button>
-            <span class="absolute -top-2 -right-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-lg">2</span>
+            <div class="relative">
+                <button class="text-white/70 hover:text-white transition" aria-label="Cart">
+                    <i class="fa-solid fa-cart-shopping text-lg"></i>
+                </button>
+                <span class="absolute -top-2 -right-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-lg">2</span>
+            </div>
+            <button id="authBtn" class="bg-white text-black px-4 py-1.5 rounded-full font-bold text-xs hover:scale-105 transition flex items-center gap-1">
+                <i class="fa-regular fa-user"></i> Log in
+            </button>
         </div>
-        <!-- Login Button -->
-        <button id="authBtn" class="bg-white text-black px-5 py-2 rounded-full font-bold text-sm hover:scale-105 transition flex items-center gap-2">
-            <i class="fa-regular fa-user"></i> Log in
-        </button>
     </div>
 </header>
 
@@ -143,7 +143,7 @@ body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
         
         <h2 class="text-[42px] font-black leading-[1.1] mb-4 text-white relative z-10">
             Instant keys for<br>
-            <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Free Fire</span> 🔥
+            <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Free Fire</span> <i class="fa-solid fa-fire text-orange-500 ml-2"></i>
         </h2>
         
         <p class="text-gray-400 text-[15px] leading-relaxed mb-8 max-w-sm relative z-10">
@@ -191,12 +191,25 @@ body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
             <div id="accountBox"></div>
         </div>
 
-        <nav class="bottom-nav">
-            <a href="#" class="nav-item active" data-view="home" onclick="showView('home');return false"><span class="nav-icon"><span class="ae" data-e="1f3e0">🏠</span></span><span>Home</span></a>
-            <a href="#" class="nav-item" data-view="games" onclick="showView('games');return false"><span class="nav-icon"><span class="ae" data-e="1f3ae">🎮</span></span><span>Games</span></a>
-            <a href="#" class="nav-item" data-view="updates" onclick="showView('updates');return false"><span class="nav-icon"><span class="ae" data-e="1f514">🔔</span></span><span>Updates</span></a>
-            <a href="#" class="nav-item" data-view="account" onclick="showView('account');return false"><span class="nav-icon"><span class="ae" data-e="1f464">👤</span></span><span>Account</span></a>
-        </nav>
+        <!-- Premium Bottom Nav -->
+<nav class="bottom-nav glass-nav" style="position:fixed; bottom:15px; left:50%; transform:translateX(-50%); width:calc(100% - 30px); max-width:400px; display:flex; justify-content:space-around; padding:12px 10px; border-radius:35px; z-index:100;">
+    <a href="#" class="nav-item active flex flex-col items-center gap-1 text-blue-400" data-view="home" onclick="showView('home');return false;">
+        <i class="fa-solid fa-house text-xl"></i>
+        <span class="text-[10px] font-bold">Home</span>
+    </a>
+    <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400 hover:text-white transition" data-view="games" onclick="showView('games');return false;">
+        <i class="fa-solid fa-gamepad text-xl"></i>
+        <span class="text-[10px] font-bold">Games</span>
+    </a>
+    <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400 hover:text-white transition" data-view="updates" onclick="showView('updates');return false;">
+        <i class="fa-solid fa-bell text-xl"></i>
+        <span class="text-[10px] font-bold">Updates</span>
+    </a>
+    <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400 hover:text-white transition" data-view="account" onclick="showView('account');return false;">
+        <i class="fa-solid fa-circle-user text-xl"></i>
+        <span class="text-[10px] font-bold">Account</span>
+    </a>
+</nav>
     </div>
               <!-- ================= ADMIN PANEL ================= -->
 <div id="adminPanel" style="display:none; position:fixed; inset:0; background:#0d0906; z-index:2000; padding:20px; overflow-y:auto;">
