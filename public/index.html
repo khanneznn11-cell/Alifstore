@@ -8,6 +8,15 @@
     <title>ALIFSTORE | Premium Cheats</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Awwwards Style) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    
+    
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -58,35 +67,98 @@
         @keyframes blink { 50% { border-color: transparent; } }
         .view.hidden { display: none; }
         @media (prefers-reduced-motion: reduce) { .typing-text { animation: none; } }
+        /* ===== PREMIUM AWWWARDS UI ===== */
+body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
+
+.btn-glow {
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6);
+    background-size: 200% auto;
+    color: white;
+    border-radius: 50px;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+    transition: 0.5s;
+    border: none;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.btn-glow:hover {
+    background-position: right center;
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.8);
+    transform: translateY(-2px);
+}
+
+.glass-nav {
+    background: rgba(15, 23, 42, 0.7) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.neon-text {
+    background: linear-gradient(to right, #00dbde, #fc00ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+    
+    
     </style>
 </head>
 <body class="antialiased">
 
     <div id="mainWebsite">
-        <header class="sticky top-3 z-50 mx-3 mt-3 px-4 py-1.5 rounded-full glass-pill flex justify-between items-center">
-            <div class="flex items-center gap-2">
-                <h1 class="m-0"><img id="siteLogo" src="" alt="ALIF STORE" class="h-14 w-auto block -my-2"></h1>
-            </div>
-            <div class="flex items-center gap-3">
-                <button class="text-xl" aria-label="Search"><span class="ae" data-e="1f50d">🔍</span></button>
-                <div class="relative">
-                    <button class="text-xl" aria-label="Cart"><span class="ae" data-e="1f6d2">🛒</span></button>
-                    <span class="absolute -top-1 -right-2 bg-blue-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full">2</span>
-                </div>
-                <button id="authBtn" class="btn-outline-custom px-4 py-1.5 text-sm flex items-center gap-2" onclick="openModal('loginModal')">Log in</button>
-            </div>
-        </header>
-        <div id="v-home" class="view">
+      <!-- Premium Header -->
+<header class="sticky top-3 z-50 mx-3 mt-3 px-5 py-3 rounded-full glass-nav flex justify-between items-center transition-all duration-300">
+    <div class="flex items-center gap-3">
+        <h1 class="m-0 text-2xl font-black tracking-tighter neon-text">ALIF<span class="text-white">STORE</span></h1>
+    </div>
+    <div class="flex items-center gap-4">
+        <button class="text-white/70 hover:text-white transition" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+        </button>
+        <div class="relative">
+            <button class="text-white/70 hover:text-white transition" aria-label="Cart">
+                <i class="fa-solid fa-cart-shopping text-lg"></i>
+            </button>
+            <span class="absolute -top-2 -right-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-lg">2</span>
+        </div>
+        <!-- Login Button -->
+        <button id="authBtn" class="bg-white text-black px-5 py-2 rounded-full font-bold text-sm hover:scale-105 transition flex items-center gap-2">
+            <i class="fa-regular fa-user"></i> Log in
+        </button>
+    </div>
+</header>
 
-        <section class="px-5 pt-8 pb-4">
-            <p class="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 text-cyan-400 text-xs font-bold px-3 py-1 rounded-full mb-4"><span class="ae" data-e="26a1">⚡</span> Delivered in under 60 seconds</p>
-            <h2 class="text-[38px] font-extrabold leading-[1.1] mb-4 text-white">Instant keys for <br><span id="typeGame" class="typing-text">PUBG Mobile</span> <span class="ae" data-e="1f525">🔥</span></h2>
-            <p class="text-gray-400 text-[15px] leading-relaxed mb-8">Pick a game, pay with USDT or UPI, and your key arrives the moment payment confirms. Every key comes with setup notes and 24/7 chat support.</p>
-            <div class="flex gap-3">
-                <button class="btn-gradient px-6 py-3 text-sm flex-1">How to order</button>
-                <button class="btn-outline-custom px-6 py-3 text-sm flex-1">Browse keys</button>
-            </div>
-        </section>
+<div id="v-home" class="view">
+    <!-- Hero Section -->
+    <section class="px-5 pt-12 pb-6 relative">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-purple-600/30 blur-[100px] rounded-full pointer-events-none"></div>
+        
+        <p class="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold px-4 py-1.5 rounded-full mb-6">
+            <i class="fa-solid fa-bolt"></i> Delivered in under 60 seconds
+        </p>
+        
+        <h2 class="text-[42px] font-black leading-[1.1] mb-4 text-white relative z-10">
+            Instant keys for<br>
+            <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Free Fire</span> 🔥
+        </h2>
+        
+        <p class="text-gray-400 text-[15px] leading-relaxed mb-8 max-w-sm relative z-10">
+            Pick a game, pay with USDT or UPI, and your key arrives the moment payment confirms.
+        </p>
+        
+        <div class="flex gap-4 relative z-10">
+            <button class="btn-glow px-8 py-3.5 flex-1 text-sm shadow-xl">
+                How to order
+            </button>
+            <button class="bg-white/5 border border-white/10 text-white px-8 py-3.5 rounded-full font-bold text-sm hover:bg-white/10 transition flex-1">
+                Browse keys
+            </button>
+        </div>
+    </section>
 
         <!-- DRAG TO SPIN CAROUSEL -->
         <div class="swiper mySwiper mt-6">
