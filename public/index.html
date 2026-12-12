@@ -68,47 +68,15 @@
         .view.hidden { display: none; }
         @media (prefers-reduced-motion: reduce) { .typing-text { animation: none; } }
         /* ===== PREMIUM AWWWARDS UI ===== */
-body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
-
-.btn-glow {
-    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6);
-    background-size: 200% auto;
-    color: white;
-    border-radius: 50px;
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
-    transition: 0.5s;
-    border: none;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-.btn-glow:hover {
-    background-position: right center;
-    box-shadow: 0 0 25px rgba(139, 92, 246, 0.8);
-    transform: translateY(-2px);
-}
-
-.glass-nav {
-    background: rgba(15, 23, 42, 0.7) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-}
-
-.neon-text {
-    background: linear-gradient(to right, #00dbde, #fc00ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-    
-    
+        /* ===== PREMIUM AWWWARDS UI ===== */
+        body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
+        .btn-glow { background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6); background-size: 200% auto; color: white; border-radius: 50px; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); transition: 0.5s; border: none; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-glow:hover { background-position: right center; box-shadow: 0 0 25px rgba(139, 92, 246, 0.8); transform: translateY(-2px); }
+        .glass-nav { background: rgba(15, 23, 42, 0.7) !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .neon-text { background: linear-gradient(to right, #00dbde, #fc00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; letter-spacing: 1px; }
     </style>
 </head>
 <body class="antialiased">
-
     <div id="mainWebsite">
 <!-- Premium Header -->
 <header class="sticky top-3 z-50 mx-3 mt-3 px-5 py-3 rounded-full glass-nav flex justify-between items-center transition-all duration-300">
@@ -254,7 +222,6 @@ body { font-family: 'Outfit', sans-serif !important; background: #0f172a; }
     
       </div>
         
-    </div>
 
     <!-- Login/Register Modal -->
     <div class="modal-overlay" id="loginModal">
@@ -672,7 +639,6 @@ const LOGO = {
         }
 
         window.addEventListener('load', () => {
-    try { startTyping(); } catch(e) { console.error("Typing Error:", e); }
     try { renderGames(); } catch(e) { console.error("Carousel Error:", e); }
     try { renderProducts(); } catch(e) { console.error("Products Error:", e); }
     try { renderGamesView(); } catch(e) { console.error("Games View Error:", e); }
