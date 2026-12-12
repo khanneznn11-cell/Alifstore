@@ -386,25 +386,32 @@ const LOGO = {
         };
 
         // ================= CAROUSEL =================
-        function renderGames() {
-            document.getElementById('gameSlides').innerHTML = GAMES.map((g, i) => {
-                const list = products.filter(x => x.game === g.name); const p = list.length ? { price: Math.min(...list.map(x => x.price)) } : null;
-                return `
-                <div class="swiper-slide">
-                    ${g.img ? `<img src="${g.img}" alt="${g.name}" />` : `<div class="w-full h-full grid place-items-center text-6xl font-extrabold bg-gradient-to-br from-blue-700 to-cyan-500">${g.name[0]}</div>`}
-                    <span class="slide-num">${String(i + 1).padStart(2, '0')}</span>
-                    <div class="slide-info">
-                        <div class="slide-title">${g.name}</div>
-                        ${p ? `<div class="slide-price">${list.length} cheats · From $${Number(p.price).toFixed(2)}</div>` : ''}
-                    </div>
-                </div>`;
-            }).join('');
-            new Swiper('.mySwiper', {
-                effect: 'coverflow', grabCursor: true, centeredSlides: true, slidesPerView: 'auto', loop: true,
-                coverflowEffect: { rotate: 35, stretch: 0, depth: 120, modifier: 1, slideShadows: false }
-            });
-        }
-
+         function renderGames() {
+    const container = document.getElementById('gameSlides');
+    if (!container) return;
+    container.innerHTML = GAMES.map((g, i) => {
+        const list = products.filter(x => x.game === g.name);
+        return `
+            <div class="swiper-slide">
+                <div class="w-full h-full grid place-items-center bg-gradient-to-br from-blue-600 to-cyan-500 text-white font-bold text-lg">${g.name[0]}</div>
+                <div class="slide-num">${String(i+1).padStart(2, '0')}</div>
+                <div class="slide-info">
+                    <div class="slide-title">${g.name}</div>
+                    <div class="slide-price">${list.length} items</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    // Swiper ko safely initialize karo
+    if (typeof Swiper !== 'undefined') {
+        new Swiper('.mySwiper', {
+            effect: 'coverflow', grabCursor: true, centeredSlides: true, slidesPerView: 'auto', loop: true, 
+            coverflowEffect: { rotate: 35, stretch: 0, depth: 120, modifier: 1, slideShadows: false }
+        });
+    }
+}   
+        
         // ================= AUTH =================
         function openModal(id) { document.getElementById(id).classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
@@ -449,17 +456,34 @@ const LOGO = {
 
         // ================= PRODUCTS & CHECKOUT =================
         function renderProducts() {
-            const games = ['All', ...new Set(products.map(p => p.game || 'Other'))];
-            document.getElementById('gameFilter').innerHTML = games.map(g => `<button onclick="activeGame='${g}';renderProducts()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${g === activeGame ? 'bg-blue-500 border-blue-500 text-white' : 'border-[#334155] text-gray-300'}">${g}</button>`).join('');
-            const list = products.filter(p => activeGame === 'All' || (p.game || 'Other') === activeGame);
-            document.getElementById('userProductList').innerHTML = list.map(p => `
-                <div class="product-card">
-                    <div class="product-icon">${tile(p, 'w-full h-full object-cover')}</div>
-                    <h4 class="text-sm font-bold text-white leading-tight">${p.name}</h4>
-                    <p class="text-[11px] text-gray-400 mb-1">${p.game || ''}</p>
-                    <p class="text-[12px] text-blue-400 font-bold mb-3">From $${Number(p.price).toFixed(2)} · ₹${Math.round(p.price * USD_TO_INR)}</p>
-                    <button class="btn-gradient w-full py-2 text-xs mt-auto" onclick="checkAuthAndBuy('${p.id}')">Buy Now</button>
-                </div>`).join('');
+    const filterContainer = document.getElementById('gameFilter');
+    const listContainer = document.getElementById('userProductList');
+    if (!filterContainer || !listContainer) return;
+
+    const games = ['All', ...new Set(products.map(p => p.game || 'Other'))];
+    filterContainer.innerHTML = games.map(g => `<button onclick="activeGame='${g}';renderProducts()" class="px-4 py-2 rounded-lg font-bold text-sm ${activeGame === g ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-300'}">${g}</button>`).join('');
+
+    const list = products.filter(p => activeGame === 'All' || (p.game || 'Other') === activeGame);
+    
+    if (list.length === 0) {
+        listContainer.innerHTML = '<p class="text-gray-400 col-span-2 text-center py-4">No products found.</p>';
+        return;
+    }
+
+    listContainer.innerHTML = list.map(p => {
+        // Price safely nikaalo
+        const price = p.plans && p.plans.length > 0 ? p.plans[0].usd : 0;
+        
+        return `
+            <div class="product-card">
+                <div class="product-icon">${p.name[0]}</div>
+                <h4 class="text-sm font-bold text-white leading-tight">${p.name}</h4>
+                <p class="text-[11px] text-gray-400 mb-1">${p.game || 'Other'}</p>
+                <p class="text-[12px] text-blue-400 font-bold mb-3">From $${Number(price).toFixed(2)}</p>
+                <button class="btn-gradient w-full py-2 text-xs mt-auto" onclick="checkAuthAndBuy('${p.id}')">Buy Now</button>
+            </div>
+        `;
+    }).join('');
         }
 
         function checkAuthAndBuy(id) {
