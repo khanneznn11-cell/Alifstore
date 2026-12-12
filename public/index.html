@@ -672,13 +672,13 @@ const LOGO = {
         }
 
         window.addEventListener('load', () => {
-    startTyping(); 
-    renderGames();       // Yeh Carousel load karega
-    renderProducts();    // Yeh Products load karega
-    renderGamesView(); 
-    renderUpdates(); 
-    updateHeaderAuth();  // Yeh Login button check karega
-    animateEmoji();
+    try { startTyping(); } catch(e) { console.error("Typing Error:", e); }
+    try { renderGames(); } catch(e) { console.error("Carousel Error:", e); }
+    try { renderProducts(); } catch(e) { console.error("Products Error:", e); }
+    try { renderGamesView(); } catch(e) { console.error("Games View Error:", e); }
+    try { renderUpdates(); } catch(e) { console.error("Updates Error:", e); }
+    try { updateHeaderAuth(); } catch(e) { console.error("Auth Error:", e); }
+    try { animateEmoji(); } catch(e) { console.error("Emoji Error:", e); }
 });
     </script>
 </body>
