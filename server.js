@@ -4,53 +4,38 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const path = require('path');
+const cors = require('cors');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ==========================================
-// YAHAN APNA ADMIN EMAIL AUR PASSWORD SET KARO
+// ADMIN DETAILS
 const ADMIN_EMAIL = 'ahmadkhan7676@gmail.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Areeb@76767676';
-const TRC20_ADDRESS = 'TEGK3Q1Wk9gaaynCaBVVnuj9vTwXpkWLPQ';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Areeb@76767676'; 
 // ==========================================
 
-// Official Tether USDT (TRC20) contract. Only transfers of THIS token count as payment,
-// otherwise anyone could create a fake "USDT" token and send it to your wallet.
+// ==========================================
+// PAYMENT CONFIG (Tumhara Purana System)
+const TRC20_ADDRESS = 'TEGK3Q1Wk9gaaynCaBVVnuj9vTwXpkWLPQ';
 const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 const USDT_DECIMALS = 6;
-const MAX_TX_AGE_HOURS = 24; // reject old transactions found on your wallet's history
-
-// Set JWT_SECRET in your hosting environment. Without it a random secret is used,
-// so everyone gets logged out when the server restarts.
-const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('hex');
-if (!process.env.JWT_SECRET) {
-  console.warn('WARNING: JWT_SECRET not set, using a temporary secret (logins reset on restart)');
-}
+const MAX_TX_AGE_HOURS = 24; 
 const TRONSCAN_API_KEY = process.env.TRONSCAN_API_KEY || '';
+// ==========================================
 
-// Prices are always taken from this list, never from the browser
-const PRODUCTS = [
-  { id: 1, name: 'Elden Ring', price: 59.99 },
-  { id: 2, name: 'Cyberpunk 2077', price: 39.99 },
-  { id: 3, name: 'Red Dead Redemption 2', price: 29.99 },
-  { id: 4, name: 'EA Sports FC 25', price: 49.99 },
-  { id: 5, name: 'Minecraft Java Edition', price: 26.95 },
-];
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('hex');
 
+app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ================= DATABASE =================
 const db = new sqlite3.Database('/tmp/alif.db');
 
-const run = (sql, params = []) =>
-  new Promise((resolve, reject) =>
-    db.run(sql, params, function (err) { err ? reject(err) : resolve(this); }));
-const get = (sql, params = []) =>
-  new Promise((resolve, reject) => db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row))));
-const all = (sql, params = []) =>
-  new Promise((resolve, reject) => db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
+const run = (sql, params = []) => new Promise((resolve, reject) => db.run(sql, params, function (err) { err ? reject(err) : resolve(this); }));
+const get = (sql, params = []) => new Promise((resolve, reject) => db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row))));
+const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
 
 async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS users (
@@ -60,6 +45,7 @@ async function initDb() {
     isAdmin INTEGER NOT NULL DEFAULT 0
   )`);
 
+  // Orders table mein txid column wapas add kiya
   await run(`CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL,
@@ -71,15 +57,10 @@ async function initDb() {
     date TEXT
   )`);
 
-  // Older alif.db files may be missing these columns
-  const cols = (await all('PRAGMA table_info(orders)')).map((c) => c.name);
-  if (!cols.includes('txid')) await run('ALTER TABLE orders ADD COLUMN txid TEXT');
-  if (!cols.includes('date')) await run('ALTER TABLE orders ADD COLUMN date TEXT');
-
-  // One order per transaction, case-insensitive (blocks reusing a TXID in UPPERCASE)
+  // Ensure one TXID can only be used once
   await run('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_txid ON orders (lower(txid))');
 
-  // Default admin
+  // Default Admin Setup
   const adminEmail = ADMIN_EMAIL.toLowerCase();
   const admin = await get('SELECT id FROM users WHERE lower(email) = ?', [adminEmail]);
   if (!admin) {
@@ -92,17 +73,7 @@ async function initDb() {
 }
 
 // ================= HELPERS =================
-// Sends async errors to the error handler instead of crashing the server
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
-const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
-const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-function findProduct({ productId, productName }) {
-  return PRODUCTS.find(
-    (p) => (productId !== undefined && p.id === Number(productId)) ||
-           (productName && p.name === String(productName).trim())
-  );
-}
 
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'] || '';
@@ -121,59 +92,45 @@ function isAdmin(req, res, next) {
   next();
 }
 
-// ================= AUTH =================
+// ================= AUTH ROUTES =================
 app.post('/api/register', wrap(async (req, res) => {
-  const email = normalizeEmail(req.body.email);
+  const email = req.body.email.toLowerCase();
   const password = String(req.body.password || '');
-
-  if (!isValidEmail(email)) return res.status(400).json({ error: 'Invalid email' });
-  if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+  if (!email || password.length < 6) return res.status(400).json({ error: 'Invalid email or password too short' });
 
   const existing = await get('SELECT id FROM users WHERE lower(email) = ?', [email]);
   if (existing) return res.status(400).json({ error: 'Email already exists' });
 
   const hash = await bcrypt.hash(password, 10);
-  try {
-    await run('INSERT INTO users (email, password) VALUES (?, ?)', [email, hash]);
-  } catch (err) {
-    if (err.code === 'SQLITE_CONSTRAINT') return res.status(400).json({ error: 'Email already exists' });
-    throw err;
-  }
+  await run('INSERT INTO users (email, password) VALUES (?, ?)', [email, hash]);
   res.json({ message: 'Registered successfully' });
 }));
 
 app.post('/api/login', wrap(async (req, res) => {
-  const email = normalizeEmail(req.body.email);
+  const email = req.body.email.toLowerCase();
   const password = String(req.body.password || '');
-  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
 
   const user = await get('SELECT * FROM users WHERE lower(email) = ?', [email]);
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
-  const admin = user.isAdmin === 1;
-  const token = jwt.sign({ email: user.email, isAdmin: admin }, JWT_SECRET, { expiresIn: '7d' });
-  res.json({ token, email: user.email, isAdmin: admin });
+  const token = jwt.sign({ email: user.email, isAdmin: user.isAdmin === 1 }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, email: user.email, isAdmin: user.isAdmin === 1 });
 }));
 
-// ================= PRODUCTS =================
-app.get('/api/products', (req, res) => res.json(PRODUCTS));
-
-// ================= TXID VERIFICATION =================
+// ================= PAYMENT SYSTEM (TXID VERIFICATION) =================
 app.post('/api/verify-txid', authenticateToken, wrap(async (req, res) => {
   const txid = String(req.body.txid || '').trim().toLowerCase();
+  const { productName, price } = req.body;
+
   if (!/^[0-9a-f]{64}$/.test(txid)) {
     return res.status(400).json({ error: 'Invalid TXID. It should be 64 characters (0-9, a-f).' });
   }
 
-  const product = findProduct(req.body);
-  if (!product) return res.status(404).json({ error: 'Product not found' });
-
   const used = await get('SELECT id FROM orders WHERE lower(txid) = ?', [txid]);
   if (used) return res.status(400).json({ error: 'This TXID has already been used!' });
 
-  // TronScan API call
   let data;
   try {
     const headers = TRONSCAN_API_KEY ? { 'TRON-PRO-API-KEY': TRONSCAN_API_KEY } : {};
@@ -188,10 +145,8 @@ app.post('/api/verify-txid', authenticateToken, wrap(async (req, res) => {
     return res.status(502).json({ error: 'Blockchain check failed. Please try again in a minute.' });
   }
 
-  // Unknown hashes come back as an empty object
   if (!data || !data.hash) return res.status(400).json({ error: 'Transaction not found' });
 
-  // A failed transaction can still list the transfer it tried to make, so check all of these
   if (data.contractRet !== 'SUCCESS' || data.revert === true) {
     return res.status(400).json({ error: 'Invalid or failed transaction' });
   }
@@ -204,7 +159,6 @@ app.post('/api/verify-txid', authenticateToken, wrap(async (req, res) => {
     return res.status(400).json({ error: `Transaction is older than ${MAX_TX_AGE_HOURS} hours` });
   }
 
-  // Only real USDT sent to our wallet counts
   const payments = (data.trc20TransferInfo || []).filter(
     (t) =>
       t.contract_address === USDT_CONTRACT &&
@@ -213,28 +167,28 @@ app.post('/api/verify-txid', authenticateToken, wrap(async (req, res) => {
       (t.status === undefined || t.status === 0) &&
       /^\d+$/.test(String(t.amount_str))
   );
+  
   if (payments.length === 0) {
     return res.status(400).json({ error: 'No USDT (TRC20) payment to our address found in this transaction' });
   }
 
-  // Compare in the token's smallest unit to avoid decimal rounding problems
+  // Check amount (Compare in smallest unit)
   const received = payments.reduce((sum, t) => sum + BigInt(t.amount_str), 0n);
-  const required = BigInt(Math.round(product.price * 10 ** USDT_DECIMALS));
+  const required = BigInt(Math.round(price * 10 ** USDT_DECIMALS)); // User's frontend price
+  
   if (received < required) {
     const sent = Number(received) / 10 ** USDT_DECIMALS;
-    return res.status(400).json({ error: `Insufficient amount. Sent: $${sent}, required: $${product.price}` });
+    return res.status(400).json({ error: `Insufficient amount. Sent: $${sent}, required: $${price}` });
   }
 
-  // Save to DB (Paid)
   const dateNow = new Date().toLocaleDateString('en-GB');
   try {
-    const result = await run(
+    await run(
       `INSERT INTO orders (email, productName, price, txid, status, date) VALUES (?, ?, ?, ?, 'Paid', ?)`,
-      [req.user.email, product.name, product.price, txid, dateNow]
+      [req.user.email, productName, price, txid, dateNow]
     );
-    res.json({ message: 'Payment Auto-Verified!', orderId: result.lastID });
+    res.json({ message: 'Payment Auto-Verified!' });
   } catch (err) {
-    // Two requests with the same TXID at the same moment: the unique index stops the second one
     if (err.code === 'SQLITE_CONSTRAINT') {
       return res.status(400).json({ error: 'This TXID has already been used!' });
     }
@@ -242,27 +196,24 @@ app.post('/api/verify-txid', authenticateToken, wrap(async (req, res) => {
   }
 }));
 
+// ================= USER ORDERS =================
 app.get('/api/my-orders', authenticateToken, wrap(async (req, res) => {
   const rows = await all('SELECT * FROM orders WHERE email = ? ORDER BY id DESC', [req.user.email]);
   res.json(rows);
 }));
 
-// ================= ADMIN =================
+// ================= ADMIN ROUTES =================
 app.get('/api/admin/orders', authenticateToken, isAdmin, wrap(async (req, res) => {
   const rows = await all(`SELECT * FROM orders WHERE status = 'Paid' ORDER BY id DESC`);
   res.json(rows);
 }));
 
 app.post('/api/admin/deliver', authenticateToken, isAdmin, wrap(async (req, res) => {
-  const { orderId } = req.body;
-  const keyText = String(req.body.keyText || '').trim();
-  if (!orderId || !keyText) return res.status(400).json({ error: 'orderId and keyText are required' });
+  const { orderId, keyText } = req.body;
+  if (!orderId || !keyText) return res.status(400).json({ error: 'orderId and keyText required' });
 
-  const result = await run(
-    `UPDATE orders SET status = 'Delivered', keyText = ? WHERE id = ? AND status = 'Paid'`,
-    [keyText, orderId]
-  );
-  if (result.changes === 0) return res.status(404).json({ error: 'Paid order not found' });
+  const result = await run(`UPDATE orders SET status = 'Delivered', keyText = ? WHERE id = ? AND status = 'Paid'`, [keyText, orderId]);
+  if (result.changes === 0) return res.status(404).json({ error: 'Order not found or already delivered' });
   res.json({ message: 'Key Delivered!' });
 }));
 
@@ -277,4 +228,8 @@ app.use((err, req, res, next) => {
 initDb()
   .then(() => app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
-}));
+  }))
+  .catch(err => {
+    console.error("Database init failed:", err);
+    process.exit(1);
+  });
