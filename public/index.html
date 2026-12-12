@@ -126,17 +126,48 @@
             <a href="#" class="nav-item" data-view="account" onclick="showView('account');return false"><span class="nav-icon"><span class="ae" data-e="1f464">👤</span></span><span>Account</span></a>
         </nav>
     </div>
+              <!-- ================= ADMIN PANEL ================= -->
+<div id="adminPanel" style="display:none; position:fixed; inset:0; background:#0d0906; z-index:2000; padding:20px; overflow-y:auto;">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-extrabold text-white">👑 Admin Panel</h1>
+        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg font-bold text-sm">Logout</button>
+    </div>
+    <div class="bg-surface border border-custom p-5 rounded-xl mb-5">
+        <h3 class="text-lg font-bold text-white mb-3">Pending Orders</h3>
+        <div id="adminPendingOrders" style="display:flex; flex-direction:column; gap:15px;"></div>
+    </div>
+</div>
 
-    <!-- ADMIN PANEL -->
-    <div id="adminPanel" style="display:none; padding: 20px; min-height: 100vh;">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-extrabold text-white">👑 Admin Panel</h1>
-            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg font-bold text-sm">Logout</button>
+<!-- ================= LOGIN / REGISTER MODAL ================= -->
+<div class="modal-overlay" id="loginModal">
+    <div class="modal-box" style="position:relative;">
+        <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
+        <h3 id="authTitle" class="text-xl font-bold mb-5 text-center text-white">Log in</h3>
+        
+        <!-- Error Message Box -->
+        <div id="authError" class="hidden text-red-500 text-sm mb-3 text-center" style="background:rgba(239,68,68,0.1); padding:10px; border-radius:8px;"></div>
+        
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="authEmail" placeholder="you@email.com">
         </div>
-        <div class="bg-surface border border-custom p-5 rounded-xl mb-5">
-            <h3 class="text-lg font-bold text-white mb-3">Pending Orders</h3>
-            <div id="adminPendingOrders"></div>
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="authPass" placeholder="••••••••">
         </div>
+        
+        <button onclick="handleAuth()" class="btn-gradient w-full py-3 text-sm mb-4">Continue</button>
+        
+        <p class="text-center text-xs text-gray-400">
+            <span id="authToggleText">Don't have an account?</span> 
+            <a href="#" onclick="toggleAuthMode(event)" id="authToggleBtn" class="text-blue-400 font-bold ml-1">Register</a>
+        </p>
+    </div>
+</div>
+             
+
+    
+      </div>
         
     </div>
 
@@ -275,7 +306,7 @@ const LOGO = {
 
         // ================= LOCAL STORAGE DATABASE =================
         // ================= BACKEND =================
-        const API_BASE = ''; // your backend URL if it is on another domain
+        const API_BASE = "https://alifstore.onrender.com";
         let token = localStorage.getItem('alif_token');
         let isAdmin = localStorage.getItem('alif_admin') === 'true';
         let currentUser = token ? { email: localStorage.getItem('alif_email') || '' } : null;
