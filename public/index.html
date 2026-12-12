@@ -672,8 +672,14 @@ const LOGO = {
         }
 
         window.addEventListener('load', () => {
-            startTyping(); renderGamesView(); renderUpdates(); animateEmoji();
-        });
+    startTyping(); 
+    renderGames();       // Yeh Carousel load karega
+    renderProducts();    // Yeh Products load karega
+    renderGamesView(); 
+    renderUpdates(); 
+    updateHeaderAuth();  // Yeh Login button check karega
+    animateEmoji();
+});
     </script>
 </body>
 </html>
