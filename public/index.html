@@ -1,242 +1,494 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ALIFSTORE | Premium Cheats</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
     <style>
-        body { font-family: 'Outfit', sans-serif !important; background: #050505; overflow-x: hidden; }
+        body { font-family: 'Outfit', sans-serif !important; background: #050505; color: #fff; overflow-x: hidden; }
+        .glass-nav { background: rgba(15, 23, 42, 0.7) !important; backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .btn-glow { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: white; border-radius: 8px; font-weight: 800; border: none; transition: 0.3s; }
+        .btn-glow:hover { box-shadow: 0 0 15px rgba(139, 92, 246, 0.8); transform: translateY(-2px); }
+        .product-card { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; transition: 0.3s; }
+        .product-card:hover { border-color: #8b5cf6; transform: translateY(-3px); }
         
-        /* Scrolling Marquee (Latest Trend) */
-        @keyframes marquee {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-            display: inline-flex;
-            animation: marquee 20s linear infinite;
-        }
-        .marquee-container {
-            overflow: hidden;
-            white-space: nowrap;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
-            padding: 8px 0;
-        }
-
-        /* Magic UI Style Glowing Button */
-        .btn-glow {
-            position: relative;
-            background: #1e293b;
-            color: white;
-            border-radius: 8px;
-            font-weight: 800;
-            transition: 0.3s;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .btn-glow::before {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
-            background-size: 400%;
-            border-radius: 10px;
-            z-index: -1;
-            animation: glowing 20s linear infinite;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .btn-glow:hover::before { opacity: 1; }
-        @keyframes glowing {
-            0% { background-position: 0 0; }
-            50% { background-position: 400% 0; }
-            100% { background-position: 0 0; }
-        }
-
-        /* Aceternity Style Glass Card */
-        .glass-card {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            transition: all 0.3s ease;
-        }
-        .glass-card:hover {
-            border-color: rgba(139, 92, 246, 0.5);
-            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
-        }
-
-        /* Swiper (Drag Carousel) */
-        .swiper { width: 100%; padding: 20px 0; }
-        .swiper-slide { width: 120px; height: 160px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
-        .swiper-slide-active { border: 2px solid #8b5cf6; box-shadow: 0 0 20px rgba(139, 92, 246, 0.5); }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { display: inline-flex; animation: marquee 20s linear infinite; }
+        .marquee-container { overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, #3b82f6, #8b5cf6); padding: 6px 0; font-size: 12px; font-weight: bold; }
         
-        /* Modals */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); z-index: 999; display: none; align-items: center; justify-content: center; padding: 20px;}
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); z-index: 999; display: none; align-items: center; justify-content: center; padding: 15px; }
         .modal-overlay.active { display: flex; }
-        .modal-box { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; max-width: 400px; padding: 25px; position: relative; }
-        .close-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+        .modal-box { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; width: 100%; max-width: 400px; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto;}
+        .close-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+        .input-box { width: 100%; padding: 10px; background: #000; border: 1px solid #333; border-radius: 8px; color: #fff; outline: none; margin-bottom: 10px; }
+        
+        .swiper { width: 100%; padding: 15px 0; }
+        .swiper-slide { width: 120px; height: 160px; border-radius: 12px; overflow: hidden; border: 1px solid #333; }
+        .swiper-slide-active { border: 2px solid #8b5cf6; }
         
         .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .admin-tab { display: none; }
+        .admin-tab.active { display: block; }
+        .hidden { display: none !important; }
     </style>
 </head>
-    <body class="antialiased text-white">
+<body>
 
-    <!-- Top Live Marquee (Latest Drag/Scroll Effect) -->
-    <div class="marquee-container text-xs font-bold text-white">
+    <!-- Live Ticker -->
+    <div class="marquee-container text-white">
         <div class="animate-marquee">
             <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Delivery</span>
             <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
-            <span class="mx-4"><i class="fa-solid fa-gamepad"></i> 15+ Games Supported</span>
+            <span class="mx-4"><i class="fa-solid fa-fire"></i> Best Prices</span>
             <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Delivery</span>
             <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
-            <span class="mx-4"><i class="fa-solid fa-gamepad"></i> 15+ Games Supported</span>
         </div>
     </div>
 
-    <div id="mainWebsite">
-        <!-- Header -->
-        <header class="sticky top-2 z-50 mx-3 mt-2 px-4 py-3 rounded-full glass-card flex justify-between items-center">
-            <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 tracking-tighter">ALIFSTORE</h1>
-            <div class="flex items-center gap-3">
-                <button id="authBtn" class="bg-white text-black px-4 py-1.5 rounded-full font-bold text-xs hover:scale-105 transition flex items-center gap-1">
-                    <i class="fa-regular fa-user"></i> Log in
-                </button>
-            </div>
-        </header>
-
-        <!-- Hero Section -->
-        <section class="px-5 pt-8 pb-4 text-center">
-            <h2 class="text-[32px] font-black leading-tight mb-2">
-                Premium Cheats for<br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Pro Players</span>
-            </h2>
-            
-            <!-- Video Button (Video kaise lagayein) -->
-            <button onclick="openVideoModal()" class="mt-4 flex items-center justify-center gap-2 mx-auto text-sm font-bold text-gray-300 hover:text-white transition">
-                <i class="fa-solid fa-circle-play text-2xl text-purple-500"></i> Watch Gameplay Proof
+    <!-- Header -->
+    <header class="sticky top-0 z-50 px-4 py-3 glass-nav flex justify-between items-center">
+        <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="showView('home')">ALIFSTORE</h1>
+        <div class="flex items-center gap-3">
+            <button id="navAdminBtn" class="hidden bg-red-600 text-white px-3 py-1 rounded text-xs font-bold" onclick="showView('admin')">Admin</button>
+            <button id="navProfileBtn" class="hidden text-sm font-bold flex items-center gap-2" onclick="showView('profile')">
+                <img id="navAvatar" src="https://ui-avatars.com/api/?name=U&background=8b5cf6&color=fff" class="w-8 h-8 rounded-full border border-purple-500">
             </button>
-        </section>
+            <button id="navLoginBtn" class="bg-white text-black px-4 py-1.5 rounded-full font-bold text-xs" onclick="openModal('loginModal')">Log in</button>
+        </div>
+    </header>
 
-        <!-- Drag Carousel (Swiper) -->
+    <!-- MAIN VIEW (HOME) -->
+    <div id="view-home" class="view px-4 pt-4">
+        <!-- Hero -->
+        <div class="text-center mb-4">
+            <h2 class="text-2xl font-black mb-1">Premium Cheats</h2>
+            <button onclick="openModal('videoModal')" class="text-xs text-purple-400 font-bold"><i class="fa-solid fa-play"></i> Watch Gameplay Proof</button>
+        </div>
+
+        <!-- Carousel -->
         <div class="swiper mySwiper">
-            <div class="swiper-wrapper" id="gameSlides">
-                <!-- JavaScript will load draggable images here -->
+            <div class="swiper-wrapper" id="gameSlides"></div>
+        </div>
+
+        <!-- Filter & Products -->
+        <div class="flex overflow-x-auto gap-2 pb-2 hide-scrollbar mb-2" id="gameFilter"></div>
+        <div class="grid grid-cols-2 gap-3 pb-20" id="productList"></div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="view-profile" class="view hidden px-4 pt-4 pb-20">
+        <div class="glass-card p-4 rounded-xl text-center mb-4">
+            <img id="profilePic" src="" class="w-20 h-20 rounded-full mx-auto mb-2 border-2 border-purple-500">
+            <h3 id="profileName" class="text-lg font-bold">User Name</h3>
+            <p id="profileEmail" class="text-xs text-gray-400 mb-3">email@test.com</p>
+            <button class="btn-glow px-4 py-1 text-xs" onclick="openModal('editProfileModal')">Edit Profile</button>
+        </div>
+        <h3 class="text-lg font-bold mb-2">My Orders</h3>
+        <div id="myOrdersList" class="flex flex-col gap-2"></div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="view-admin" class="view hidden px-4 pt-4 pb-20">
+        <h2 class="text-xl font-bold mb-3 text-red-500">Admin Dashboard</h2>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+            <div class="bg-gray-900 p-3 rounded text-center border border-gray-700">
+                <p class="text-2xl font-bold text-blue-400" id="statVisits">0</p><p class="text-xs">Visitors</p>
+            </div>
+            <div class="bg-gray-900 p-3 rounded text-center border border-gray-700">
+                <p class="text-2xl font-bold text-green-400" id="statSales">0</p><p class="text-xs">Sales</p>
+            </div>
+            <div class="bg-gray-900 p-3 rounded text-center border border-gray-700">
+                <p class="text-2xl font-bold text-yellow-400" id="statUsers">0</p><p class="text-xs">Total Users</p>
+            </div>
+            <div class="bg-gray-900 p-3 rounded text-center border border-gray-700">
+                <p class="text-2xl font-bold text-purple-400" id="statOnline">0</p><p class="text-xs">Online Now</p>
             </div>
         </div>
 
-        <!-- Product List -->
-        <section class="px-5 mt-4">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold"><i class="fa-solid fa-fire text-orange-500 mr-2"></i> Trending Cheats</h3>
-                <span class="text-xs text-gray-500">Drag to see more</span>
-            </div>
-            <div id="gameFilter" class="flex gap-2 overflow-x-auto pb-3 mb-2 hide-scrollbar"></div>
-            <div class="grid grid-cols-2 gap-3" id="userProductList"></div>
-        </section>
-
-        <!-- Video Modal (Where the video plays) -->
-        <div class="modal-overlay" id="videoModal">
-            <div class="modal-box p-2">
-                <button class="close-btn z-10" onclick="closeModal('videoModal')">✕</button>
-                <!-- Yahan YouTube video ka link daalna -->
-                <div class="aspect-video w-full rounded-xl overflow-hidden mt-6">
-                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                </div>
-            </div>
+        <!-- Tabs -->
+        <div class="flex gap-2 mb-3">
+            <button class="bg-gray-800 text-xs px-3 py-1 rounded" onclick="switchAdminTab('orders')">Orders</button>
+            <button class="bg-gray-800 text-xs px-3 py-1 rounded" onclick="switchAdminTab('products')">Products</button>
+            <button class="bg-gray-800 text-xs px-3 py-1 rounded" onclick="switchAdminTab('broadcast')">Broadcast</button>
         </div>
 
-        <!-- Login & Checkout Modals (Placeholder for JS) -->
-        <div class="modal-overlay" id="loginModal">
-            <div class="modal-box">
-                <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
-                <h3 class="text-xl font-bold mb-5 text-center">Log in</h3>
-                <input type="email" id="authEmail" placeholder="Email" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-sm mb-3">
-                <input type="password" id="authPass" placeholder="Password" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-sm mb-4">
-                <button onclick="handleAuth()" class="btn-glow w-full py-3 text-sm">Continue</button>
+        <!-- Admin Content -->
+        <div id="adminContent">
+            <!-- Orders Tab -->
+            <div id="adminTab-orders" class="admin-tab active">
+                <div id="adminOrdersList" class="flex flex-col gap-2"></div>
             </div>
+            <!-- Products Tab -->
+            <div id="adminTab-products" class="admin-tab">
+                <div id="adminProductsList" class="flex flex-col gap-2"></div>
+            </div>
+            <!-- Broadcast Tab -->
+            <div id="adminTab-broadcast" class="admin-tab">
+                <textarea id="broadcastMsg" class="input-box h-24" placeholder="Type update message for all users..."></textarea>
+                <button class="btn-glow w-full py-2 text-sm" onclick="sendBroadcast()">Send Message</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Login/Register -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
+            <h3 class="text-lg font-bold mb-4 text-center" id="authTitle">Login</h3>
+            <input type="email" id="loginEmail" class="input-box" placeholder="Email">
+            <input type="password" id="loginPass" class="input-box" placeholder="Password">
+            <button class="btn-glow w-full py-2 mb-2" onclick="handleAuth()">Continue</button>
+            <p class="text-center text-xs text-gray-400">No account? <a href="#" class="text-blue-400" onclick="toggleAuth()">Register</a></p>
+        </div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="modal-overlay" id="editProfileModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('editProfileModal')">✕</button>
+            <h3 class="text-lg font-bold mb-4 text-center">Edit Profile</h3>
+            <p class="text-xs text-gray-400 mb-1">Display Name</p>
+            <input type="text" id="editName" class="input-box">
+            <p class="text-xs text-gray-400 mb-1">New Password (leave blank to keep current)</p>
+            <input type="password" id="editPass" class="input-box">
+            <p class="text-xs text-gray-400 mb-1">Profile Image URL</p>
+            <input type="text" id="editPic" class="input-box" placeholder="https://...">
+            <button class="btn-glow w-full py-2" onclick="saveProfile()">Save Changes</button>
+        </div>
+    </div>
+
+    <!-- Checkout & Payment -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('checkoutModal')">✕</button>
+            <h3 class="text-lg font-bold mb-2" id="checkoutTitle">Checkout</h3>
+            <div id="planList" class="grid grid-cols-2 gap-2 mb-3"></div>
+            
+            <p class="text-sm font-bold text-green-400 mb-2" id="checkoutPrice">Select Plan</p>
+            
+            <p class="text-xs font-bold mb-1">Select Payment Method:</p>
+            <select id="payMethod" class="input-box bg-gray-800">
+                <option value="upi">UPI (4reebkhan-2@okhdfcbank)</option>
+                <option value="binance">Binance (TEGK3Q1Wk9...)</option>
+            </select>
+
+            <input type="text" id="txidInput" class="input-box" placeholder="Paste TXID / UTR Number">
+            <button class="btn-glow w-full py-2" onclick="confirmBuy()">I Have Paid</button>
+        </div>
+    </div>
+
+    <!-- Success Popup -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-box text-center">
+            <h2 class="text-4xl mb-2">✅</h2>
+            <h3 class="text-xl font-bold text-green-400 mb-2">Order Placed!</h3>
+            <p class="text-xs text-gray-300 mb-4">Admin will verify payment and deliver key in 'My Orders'.</p>
+            <button class="btn-glow w-full py-2" onclick="closeModal('successModal'); showView('profile');">Go to Orders</button>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-box p-1">
+            <button class="close-btn z-10" onclick="closeModal('videoModal')">✕</button>
+            <iframe class="w-full aspect-video rounded-lg mt-6" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal-overlay" id="editProductModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('editProductModal')">✕</button>
+            <h3 class="text-lg font-bold mb-3">Edit Product</h3>
+            <input type="hidden" id="editProdId">
+            <input type="text" id="editProdName" class="input-box" placeholder="Name">
+            <input type="text" id="editProdImg" class="input-box" placeholder="Image URL">
+            <input type="number" id="editProdPrice" class="input-box" placeholder="Price USD">
+            <button class="btn-glow w-full py-2" onclick="saveProduct()">Save</button>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-            <script>
-        // --- APNA DATA YAHAN ADD KARO ---
-        const products = [
-            { id: 1, name: "RYZO MODS", game: "Last Day Rules", img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500", price: 3 },
-            { id: 2, name: "OXIDE MAGIC", game: "Oxide Survival", img: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=500", price: 5 },
-            { id: 3, name: "AQ iOS", game: "Oxide Survival", img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=500", price: 2 },
-            { id: 4, name: "Drip Client", game: "Free Fire", img: "https://images.unsplash.com/photo-1605901309584-818e25960b8f?w=500", price: 5 }
-        ];
+        <script>
+        // --- SYSTEM SETUP ---
+        const UPI_ID = "4reebkhan-2@okhdfcbank";
+        let isRegister = false;
+        let currentUser = JSON.parse(localStorage.getItem('alif_user')) || null;
+        let users = JSON.parse(localStorage.getItem('alif_users')) || []; // Array of user objects
+        let orders = JSON.parse(localStorage.getItem('alif_orders')) || [];
+        
+        // Visitors Tracker
+        let stats = JSON.parse(localStorage.getItem('alif_stats')) || { visits: 0, sales: 0, online: Math.floor(Math.random()*5)+1 };
+        stats.visits++; localStorage.setItem('alif_stats', JSON.stringify(stats));
 
-        const GAMES = [...new Set(products.map(p => p.game))];
-        let activeGame = 'All';
-
-        // 1. Render Draggable Carousel (Photos lagana)
-        function initCarousel() {
-            const container = document.getElementById('gameSlides');
-            container.innerHTML = GAMES.map((game, i) => {
-                // Yahan tum apni game ki image ka link daal sakte ho
-                const imgUrl = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300";
-                return `
-                    <div class="swiper-slide">
-                        <img src="${imgUrl}" class="w-full h-full object-cover">
-                        <div class="absolute bottom-0 w-full p-2 bg-gradient-to-t from-black to-transparent">
-                            <p class="text-[10px] font-bold text-center">${game}</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            new Swiper('.mySwiper', {
-                slidesPerView: 'auto',
-                centeredSlides: true,
-                spaceBetween: 15,
-                grabCursor: true, // Yeh cursor ko "drag" banata hai
-                loop: true,
-                coverflowEffect: { rotate: 0, stretch: 0, depth: 100, modifier: 2, slideShadows: false },
-                effect: 'coverflow'
-            });
+        // --- DEFAULT DATA (Products) ---
+        let products = JSON.parse(localStorage.getItem('alif_products'));
+        if(!products || products.length === 0) {
+            products = [
+                { id: '1', name: "RYZO MODS", game: "Last Day Rules", price: 3, img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=300" },
+                { id: '2', name: "OXIDE MAGIC", game: "Oxide Survival", price: 5, img: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=300" },
+                { id: '3', name: "AQ iOS", game: "Oxide Survival", price: 2, img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=300" },
+                { id: '4', name: "Drip Client", game: "Free Fire", price: 5, img: "https://images.unsplash.com/photo-1605901309584-818e25960b8f?w=300" },
+                { id: '5', name: "SAPPHIRE", game: "COD Mobile", price: 5, img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=300" }
+            ];
+            localStorage.setItem('alif_products', JSON.stringify(products));
         }
 
-        // 2. Render Products
-        function renderProducts() {
-            const filterContainer = document.getElementById('gameFilter');
-            const listContainer = document.getElementById('userProductList');
+        let activeGame = 'All';
+        let currentProd = null;
+        let currentPlan = '';
+        let currentPrice = 0;
+
+        // --- UI RENDER FUNCTIONS ---
+        function renderCarousel() {
+            const GAMES = [...new Set(products.map(p => p.game))];
+            document.getElementById('gameSlides').innerHTML = GAMES.map(g => `
+                <div class="swiper-slide"><img src="${products.find(p=>p.game===g).img}" class="w-full h-full object-cover"><div class="absolute bottom-0 w-full p-1 bg-black/80 text-center"><p class="text-[10px] font-bold">${g}</p></div></div>
+            `).join('');
             
-            const games = ['All', ...GAMES];
-            filterContainer.innerHTML = games.map(g => `
-                <button onclick="activeGame='${g}';renderProducts()" class="px-4 py-1.5 rounded-lg font-bold text-xs ${activeGame === g ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-400'}">${g}</button>
+            new Swiper('.mySwiper', { slidesPerView: 'auto', centeredSlides: true, spaceBetween: 10, grabCursor: true, loop: true });
+        }
+
+        function renderProducts() {
+            const GAMES = [...new Set(products.map(p => p.game))];
+            const filter = document.getElementById('gameFilter');
+            filter.innerHTML = ['All', ...GAMES].map(g => `
+                <button onclick="activeGame='${g}';renderProducts()" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${activeGame === g ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-400'}">${g}</button>
             `).join('');
 
             const list = products.filter(p => activeGame === 'All' || p.game === activeGame);
-            
-            listContainer.innerHTML = list.map(p => `
-                <div class="glass-card p-3 flex flex-col">
-                    <!-- Product Photo -->
+            document.getElementById('productList').innerHTML = list.map(p => `
+                <div class="product-card">
                     <img src="${p.img}" class="w-full h-24 object-cover rounded-lg mb-2">
-                    <h4 class="text-sm font-bold">${p.name}</h4>
-                    <p class="text-[10px] text-gray-400 mb-2">${p.game}</p>
-                    <p class="text-[12px] text-purple-400 font-bold mb-2">From $${p.price}</p>
-                    <button onclick="alert('Login Required')" class="btn-glow w-full py-2 text-xs mt-auto">Buy Now</button>
+                    <h4 class="text-sm font-bold truncate">${p.name}</h4>
+                    <p class="text-[10px] text-gray-400 mb-1">${p.game}</p>
+                    <p class="text-xs font-bold text-purple-400 mb-2">$${p.price}</p>
+                    <button class="btn-glow w-full py-1 text-xs mt-auto" onclick="startBuy('${p.id}')">Buy Now</button>
                 </div>
             `).join('');
         }
 
-        // 3. Video & Modal Logic
-        function openVideoModal() { document.getElementById('videoModal').classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        function handleAuth() { alert("Auth System Ready"); }
+        function updateNav() {
+            if(currentUser) {
+                document.getElementById('navLoginBtn').classList.add('hidden');
+                document.getElementById('navProfileBtn').classList.remove('hidden');
+                document.getElementById('navAvatar').src = currentUser.pic;
+                if(currentUser.email === 'ahmadkhan7676@gmail.com') {
+                    document.getElementById('navAdminBtn').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('navLoginBtn').classList.remove('hidden');
+                document.getElementById('navProfileBtn').classList.add('hidden');
+                document.getElementById('navAdminBtn').classList.add('hidden');
+            }
+        }
 
-        // Initialize everything
+        // --- VIEW NAVIGATION ---
+        function showView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            if(view === 'profile') renderProfile();
+            if(view === 'admin') renderAdmin();
+        }
+
+        // --- AUTH LOGIC ---
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function toggleAuth() { isRegister = !isRegister; document.getElementById('authTitle').innerText = isRegister ? 'Register' : 'Login'; }
+
+        function handleAuth() {
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPass').value;
+            if(!email || !pass) return alert("Fill all fields");
+
+            if(isRegister) {
+                const exists = users.find(u => u.email === email);
+                if(exists) return alert("Email already exists");
+                const newUser = { email, pass, name: email.split('@')[0], pic: `https://ui-avatars.com/api/?name=${email[0]}&background=8b5cf6&color=fff` };
+                users.push(newUser);
+                localStorage.setItem('alif_users', JSON.stringify(users));
+                alert("Registered! Now Login.");
+                toggleAuth();
+            } else {
+                // Admin Bypass (Tumhara email aur password yahan hardcoded hai)
+                if(email === 'ahmadkhan7676@gmail.com' && pass === 'Areeb@76767676') {
+                    currentUser = { email, name: 'Admin', pic: 'https://ui-avatars.com/api/?name=A&background=ef4444&color=fff' };
+                } else {
+                    const user = users.find(u => u.email === email && u.pass === pass);
+                    if(!user) return alert("Invalid credentials");
+                    currentUser = user;
+                }
+                localStorage.setItem('alif_user', JSON.stringify(currentUser));
+                updateNav(); closeModal('loginModal'); alert("Logged In!");
+            }
+        }
+
+        function saveProfile() {
+            const newName = document.getElementById('editName').value;
+            const newPass = document.getElementById('editPass').value;
+            const newPic = document.getElementById('editPic').value;
+
+            if(newName) currentUser.name = newName;
+            if(newPass) currentUser.pass = newPass;
+            if(newPic) currentUser.pic = newPic;
+
+            localStorage.setItem('alif_user', JSON.stringify(currentUser));
+            const idx = users.findIndex(u => u.email === currentUser.email);
+            if(idx > -1) { users[idx] = currentUser; localStorage.setItem('alif_users', JSON.stringify(users)); }
+            
+            closeModal('editProfileModal'); renderProfile(); updateNav(); alert("Profile Updated!");
+        }
+
+        // --- PROFILE RENDER ---
+        function renderProfile() {
+            if(!currentUser) return;
+            document.getElementById('profilePic').src = currentUser.pic;
+            document.getElementById('profileName').innerText = currentUser.name;
+            document.getElementById('profileEmail').innerText = currentUser.email;
+
+            const myOrders = orders.filter(o => o.email === currentUser.email);
+            document.getElementById('myOrdersList').innerHTML = myOrders.length ? myOrders.map(o => `
+                <div class="glass-card p-3 rounded-lg flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm">${o.product}</p>
+                        <p class="text-xs text-gray-400">${o.plan} | $${o.price}</p>
+                        <p class="text-[10px] text-purple-400">${o.status}</p>
+                    </div>
+                    ${o.key ? `<div class="bg-green-900/50 p-2 rounded border border-green-500"><p class="text-[10px] text-green-300">KEY</p><p class="text-xs font-mono font-bold">${o.key}</p></div>` : '<p class="text-xs text-yellow-500">Pending</p>'}
+                </div>
+            `).join('') : '<p class="text-sm text-gray-500">No orders yet.</p>';
+        }
+
+        // --- BUY & CHECKOUT ---
+        function startBuy(id) {
+            if(!currentUser) { openModal('loginModal'); return alert("Please login first to buy!"); }
+            currentProd = products.find(p => p.id === id);
+            document.getElementById('checkoutTitle').innerText = currentProd.name;
+            
+            // Plans (For demo, fixed 1 day, 1 week)
+            document.getElementById('planList').innerHTML = `
+                <button onclick="selectPlan('1 Day', ${currentProd.price})" class="border border-gray-600 p-2 text-xs rounded hover:bg-gray-700">1 Day - $${currentProd.price}</button>
+                <button onclick="selectPlan('1 Week', ${currentProd.price * 3})" class="border border-gray-600 p-2 text-xs rounded hover:bg-gray-700">1 Week - $${currentProd.price * 3}</button>
+            `;
+            document.getElementById('checkoutPrice').innerText = "Select Plan";
+            openModal('checkoutModal');
+        }
+
+        function selectPlan(name, price) { currentPlan = name; currentPrice = price; document.getElementById('checkoutPrice').innerText = `Pay $${price}`; }
+
+        function confirmBuy() {
+            if(!currentPlan) return alert("Select a plan first!");
+            const txid = document.getElementById('txidInput').value;
+            if(!txid) return alert("Enter TXID/UTR number!");
+
+            const newOrder = {
+                id: Date.now(), email: currentUser.email, product: currentProd.name, plan: currentPlan, price: currentPrice, txid: txid, status: 'Paid - Pending', key: ''
+            };
+            orders.push(newOrder);
+            localStorage.setItem('alif_orders', JSON.stringify(orders));
+            
+            stats.sales++; localStorage.setItem('alif_stats', JSON.stringify(stats));
+            closeModal('checkoutModal'); openModal('successModal');
+        }
+
+        // --- ADMIN PANEL ---
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`adminTab-${tab}`).classList.add('active');
+        }
+
+        function renderAdmin() {
+            const s = JSON.parse(localStorage.getItem('alif_stats'));
+            document.getElementById('statVisits').innerText = s.visits;
+            document.getElementById('statSales').innerText = s.sales;
+            document.getElementById('statUsers').innerText = users.length;
+            document.getElementById('statOnline').innerText = s.online;
+
+            // Orders List
+            document.getElementById('adminOrdersList').innerHTML = orders.map(o => `
+                <div class="bg-gray-900 p-2 rounded border border-gray-700">
+                    <p class="text-xs font-bold">${o.product} - ${o.plan}</p>
+                    <p class="text-[10px] text-gray-400">${o.email}</p>
+                    <div class="flex gap-2 mt-2">
+                        <input type="text" id="key_${o.id}" placeholder="Enter Key" class="bg-black border border-gray-600 text-xs p-1 rounded w-2/3">
+                        <button onclick="deliverKey(${o.id})" class="bg-green-600 px-2 py-1 rounded text-xs">Deliver</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Products List
+            document.getElementById('adminProductsList').innerHTML = products.map(p => `
+                <div class="bg-gray-900 p-2 rounded flex justify-between items-center border border-gray-700">
+                    <div><p class="text-xs font-bold">${p.name}</p><p class="text-[10px]">$${p.price}</p></div>
+                    <div class="flex gap-2">
+                        <button onclick="editProduct('${p.id}')" class="text-blue-400"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteProduct('${p.id}')" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deliverKey(orderId) {
+            const key = document.getElementById(`key_${orderId}`).value;
+            if(!key) return alert("Enter key!");
+            const idx = orders.findIndex(o => o.id === orderId);
+            orders[idx].status = 'Delivered';
+            orders[idx].key = key;
+            localStorage.setItem('alif_orders', JSON.stringify(orders));
+            renderAdmin(); alert("Key Delivered!");
+        }
+
+        function deleteProduct(id) {
+            if(!confirm("Delete this product?")) return;
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('alif_products', JSON.stringify(products));
+            renderProducts(); renderAdmin();
+        }
+
+        function editProduct(id) {
+            const p = products.find(p => p.id === id);
+            document.getElementById('editProdId').value = id;
+            document.getElementById('editProdName').value = p.name;
+            document.getElementById('editProdImg').value = p.img;
+            document.getElementById('editProdPrice').value = p.price;
+            openModal('editProductModal');
+        }
+
+        function saveProduct() {
+            const id = document.getElementById('editProdId').value;
+            const idx = products.findIndex(p => p.id === id);
+            products[idx].name = document.getElementById('editProdName').value;
+            products[idx].img = document.getElementById('editProdImg').value;
+            products[idx].price = parseFloat(document.getElementById('editProdPrice').value);
+            localStorage.setItem('alif_products', JSON.stringify(products));
+            closeModal('editProductModal'); renderProducts(); renderAdmin(); alert("Product Updated!");
+        }
+
+        function sendBroadcast() {
+            const msg = document.getElementById('broadcastMsg').value;
+            if(!msg) return;
+            localStorage.setItem('alif_broadcast', msg);
+            alert("Broadcast Sent! (In real app, this pushes notification to all users)");
+            document.getElementById('broadcastMsg').value = '';
+        }
+
+        // --- STARTUP ---
         window.onload = () => {
-            initCarousel();
+            updateNav();
+            renderCarousel();
             renderProducts();
+            
+            // Check for broadcast (Dummy logic for demo)
+            const bcast = localStorage.getItem('alif_broadcast');
+            if(bcast) { setTimeout(() => alert("📢 NEW UPDATE: " + bcast), 2000); localStorage.removeItem('alif_broadcast'); }
         };
     </script>
 </body>
