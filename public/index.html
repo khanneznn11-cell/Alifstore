@@ -139,7 +139,178 @@
             <h3 class="text-xl font-bold mb-1" id="checkoutTitle">Checkout</h3>
             <p class="text-xs text-gray-400 mb-4">Select a duration plan below</p>
             
-            <!-- Video Player (Hidden by default) -->
+            <div id="videoContainer" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700">
+                <video id="prodVideo" class="w-full h-40 object-cover" controls playsinline>
+                    <source id="videoSource" src="" type="video/mp4">
+                </video>
+            </div>
+            
+            <div id="planList" class="grid grid-cols-2 gap-3 mb-6"></div>
+            <div class="bg-gray-800/50 p-4 rounded-xl border border-gray-700 mb-4 flex justify-between items-center">
+                <span class="text-xs text-gray-400">Total to pay:</span>
+                <span class="text-lg font-black text-green-400" id="checkoutPrice">$0.00</span>
+            </div>
+            <input type="text" id="txidInput" class="input-box font-mono text-xs" placeholder="Paste 64-character TXID here">
+            <button class="btn-glow w-full py-3 rounded-xl text-sm" onclick="confirmBuy()" id="buyBtn">Verify Payment</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-box text-center pb-8">
+            <div class="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-check text-3xl text-green-400"></i></div>
+            <h3 class="text-2xl font-black text-white mb-2">Order Placed!</h3>
+            <p class="text-xs text-gray-400 mb-6">Admin will verify your payment and deliver the key in your profile.</p>
+            <button class="btn-glow w-full py-3 rounded-xl text-sm" onclick="closeModal('successModal'); showView('profile');">View My Orders</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-box p-2">
+            <button class="absolute top-4 right-4 z-10 text-white bg-black/50 w-8 h-8 rounded-full flex items-center justify-center" onclick="closeModal('videoModal')">✕</button>
+            <iframe class="w-full aspect-video rounded-xl" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    </div>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ALIFSTORE | Premium Cheats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        body { font-family: 'Outfit', sans-serif !important; background: #050505; color: #fff; overflow-x: hidden; padding-bottom: 80px; }
+        .glass-nav { background: rgba(15, 23, 42, 0.6) !important; backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .btn-glow { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: white; border-radius: 8px; font-weight: 800; border: none; transition: 0.3s; position: relative; overflow: hidden; }
+        .btn-glow:hover { box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); transform: translateY(-2px); }
+        .product-card { background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; transition: 0.3s; }
+        .product-card:hover { border-color: #8b5cf6; transform: translateY(-3px); box-shadow: 0 10px 20px -10px rgba(139, 92, 246, 0.4); }
+        
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { display: inline-flex; animation: marquee 20s linear infinite; }
+        .marquee-container { overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, #3b82f6, #8b5cf6); padding: 6px 0; font-size: 12px; font-weight: bold; }
+        
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 999; display: none; align-items: flex-end; justify-content: center; }
+        @media(min-width: 640px) { .modal-overlay { align-items: center; } }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px 24px 0 0; width: 100%; max-width: 450px; padding: 24px; position: relative; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease-out; }
+        @media(min-width: 640px) { .modal-box { border-radius: 24px; animation: fadeIn 0.2s ease-out; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .input-box { width: 100%; padding: 12px 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; color: #fff; outline: none; margin-bottom: 12px; transition: 0.3s; font-size: 14px; }
+        .input-box:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+
+        .swiper { width: 100%; padding: 15px 0; }
+        .swiper-slide { width: 140px; height: 160px; border-radius: 16px; overflow: hidden; border: 1px solid #333; position: relative;}
+        .swiper-slide-active { border: 2px solid #8b5cf6; box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); z-index: 90; padding-bottom: env(safe-area-inset-bottom); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; color: #64748b; transition: 0.3s; cursor: pointer; }
+        .nav-item.active { color: #8b5cf6; }
+        .nav-item.active .nav-icon-wrapper { background: rgba(139, 92, 246, 0.15); color: #a78bfa; transform: translateY(-5px); }
+        .nav-icon-wrapper { display: flex; align-items: center; justify-content: center; width: 40px; height: 30px; border-radius: 12px; transition: 0.3s; margin-bottom: 4px; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="marquee-container text-white">
+        <div class="animate-marquee">
+            <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Delivery</span>
+            <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
+            <span class="mx-4"><i class="fa-solid fa-fire"></i> Best Prices</span>
+            <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Delivery</span>
+            <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-50 px-4 py-3 glass-nav flex justify-between items-center">
+        <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer tracking-wider" onclick="showView('home')">ALIFSTORE</h1>
+        <div class="flex items-center gap-3">
+            <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold hover:bg-red-600 hover:text-white transition" onclick="showView('admin')">Admin Panel</button>
+            <button id="navLoginBtn" class="bg-white text-black px-5 py-2 rounded-xl font-bold text-sm shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105 transition-transform" onclick="openModal('loginModal')">Log in</button>
+            <button id="navProfileBtn" class="hidden relative group" onclick="showView('profile')">
+                <img id="navAvatar" src="https://ui-avatars.com/api/?name=U&background=8b5cf6&color=fff" class="w-10 h-10 rounded-xl border-2 border-purple-500/50 group-hover:border-purple-400 transition">
+                <span class="absolute -top-1 -right-1 flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span></span>
+            </button>
+        </div>
+    </header>
+
+    <div id="view-home" class="view px-4 pt-6">
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-black mb-2 tracking-tight">Premium Cheats</h2>
+            <button onclick="openModal('videoModal')" class="inline-flex items-center gap-2 text-xs font-bold text-gray-300 bg-white/5 px-4 py-2 rounded-full border border-white/10 hover:bg-white/10 transition">
+                <i class="fa-solid fa-play text-purple-500"></i> Watch Gameplay Proof
+            </button>
+        </div>
+        <div class="swiper mySwiper -mx-4">
+            <div class="swiper-wrapper" id="gameSlides"></div>
+        </div>
+        <div class="flex overflow-x-auto gap-2 py-4 hide-scrollbar" id="gameFilter"></div>
+        <div class="grid grid-cols-2 gap-3 pb-10" id="productList"></div>
+    </div>
+
+    <div id="view-profile" class="view hidden px-4 pt-6 pb-24">
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 p-6 rounded-3xl text-center mb-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-blue-500/20 to-purple-500/20"></div>
+            <img id="profilePic" src="" class="w-24 h-24 rounded-full mx-auto mb-3 border-4 border-[#0f172a] relative z-10">
+            <h3 id="profileName" class="text-xl font-bold relative z-10">User Name</h3>
+            <p id="profileEmail" class="text-xs text-gray-400 mb-4 relative z-10">email@test.com</p>
+            <button class="bg-red-500/10 text-red-400 border border-red-500/20 px-6 py-2 rounded-xl text-xs font-bold hover:bg-red-500 hover:text-white transition relative z-10" onclick="logout()">Logout Account</button>
+        </div>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold">My Orders</h3>
+            <span class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded-md">History</span>
+        </div>
+        <div id="myOrdersList" class="flex flex-col gap-3"></div>
+    </div>
+
+    <div id="view-admin" class="view hidden px-4 pt-6 pb-24">
+        <h2 class="text-xl font-bold mb-4 text-white">Dashboard <span class="text-xs bg-red-500 text-white px-2 py-0.5 rounded ml-2">Admin</span></h2>
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><p class="text-2xl font-black text-blue-400" id="statVisits">0</p><p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Visitors</p></div>
+            <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><p class="text-2xl font-black text-green-400" id="statSales">0</p><p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Revenue</p></div>
+            <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><p class="text-2xl font-black text-yellow-400" id="statUsers">0</p><p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Users</p></div>
+            <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><p class="text-2xl font-black text-purple-400" id="statOnline">0</p><p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Online</p></div>
+        </div>
+        <div id="adminTab-orders" class="admin-tab active"><div id="adminOrdersList" class="flex flex-col gap-3"></div></div>
+    </div>
+
+    <div class="bottom-nav flex justify-around items-center h-[70px]">
+        <div class="nav-item active" id="navHome" onclick="showView('home')"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></div>
+        <div class="nav-item" id="navGames" onclick="showView('home'); document.getElementById('productList').scrollIntoView({behavior: 'smooth'})"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></div>
+        <div class="nav-item" id="navOrders" onclick="handleOrdersNav()"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></div>
+        <div class="nav-item" id="navProfile" onclick="showView('profile')"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <div class="w-12 h-1 bg-gray-700 rounded-full mx-auto mb-6 sm:hidden"></div>
+            <button class="absolute top-6 right-6 text-gray-400 hover:text-white bg-gray-800 w-8 h-8 rounded-full flex items-center justify-center" onclick="closeModal('loginModal')">✕</button>
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-black mb-1" id="authTitle">Welcome Back</h3>
+                <p class="text-xs text-gray-400">Enter your details to access your account.</p>
+            </div>
+            <input type="email" id="loginEmail" class="input-box" placeholder="Email address">
+            <input type="password" id="loginPass" class="input-box" placeholder="Password">
+            <button class="btn-glow w-full py-3 mb-4 rounded-xl text-sm mt-2" onclick="handleAuth()">Continue</button>
+            <p class="text-center text-xs text-gray-400">Don't have an account? <a href="#" class="text-purple-400 font-bold hover:underline" onclick="toggleAuth()">Sign up</a></p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-box">
+            <div class="w-12 h-1 bg-gray-700 rounded-full mx-auto mb-6 sm:hidden"></div>
+            <button class="absolute top-6 right-6 text-gray-400 hover:text-white bg-gray-800 w-8 h-8 rounded-full flex items-center justify-center z-10" onclick="closeModal('checkoutModal')">✕</button>
+            
+            <h3 class="text-xl font-bold mb-1" id="checkoutTitle">Checkout</h3>
+            <p class="text-xs text-gray-400 mb-4">Select a duration plan below</p>
+            
             <div id="videoContainer" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700">
                 <video id="prodVideo" class="w-full h-40 object-cover" controls playsinline>
                     <source id="videoSource" src="" type="video/mp4">
@@ -317,7 +488,6 @@
             currentProd = products.find(p => String(p.id) === id);
             document.getElementById('checkoutTitle').innerText = currentProd.name;
             
-            // Video Logic Check
             const videoContainer = document.getElementById('videoContainer');
             const videoSource = document.getElementById('videoSource');
             const prodVideo = document.getElementById('prodVideo');
