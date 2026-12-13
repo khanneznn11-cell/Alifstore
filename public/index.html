@@ -275,221 +275,408 @@
                 </div>
             `).join('');
         }
+<!-- Pura HTML structure same rahega, sirf neeche wala <script> replace kar de -->
+<script>
+    let isRegister = false;
+    let currentToken = localStorage.getItem('alif_token');
+    let currentEmail = localStorage.getItem('alif_email');
+    let isAdmin = localStorage.getItem('alif_isAdmin') === 'true';
 
-        function updateNav() {
-            if(currentUser) {
-                document.getElementById('navLoginBtn').classList.add('hidden');
-                document.getElementById('navProfileBtn').classList.remove('hidden');
-                document.getElementById('navAvatar').src = currentUser.pic;
-                if(currentUser.email === 'ahmadkhan7676@gmail.com') {
-                    document.getElementById('navAdminBtn').classList.remove('hidden');
-                }
-            } else {
-                document.getElementById('navLoginBtn').classList.remove('hidden');
-                document.getElementById('navProfileBtn').classList.add('hidden');
-                document.getElementById('navAdminBtn').classList.add('hidden');
-            }
+    let products = [];
+    let activeGame = 'All';
+    let currentProd = null;
+    let currentPlan = '';
+    let currentPrice = 0;
+
+    async function apiFetch(url, options = {}) {
+        const headers = { ...options.headers };
+        if (currentToken) headers['Authorization'] = `Bearer ${currentToken}`;
+        if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401 || res.status === 403) {
+            logout();
+            throw new Error('Session expired');
         }
+        return res;
+    }
 
-        // --- VIEW NAVIGATION ---
-        function showView(view) {
-            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
-            document.getElementById(`view-${view}`).classList.remove('hidden');
-            if(view === 'profile') renderProfile();
-            if(view === 'admin') renderAdmin();
-        }
+    function renderCarousel() {
+        const GAMES = [...new Set(products.map(p => p.game))];
+        document.getElementById('gameSlides').innerHTML = GAMES.map(g => {
+            const prod = products.find(p => p.game === g);
+            return `<div class="swiper-slide"><img src="${prod.img}" class="w-full h-full object-cover"><div class="absolute bottom-0 w-full p-1 bg-black/80 text-center"><p class="text-[10px] font-bold">${g}</p></div></div>`;
+        }).join('');
+        
+        new Swiper('.mySwiper', { slidesPerView: 'auto', centeredSlides: true, spaceBetween: 10, grabCursor: true, loop: GAMES.length > 2 });
+    }
 
-        // --- AUTH LOGIC ---
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        function toggleAuth() { isRegister = !isRegister; document.getElementById('authTitle').innerText = isRegister ? 'Register' : 'Login'; }
+    function renderProducts() {
+        const GAMES = [...new Set(products.map(p => p.game))];
+        const filter = document.getElementById('gameFilter');
+        filter.innerHTML = ['All', ...GAMES].map(g => `
+            <button onclick="activeGame='${g}';renderProducts()" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${activeGame === g ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-400'}">${g}</button>
+        `).join('');
 
-        function handleAuth() {
-            const email = document.getElementById('loginEmail').value;
-            const pass = document.getElementById('loginPass').value;
-            if(!email || !pass) return alert("Fill all fields");
-
-            if(isRegister) {
-                const exists = users.find(u => u.email === email);
-                if(exists) return alert("Email already exists");
-                const newUser = { email, pass, name: email.split('@')[0], pic: `https://ui-avatars.com/api/?name=${email[0]}&background=8b5cf6&color=fff` };
-                users.push(newUser);
-                localStorage.setItem('alif_users', JSON.stringify(users));
-                alert("Registered! Now Login.");
-                toggleAuth();
-            } else {
-                // Admin Bypass (Tumhara email aur password yahan hardcoded hai)
-                if(email === 'ahmadkhan7676@gmail.com' && pass === 'Areeb@76767676') {
-                    currentUser = { email, name: 'Admin', pic: 'https://ui-avatars.com/api/?name=A&background=ef4444&color=fff' };
-                } else {
-                    const user = users.find(u => u.email === email && u.pass === pass);
-                    if(!user) return alert("Invalid credentials");
-                    currentUser = user;
-                }
-                localStorage.setItem('alif_user', JSON.stringify(currentUser));
-                updateNav(); closeModal('loginModal'); alert("Logged In!");
-            }
-        }
-
-        function saveProfile() {
-            const newName = document.getElementById('editName').value;
-            const newPass = document.getElementById('editPass').value;
-            const newPic = document.getElementById('editPic').value;
-
-            if(newName) currentUser.name = newName;
-            if(newPass) currentUser.pass = newPass;
-            if(newPic) currentUser.pic = newPic;
-
-            localStorage.setItem('alif_user', JSON.stringify(currentUser));
-            const idx = users.findIndex(u => u.email === currentUser.email);
-            if(idx > -1) { users[idx] = currentUser; localStorage.setItem('alif_users', JSON.stringify(users)); }
+        const list = products.filter(p => activeGame === 'All' || p.game === activeGame);
+        document.getElementById('productList').innerHTML = list.map(p => {
+            // Parse plans to find the lowest price for "Starting at"
+            let plans = JSON.parse(p.plans);
+            let minPrice = Math.min(...plans.map(pl => pl.usd));
             
-            closeModal('editProfileModal'); renderProfile(); updateNav(); alert("Profile Updated!");
+            return `
+            <div class="product-card">
+                <img src="${p.img}" class="w-full h-24 object-cover rounded-lg mb-2">
+                <h4 class="text-sm font-bold truncate">${p.name}</h4>
+                <p class="text-[10px] text-gray-400 mb-1 truncate">${p.game}</p>
+                <p class="text-xs font-bold text-purple-400 mb-2">Starting at $${minPrice.toFixed(2)}</p>
+                <button class="btn-glow w-full py-1 text-xs mt-auto" onclick="startBuy('${p.id}')">Buy Now</button>
+            </div>
+            `;
+        }).join('');
+    }
+
+    function updateNav() {
+        if(currentToken) {
+            document.getElementById('navLoginBtn').classList.add('hidden');
+            document.getElementById('navProfileBtn').classList.remove('hidden');
+            document.getElementById('navAvatar').src = `https://ui-avatars.com/api/?name=${currentEmail[0]}&background=8b5cf6&color=fff`;
+            if(isAdmin) document.getElementById('navAdminBtn').classList.remove('hidden');
+        } else {
+            document.getElementById('navLoginBtn').classList.remove('hidden');
+            document.getElementById('navProfileBtn').classList.add('hidden');
+            document.getElementById('navAdminBtn').classList.add('hidden');
         }
+    }
 
-        // --- PROFILE RENDER ---
-        function renderProfile() {
-            if(!currentUser) return;
-            document.getElementById('profilePic').src = currentUser.pic;
-            document.getElementById('profileName').innerText = currentUser.name;
-            document.getElementById('profileEmail').innerText = currentUser.email;
+    function showView(view) {
+        document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+        document.getElementById(`view-${view}`).classList.remove('hidden');
+        if(view === 'profile') renderProfile();
+        if(view === 'admin') renderAdmin();
+    }
 
-            const myOrders = orders.filter(o => o.email === currentUser.email);
-            document.getElementById('myOrdersList').innerHTML = myOrders.length ? myOrders.map(o => `
-                <div class="glass-card p-3 rounded-lg flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm">${o.product}</p>
-                        <p class="text-xs text-gray-400">${o.plan} | $${o.price}</p>
-                        <p class="text-[10px] text-purple-400">${o.status}</p>
-                    </div>
-                    ${o.key ? `<div class="bg-green-900/50 p-2 rounded border border-green-500"><p class="text-[10px] text-green-300">KEY</p><p class="text-xs font-mono font-bold">${o.key}</p></div>` : '<p class="text-xs text-yellow-500">Pending</p>'}
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function toggleAuth() { isRegister = !isRegister; document.getElementById('authTitle').innerText = isRegister ? 'Register' : 'Login'; }
+
+    async function handleAuth() {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPass').value;
+        if(!email || !pass) return alert("Fill all fields");
+
+        const endpoint = isRegister ? '/api/register'ut-green-300">KEY</p><p class="text-xs font-mono font-bold">${o.keyText}</p></div>` : '<p class="text-xs text-yellow-500">Pending</p>'}
                 </div>
             `).join('') : '<p class="text-sm text-gray-500">No orders yet.</p>';
-        }
+        } catch(e) { console.error(e); }
+    }
 
-        // --- BUY & CHECKOUT ---
-        function startBuy(id) {
-            if(!currentUser) { openModal('loginModal'); return alert("Please login first to buy!"); }
-            currentProd = products.find(p => p.id === id);
-            document.getElementById('checkoutTitle').innerText = currentProd.name;
+    function startBuy(id) {
+        if(!currentToken) { openModal('loginModal'); return alert("Please login first to buy!"); }
+        currentProd = products.find(p => String(p.id) === id);
+        document.getElementById('checkoutTitle').innerText = currentProd.name;
+        
+        const plans = JSON.parse(currentProd.plans);
+        document.getElementById('planList').innerHTML = plans.map(pl => `
+            <button onclick="selectPlan('${pl.n}', ${pl.usd})" class="border border-gray-600 p-2 text-xs rounded hover:bg-gray-700 flex flex-col items-center">
+                <span class="font-bold">${pl.n}</span>
+                <span class="text-purple-400">$${pl.usd}</span>
+                <span class="text-[9px] text-gray-500">₹${pl.inr}</span>
+            </button>
+        `).join('');
+        
+        document.getElementById('checkoutPrice').innerText = "Select Plan";
+        document.getElementById('txidInput').value = '';
+        openModal('checkoutModal');
+    }
+
+    function selectPlan(name, price) { 
+        currentPlan = name; 
+        currentPrice = price; 
+        document.getElementById('checkoutPrice').innerText = `Pay $${price} (₹${Math.round(price * 85)})`; 
+    }
+
+    async function confirmBuy() {
+        if(!currentPlan) return alert("Select a plan first!");
+        const txid = document.getElementById('txidInput').value.trim();
+        if(txid.length !== 64) return alert("TXID must be exactly 64 characters.");
+
+        const btn = document.getElementById('buyBtn');
+        btn.innerText = 'Verifying Blockchain...'; btn.disabled = true;
+
+        try {
+            const res = await apiFetch('/api/verify-txid', {
+                method: 'POST',
+                body: JSON.stringify({ txid: txid, productName: currentProd.name + ' (' + currentPlan + ')', price: currentPrice })
+            });
+            const data = await res.json();
             
-            // Plans (For demo, fixed 1 day, 1 week)
-            document.getElementById('planList').innerHTML = `
-                <button onclick="selectPlan('1 Day', ${currentProd.price})" class="border border-gray-600 p-2 text-xs rounded hover:bg-gray-700">1 Day - $${currentProd.price}</button>
-                <button onclick="selectPlan('1 Week', ${currentProd.price * 3})" class="border border-gray-600 p-2 text-xs rounded hover:bg-gray-700">1 Week - $${currentProd.price * 3}</button>
-            `;
-            document.getElementById('checkoutPrice').innerText = "Select Plan";
-            openModal('checkoutModal');
-        }
+            if(res.ok) {
+                closeModal('checkoutModal'); openModal('successModal');
+            } else {
+                alert("Error: " + data.error);
+            }
+        } catch(e) { alert("Network error"); } 
+        finally { btn.innerText = 'Verify & Complete'; btn.disabled = false; }
+    }
 
-        function selectPlan(name, price) { currentPlan = name; currentPrice = price; document.getElementById('checkoutPrice').innerText = `Pay $${price}`; }
-
-        function confirmBuy() {
-            if(!currentPlan) return alert("Select a plan first!");
-            const txid = document.getElementById('txidInput').value;
-            if(!txid) return alert("Enter TXID/UTR number!");
-
-            const newOrder = {
-                id: Date.now(), email: currentUser.email, product: currentProd.name, plan: currentPlan, price: currentPrice, txid: txid, status: 'Paid - Pending', key: ''
-            };
-            orders.push(newOrder);
-            localStorage.setItem('alif_orders', JSON.stringify(orders));
-            
-            stats.sales++; localStorage.setItem('alif_stats', JSON.stringify(stats));
-            closeModal('checkoutModal'); openModal('successModal');
-        }
-
-        // --- ADMIN PANEL ---
-        function switchAdminTab(tab) {
-            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-            document.getElementById(`adminTab-${tab}`).classList.add('active');
-        }
-
-        function renderAdmin() {
-            const s = JSON.parse(localStorage.getItem('alif_stats'));
+    async function renderAdmin() {
+        try {
+            const sRes = await apiFetch('/api/admin/stats');
+            const s = await sRes.json();
             document.getElementById('statVisits').innerText = s.visits;
-            document.getElementById('statSales').innerText = s.sales;
-            document.getElementById('statUsers').innerText = users.length;
+            document.getElementById('statSales').innerText = '$' + s.sales;
+            document.getElementById('statUsers').innerText = s.users;
             document.getElementById('statOnline').innerText = s.online;
 
-            // Orders List
+            const oRes = await apiFetch('/api/admin/orders');
+            const orders = await oRes.json();
             document.getElementById('adminOrdersList').innerHTML = orders.map(o => `
                 <div class="bg-gray-900 p-2 rounded border border-gray-700">
-                    <p class="text-xs font-bold">${o.product} - ${o.plan}</p>
-                    <p class="text-[10px] text-gray-400">${o.email}</p>
+                    <p class="text-xs font-bold">${o.productName} - $${o.price}</p>
+                    <p class="text-[10px] text-gray-400">${o.email} | TXID: ${o.txid.substring(0,8)}...</p>
                     <div class="flex gap-2 mt-2">
                         <input type="text" id="key_${o.id}" placeholder="Enter Key" class="bg-black border border-gray-600 text-xs p-1 rounded w-2/3">
                         <button onclick="deliverKey(${o.id})" class="bg-green-600 px-2 py-1 rounded text-xs">Deliver</button>
                     </div>
                 </div>
             `).join('');
+        } catch(e) { console.error(e); }
+    }
 
-            // Products List
-            document.getElementById('adminProductsList').innerHTML = products.map(p => `
-                <div class="bg-gray-900 p-2 rounded flex justify-between items-center border border-gray-700">
-                    <div><p class="text-xs font-bold">${p.name}</p><p class="text-[10px]">$${p.price}</p></div>
-                    <div class="flex gap-2">
-                        <button onclick="editProduct('${p.id}')" class="text-blue-400"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteProduct('${p.id}')" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
+    async function deliverKey(orderId) {
+        const key = document.getElementById(`key_${orderId}`).value;
+<!-- Pura HTML structure same rahega, sirf neeche wala <script> replace kar de -->
+<script>
+    let isRegister = false;
+    let currentToken = localStorage.getItem('alif_token');
+    let currentEmail = localStorage.getItem('alif_email');
+    let isAdmin = localStorage.getItem('alif_isAdmin') === 'true';
+
+    let products = [];
+    let activeGame = 'All';
+    let currentProd = null;
+    let currentPlan = '';
+    let currentPrice = 0;
+
+    async function apiFetch(url, options = {}) {
+        const headers = { ...options.headers };
+        if (currentToken) headers['Authorization'] = `Bearer ${currentToken}`;
+        if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401 || res.status === 403) {
+            logout();
+            throw new Error('Session expired');
+        }
+        return res;
+    }
+
+    function renderCarousel() {
+        const GAMES = [...new Set(products.map(p => p.game))];
+        document.getElementById('gameSlides').innerHTML = GAMES.map(g => {
+            const prod = products.find(p => p.game === g);
+            return `<div class="swiper-slide"><img src="${prod.img}" class="w-full h-full object-cover"><div class="absolute bottom-0 w-full p-1 bg-black/80 text-center"><p class="text-[10px] font-bold">${g}</p></div></div>`;
+        }).join('');
+        
+        new Swiper('.mySwiper', { slidesPerView: 'auto', centeredSlides: true, spaceBetween: 10, grabCursor: true, loop: GAMES.length > 2 });
+    }
+
+    function renderProducts() {
+        const GAMES = [...new Set(products.map(p => p.game))];
+        const filter = document.getElementById('gameFilter');
+        filter.innerHTML = ['All', ...GAMES].map(g => `
+            <button onclick="activeGame='${g}';renderProducts()" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${activeGame === g ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-400'}">${g}</button>
+        `).join('');
+
+        const list = products.filter(p => activeGame === 'All' || p.game === activeGame);
+        document.getElementById('productList').innerHTML = list.map(p => {
+            // Parse plans to find the lowest price for "Starting at"
+            let plans = JSON.parse(p.plans);
+            let minPrice = Math.min(...plans.map(pl => pl.usd));
+            
+            return `
+            <div class="product-card">
+                <img src="${p.img}" class="w-full h-24 object-cover rounded-lg mb-2">
+                <h4 class="text-sm font-bold truncate">${p.name}</h4>
+                <p class="text-[10px] text-gray-400 mb-1 truncate">${p.game}</p>
+                <p class="text-xs font-bold text-purple-400 mb-2">Starting at $${minPrice.toFixed(2)}</p>
+                <button class="btn-glow w-full py-1 text-xs mt-auto" onclick="startBuy('${p.id}')">Buy Now</button>
+            </div>
+            `;
+        }).join('');
+    }
+
+    function updateNav() {
+        if(currentToken) {
+            document.getElementById('navLoginBtn').classList.add('hidden');
+            document.getElementById('navProfileBtn').classList.remove('hidden');
+            document.getElementById('navAvatar').src = `https://ui-avatars.com/api/?name=${currentEmail[0]}&background=8b5cf6&color=fff`;
+            if(isAdmin) document.getElementById('navAdminBtn').classList.remove('hidden');
+        } else {
+            document.getElementById('navLoginBtn').classList.remove('hidden');
+            document.getElementById('navProfileBtn').classList.add('hidden');
+            document.getElementById('navAdminBtn').classList.add('hidden');
+        }
+    }
+
+    function showView(view) {
+        document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+        document.getElementById(`view-${view}`).classList.remove('hidden');
+        if(view === 'profile') renderProfile();
+        if(view === 'admin') renderAdmin();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function toggleAuth() { isRegister = !isRegister; document.getElementById('authTitle').innerText = isRegister ? 'Register' : 'Login'; }
+
+    async function handleAuth() {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPass').value;
+        if(!email || !pass) return alert("Fill all fields");
+
+        const endpoint = isRegister ? '/api/register' : '/api/login';
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password: pass })
+            });
+            const data = await res.json();
+            if(!res.ok) return alert(data.error);
+
+            if(isRegister) {
+                alert("Registered! Now Login."); toggleAuth();
+            } else {
+                localStorage.setItem('alif_token', data.token);
+                localStorage.setItem('alif_email', data.email);
+                localStorage.setItem('alif_isAdmin', data.isAdmin);
+                currentToken = data.token; currentEmail = data.email; isAdmin = data.isAdmin;
+                updateNav(); closeModal('loginModal'); alert("Logged In!");
+            }
+        } catch(e) { alert("Network error"); }
+    }
+
+    function logout() {
+        localStorage.removeItem('alif_token'); localStorage.removeItem('alif_email'); localStorage.removeItem('alif_isAdmin');
+        currentToken = null; currentEmail = null; isAdmin = false;
+        updateNav(); showView('home');
+    }
+
+    async function renderProfile() {
+        if(!currentEmail) return;
+        document.getElementById('profileName').innerText = currentEmail.split('@')[0];
+        document.getElementById('profileEmail').innerText = currentEmail;
+        document.getElementById('profilePic').src = `https://ui-avatars.com/api/?name=${currentEmail[0]}&background=8b5cf6&color=fff`;
+
+        try {
+            const res = await apiFetch('/api/my-orders');
+            const myOrders = await res.json();
+            document.getElementById('myOrdersList').innerHTML = myOrders.length ? myOrders.map(o => `
+                <div class="glass-card bg-gray-900 border border-gray-700 p-3 rounded-lg flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm">${o.productName}</p>
+                        <p class="text-xs text-gray-400">$${o.price}</p>
+                        <p class="text-[10px] ${o.status==='Delivered'?'text-green-400':'text-yellow-400'}">${o.status}</p>
+                    </div>
+                    ${o.keyText ? `<div class="bg-green-900/50 p-2 rounded border border-green-500"><p class="text-[10px] text-green-300">KEY</p><p class="text-xs font-mono font-bold">${o.keyText}</p></div>` : '<p class="text-xs text-yellow-500">Pending</p>'}
+                </div>
+            `).join('') : '<p class="text-sm text-gray-500">No orders yet.</p>';
+        } catch(e) { console.error(e); }
+    }
+
+    function startBuy(id) {
+        if(!currentToken) { openModal('loginModal'); return alert("Please login first to buy!"); }
+        currentProd = products.find(p => String(p.id) === id);
+        document.getElementById('checkoutTitle').innerText = currentProd.name;
+        
+        const plans = JSON.parse(currentProd.plans);
+        document.getElementById('planList').innerHTML = plans.map(pl => `
+            <button onclick="selectPlan('${pl.n}', ${pl.usd})" class="border border-gray-600 p-2 text-xs rounded hover:bg-gray-700 flex flex-col items-center">
+                <span class="font-bold">${pl.n}</span>
+                <span class="text-purple-400">$${pl.usd}</span>
+                <span class="text-[9px] text-gray-500">₹${pl.inr}</span>
+            </button>
+        `).join('');
+        
+        document.getElementById('checkoutPrice').innerText = "Select Plan";
+        document.getElementById('txidInput').value = '';
+        openModal('checkoutModal');
+    }
+
+    function selectPlan(name, price) { 
+        currentPlan = name; 
+        currentPrice = price; 
+        document.getElementById('checkoutPrice').innerText = `Pay $${price} (₹${Math.round(price * 85)})`; 
+    }
+
+    async function confirmBuy() {
+        if(!currentPlan) return alert("Select a plan first!");
+        const txid = document.getElementById('txidInput').value.trim();
+        if(txid.length !== 64) return alert("TXID must be exactly 64 characters.");
+
+        const btn = document.getElementById('buyBtn');
+        btn.innerText = 'Verifying Blockchain...'; btn.disabled = true;
+
+        try {
+            const res = await apiFetch('/api/verify-txid', {
+                method: 'POST',
+                body: JSON.stringify({ txid: txid, productName: currentProd.name + ' (' + currentPlan + ')', price: currentPrice })
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                closeModal('checkoutModal'); openModal('successModal');
+            } else {
+                alert("Error: " + data.error);
+            }
+        } catch(e) { alert("Network error"); } 
+        finally { btn.innerText = 'Verify & Complete'; btn.disabled = false; }
+    }
+
+    async function renderAdmin() {
+        try {
+            const sRes = await apiFetch('/api/admin/stats');
+            const s = await sRes.json();
+            document.getElementById('statVisits').innerText = s.visits;
+            document.getElementById('statSales').innerText = '$' + s.sales;
+            document.getElementById('statUsers').innerText = s.users;
+            document.getElementById('statOnline').innerText = s.online;
+
+            const oRes = await apiFetch('/api/admin/orders');
+            const orders = await oRes.json();
+            document.getElementById('adminOrdersList').innerHTML = orders.map(o => `
+                <div class="bg-gray-900 p-2 rounded border border-gray-700">
+                    <p class="text-xs font-bold">${o.productName} - $${o.price}</p>
+                    <p class="text-[10px] text-gray-400">${o.email} | TXID: ${o.txid.substring(0,8)}...</p>
+                    <div class="flex gap-2 mt-2">
+                        <input type="text" id="key_${o.id}" placeholder="Enter Key" class="bg-black border border-gray-600 text-xs p-1 rounded w-2/3">
+                        <button onclick="deliverKey(${o.id})" class="bg-green-600 px-2 py-1 rounded text-xs">Deliver</button>
                     </div>
                 </div>
             `).join('');
-        }
+        } catch(e) { console.error(e); }
+    }
 
-        function deliverKey(orderId) {
-            const key = document.getElementById(`key_${orderId}`).value;
-            if(!key) return alert("Enter key!");
-            const idx = orders.findIndex(o => o.id === orderId);
-            orders[idx].status = 'Delivered';
-            orders[idx].key = key;
-            localStorage.setItem('alif_orders', JSON.stringify(orders));
-            renderAdmin(); alert("Key Delivered!");
-        }
+    async function deliverKey(orderId) {
+        const key = document.getElementById(`key_${orderId}`).value;
+        if(!key) return alert("Enter key!");
+        try {
+            const res = await apiFetch('/api/admin/deliver', {
+                method: 'POST', body: JSON.stringify({ orderId, keyText: key })
+            });
+            if(!res.ok) return alert((await res.json()).error);
+            alert("Key Delivered!"); renderAdmin();
+        } catch(e) { alert("Error"); }
+    }
 
-        function deleteProduct(id) {
-            if(!confirm("Delete this product?")) return;
-            products = products.filter(p => p.id !== id);
-            localStorage.setItem('alif_products', JSON.stringify(products));
-            renderProducts(); renderAdmin();
-        }
-
-        function editProduct(id) {
-            const p = products.find(p => p.id === id);
-            document.getElementById('editProdId').value = id;
-            document.getElementById('editProdName').value = p.name;
-            document.getElementById('editProdImg').value = p.img;
-            document.getElementById('editProdPrice').value = p.price;
-            openModal('editProductModal');
-        }
-
-        function saveProduct() {
-            const id = document.getElementById('editProdId').value;
-            const idx = products.findIndex(p => p.id === id);
-            products[idx].name = document.getElementById('editProdName').value;
-            products[idx].img = document.getElementById('editProdImg').value;
-            products[idx].price = parseFloat(document.getElementById('editProdPrice').value);
-            localStorage.setItem('alif_products', JSON.stringify(products));
-            closeModal('editProductModal'); renderProducts(); renderAdmin(); alert("Product Updated!");
-        }
-
-        function sendBroadcast() {
-            const msg = document.getElementById('broadcastMsg').value;
-            if(!msg) return;
-            localStorage.setItem('alif_broadcast', msg);
-            alert("Broadcast Sent! (In real app, this pushes notification to all users)");
-            document.getElementById('broadcastMsg').value = '';
-        }
-
-        // --- STARTUP ---
-        window.onload = () => {
-            updateNav();
+    window.onload = async () => {
+        updateNav();
+        try {
+            const res = await fetch('/api/products');
+            products = await res.json();
             renderCarousel();
             renderProducts();
-            
-            // Check for broadcast (Dummy logic for demo)
-            const bcast = localStorage.getItem('alif_broadcast');
-            if(bcast) { setTimeout(() => alert("📢 NEW UPDATE: " + bcast), 2000); localStorage.removeItem('alif_broadcast'); }
-        };
-    </script>
+        } catch(e) { console.error("Failed to load products"); }
+    };
+</script>
 </body>
 </html>
