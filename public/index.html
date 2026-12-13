@@ -6,66 +6,26 @@
     <title>ALIFSTORE | Premium Cheats</title>
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
     <style>
         body { font-family: 'Outfit', sans-serif !important; background: #0f172a; overflow-x: hidden; }
-        
-        .btn-glow {
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6);
-            background-size: 200% auto; color: white; border-radius: 50px;
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); transition: 0.5s;
-            border: none; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
-        }
+        .btn-glow { background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6); background-size: 200% auto; color: white; border-radius: 50px; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); transition: 0.5s; border: none; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
         .btn-glow:hover { background-position: right center; box-shadow: 0 0 25px rgba(139, 92, 246, 0.8); transform: translateY(-2px); }
-
-        .glass-nav {
-            background: rgba(15, 23, 42, 0.7) !important; backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-
-        .neon-text {
-            background: linear-gradient(to right, #00dbde, #fc00ff);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            font-weight: 900; letter-spacing: 1px;
-        }
-
-        /* Swiper Customization */
+        .glass-nav { background: rgba(15, 23, 42, 0.7) !important; backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .neon-text { background: linear-gradient(to right, #00dbde, #fc00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; letter-spacing: 1px; }
         .swiper { width: 100%; padding-top: 20px; padding-bottom: 40px; }
-        .swiper-slide {
-            background-position: center; background-size: cover; width: 140px; height: 200px;
-            border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
-            display: flex; flex-direction: column; justify-content: flex-end;
-        }
+        .swiper-slide { background-position: center; background-size: cover; width: 140px; height: 200px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; justify-content: flex-end; }
         .swiper-slide-active { border: 2px solid #3b82f6; box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
         .slide-info { background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); padding: 15px; text-align: center; }
         .slide-title { font-size: 12px; font-weight: 800; color: #fff; text-transform: uppercase; }
-        
-        /* Product Card */
-        .product-card {
-            background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.05); border-radius: 16px;
-            padding: 15px; display: flex; flex-direction: column; align-items: center;
-            text-align: center; transition: 0.3s;
-        }
+        .product-card { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; }
         .product-card:hover { border-color: rgba(59, 130, 246, 0.5); transform: translateY(-5px); }
-        .product-icon {
-            width: 60px; height: 60px; border-radius: 50%; background: #1e293b;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 10px;
-            border: 2px solid #3b82f6;
-        }
-        
-        /* Modals */
+        .product-icon { width: 60px; height: 60px; border-radius: 50%; background: #1e293b; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 10px; border: 2px solid #3b82f6; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;}
         .modal-overlay.active { display: flex; }
         .modal-box { background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; max-width: 400px; padding: 25px; position: relative; }
@@ -73,14 +33,14 @@
         .input-group { margin-bottom: 15px; }
         .input-group label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; }
         .input-group input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #fff; outline: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
+    
 <body class="antialiased text-white">
 
-    <!-- Main Website Wrapper -->
     <div id="mainWebsite">
-        
-        <!-- Premium Header -->
         <header class="sticky top-3 z-50 mx-3 mt-3 px-5 py-3 rounded-full glass-nav flex justify-between items-center transition-all duration-300">
             <div class="flex items-center justify-between w-full">
                 <h1 class="m-0 text-xl font-black tracking-tighter neon-text whitespace-nowrap">ALIF<span class="text-white">STORE</span></h1>
@@ -97,38 +57,30 @@
             </div>
         </header>
 
-        <!-- Home View -->
         <div id="v-home" class="view">
-            <!-- Hero Section -->
             <section class="px-5 pt-8 pb-4 relative">
                 <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-purple-600/30 blur-[100px] rounded-full pointer-events-none"></div>
-                
                 <p class="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold px-4 py-1.5 rounded-full mb-4">
                     <i class="fa-solid fa-bolt"></i> Delivered in under 60 seconds
                 </p>
-                
                 <h2 class="text-[36px] font-black leading-[1.1] mb-3 text-white relative z-10">
                     Instant keys for<br>
                     <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Free Fire</span> <i class="fa-solid fa-fire text-orange-500 ml-1"></i>
                 </h2>
-                
                 <p class="text-gray-400 text-[14px] leading-relaxed mb-6 max-w-sm relative z-10">
                     Pick a game, pay with USDT or UPI, and your key arrives the moment payment confirms.
                 </p>
-                
                 <div class="flex gap-3 relative z-10">
                     <button class="btn-glow px-6 py-3 flex-1 text-xs">How to order</button>
                     <button class="bg-white/5 border border-white/10 text-white px-6 py-3 rounded-full font-bold text-xs hover:bg-white/10 transition flex-1">Browse keys</button>
                 </div>
             </section>
 
-            <!-- DRAG TO SPIN CAROUSEL -->
             <div class="swiper mySwiper mt-2">
                 <div class="swiper-wrapper" id="gameSlides"></div>
             </div>
             <p class="text-center text-[10px] font-bold tracking-[0.3em] text-gray-500 mt-1 mb-6">DRAG TO SPIN</p>
 
-            <!-- Products Section -->
             <section class="px-5 mt-4">
                 <div class="flex justify-between items-end mb-4">
                     <h3 class="text-lg font-bold"><i class="fa-solid fa-gamepad text-gray-400 mr-2"></i> What do you play?</h3>
@@ -139,28 +91,17 @@
             </section>
         </div>
 
-        <!-- Other Views (Hidden by default) -->
         <div id="v-games" class="view hidden px-5 pt-6"><h2 class="text-2xl font-extrabold mb-4">All Games</h2></div>
         <div id="v-updates" class="view hidden px-5 pt-6"><h2 class="text-2xl font-extrabold mb-4">Updates</h2><div id="updatesList"></div></div>
         <div id="v-account" class="view hidden px-5 pt-6"><h2 class="text-2xl font-extrabold mb-4">My account</h2><div id="accountBox"></div></div>
 
-        <!-- Premium Bottom Nav -->
         <nav class="bottom-nav glass-nav" style="position:fixed; bottom:15px; left:50%; transform:translateX(-50%); width:calc(100% - 30px); max-width:400px; display:flex; justify-content:space-around; padding:12px 10px; border-radius:35px; z-index:100;">
-            <a href="#" class="nav-item active flex flex-col items-center gap-1 text-blue-400" onclick="showView('home');return false;">
-                <i class="fa-solid fa-house text-xl"></i><span class="text-[10px] font-bold">Home</span>
-            </a>
-            <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showView('games');return false;">
-                <i class="fa-solid fa-gamepad text-xl"></i><span class="text-[10px] font-bold">Games</span>
-            </a>
-            <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showView('updates');return false;">
-                <i class="fa-solid fa-bell text-xl"></i><span class="text-[10px] font-bold">Updates</span>
-            </a>
-            <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showView('account');return false;">
-                <i class="fa-solid fa-circle-user text-xl"></i><span class="text-[10px] font-bold">Account</span>
-            </a>
+            <a href="#" class="nav-item active flex flex-col items-center gap-1 text-blue-400" onclick="showView('home');return false;"><i class="fa-solid fa-house text-xl"></i><span class="text-[10px] font-bold">Home</span></a>
+            <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showView('games');return false;"><i class="fa-solid fa-gamepad text-xl"></i><span class="text-[10px] font-bold">Games</span></a>
+            <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showView('updates');return false;"><i class="fa-solid fa-bell text-xl"></i><span class="text-[10px] font-bold">Updates</span></a>
+            <a href="#" class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showView('account');return false;"><i class="fa-solid fa-circle-user text-xl"></i><span class="text-[10px] font-bold">Account</span></a>
         </nav>
 
-        <!-- Login Modal -->
         <div class="modal-overlay" id="loginModal">
             <div class="modal-box">
                 <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
@@ -169,14 +110,10 @@
                 <div class="input-group"><label>Email</label><input type="email" id="authEmail" placeholder="you@email.com"></div>
                 <div class="input-group"><label>Password</label><input type="password" id="authPass" placeholder="••••••••"></div>
                 <button onclick="handleAuth()" class="btn-glow w-full py-3 text-sm mb-4">Continue</button>
-                <p class="text-center text-xs text-gray-400">
-                    <span id="authToggleText">Don't have an account?</span> 
-                    <a href="#" onclick="toggleAuthMode(event)" id="authToggleBtn" class="text-blue-400 font-bold ml-1">Register</a>
-                </p>
+                <p class="text-center text-xs text-gray-400"><span id="authToggleText">Don't have an account?</span> <a href="#" onclick="toggleAuthMode(event)" id="authToggleBtn" class="text-blue-400 font-bold ml-1">Register</a></p>
             </div>
         </div>
 
-        <!-- Checkout Modal -->
         <div class="modal-overlay" id="checkoutModal">
             <div class="modal-box">
                 <button class="close-btn" onclick="closeModal('checkoutModal')">✕</button>
@@ -194,18 +131,13 @@
                 <button onclick="confirmBuy()" id="payBtn" class="btn-glow w-full py-3 text-sm">I Have Paid</button>
             </div>
         </div>
-
     </div>
-
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>
-        // --- API SETUP ---
         const API_BASE = "https://alifstore.onrender.com";
         let token = localStorage.getItem('alif_token');
         let currentUser = token ? { email: localStorage.getItem('alif_email') } : null;
 
-        // --- DATA (Testing ke liye hardcoded) ---
         const cheatsData = {
             'oxide_magic': { id: 'oxide_magic', name: 'OXIDE MAGIC', game: 'Oxide Survival', plans: [{name: 'Day', usd: 3}, {name: 'Week', usd: 10}] },
             'ryzo_mods': { id: 'ryzo_mods', name: 'RYZO MODS', game: 'Last Day Rules', plans: [{name: '1 Day', usd: 3}, {name: '10 Days', usd: 10}] },
@@ -221,26 +153,20 @@
         let currentPrice = 0;
         let isRegisterMode = false;
 
-        // --- RENDER CAROUSEL ---
         function renderGames() {
             const container = document.getElementById('gameSlides');
             if(!container) return;
-            
             container.innerHTML = GAMES.map((g, i) => `
                 <div class="swiper-slide bg-gradient-to-br from-blue-900 to-gray-900">
-                    <div class="slide-info">
-                        <div class="slide-title">${g.name}</div>
-                    </div>
+                    <div class="slide-info"><div class="slide-title">${g.name}</div></div>
                 </div>
             `).join('');
-
             new Swiper('.mySwiper', {
                 effect: 'coverflow', grabCursor: true, centeredSlides: true, slidesPerView: 'auto', loop: true,
                 coverflowEffect: { rotate: 35, stretch: 0, depth: 120, modifier: 1, slideShadows: false }
             });
         }
 
-        // --- RENDER PRODUCTS ---
         function renderProducts() {
             const filterContainer = document.getElementById('gameFilter');
             const listContainer = document.getElementById('userProductList');
@@ -252,7 +178,6 @@
             `).join('');
 
             const list = products.filter(p => activeGame === 'All' || p.game === activeGame);
-
             listContainer.innerHTML = list.map(p => `
                 <div class="product-card">
                     <div class="product-icon">${p.name[0]}</div>
@@ -264,23 +189,17 @@
             `).join('');
         }
 
-        // --- AUTH & BUY LOGIC ---
         function checkAuthAndBuy(id) {
-            if(!currentUser) {
-                document.getElementById('loginModal').classList.add('active');
-                return;
-            }
+            if(!currentUser) { document.getElementById('loginModal').classList.add('active'); return; }
             openCheckout(id);
         }
 
         function openCheckout(id) {
             currentProduct = products.find(p => p.id === id);
             document.getElementById('checkoutTitle').innerText = currentProduct.name;
-            
             document.getElementById('planList').innerHTML = currentProduct.plans.map((pl, index) => `
                 <button onclick="selectPlan(${index})" class="border border-gray-600 rounded p-2 text-xs font-bold hover:bg-gray-700">${pl.name} - $${pl.usd}</button>
             `).join('');
-            
             document.getElementById('checkoutModal').classList.add('active');
         }
 
@@ -301,7 +220,6 @@
             const email = document.getElementById('authEmail').value;
             const pass = document.getElementById('authPass').value;
             const err = document.getElementById('authError');
-            
             if(!email || !pass) { err.innerText = "Fill all fields"; err.classList.remove('hidden'); return; }
 
             const endpoint = isRegisterMode ? '/api/register' : '/api/login';
@@ -311,7 +229,6 @@
                     body: JSON.stringify({ email, password: pass })
                 });
                 const data = await res.json();
-                
                 if(!res.ok) { err.innerText = data.error; err.classList.remove('hidden'); return; }
 
                 if(isRegisterMode) {
@@ -330,7 +247,6 @@
         async function confirmBuy() {
             const txid = document.getElementById('txidInput').value;
             if(!txid) return alert("Enter TXID");
-            
             try {
                 const res = await fetch(API_BASE + '/api/verify-txid', {
                     method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('alif_token')}`},
@@ -347,4 +263,20 @@
         }
 
         function showView(viewName) {
-            document.querySelecto
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            const targetView = document.getElementById('v-' + viewName);
+            if (targetView) targetView.classList.remove('hidden');
+        }
+
+        function closeModal(id) { 
+            const modal = document.getElementById(id);
+            if(modal) modal.classList.remove('active'); 
+        }
+
+        window.addEventListener('load', () => {
+            renderGames();
+            renderProducts();
+        });
+    </script>
+</body>
+</html>
