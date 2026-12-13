@@ -22,7 +22,8 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const db = new sqlite3.Database('/tmp/alif_v8.db'); // Naya DB
+// Database reset (v10) taaki nayi images load hon
+const db = new sqlite3.Database('/tmp/alif_v10.db');
 const run = (sql, params = []) => new Promise((resolve, reject) => db.run(sql, params, function (err) { err ? reject(err) : resolve(this); }));
 const get = (sql, params = []) => new Promise((resolve, reject) => db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row))));
 const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
@@ -30,10 +31,7 @@ const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, p
 async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, isAdmin INTEGER NOT NULL DEFAULT 0)`);
   await run(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, productName TEXT NOT NULL, price REAL NOT NULL, txid TEXT, status TEXT NOT NULL DEFAULT 'Pending', keyText TEXT, date TEXT)`);
-  
-  // Video column add kiya hai
   await run(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, game TEXT NOT NULL, base_price REAL NOT NULL, img TEXT, video TEXT, plans TEXT)`);
-  
   await run('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_txid ON orders (lower(txid))');
 
   const adminEmail = ADMIN_EMAIL.toLowerCase();
@@ -45,62 +43,61 @@ async function initDb() {
 
   const prodCount = await get('SELECT COUNT(*) as count FROM products');
   if (prodCount.count === 0) {
-    // Tumhari uploaded images ke hisaab se paths set kiye hain
     const seedData = [
       // Last Day Rules
       { name: "Ryzo Core", game: "Last Day Rules", base: 3.0, img: "/alif_store_logo.png", video: null, plans: [{n:"1 Day",usd:3.00,inr:255},{n:"10 Days",usd:10.00,inr:850},{n:"30 Days",usd:25.00,inr:2125}] },
       // Oxide: Survival Island
-      { name: "TRACEX (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "TRACEX (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/tracex.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "SAPPHIRE (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "JARVIS OXIDE IOS", game: "Oxide: Survival Island", base: 2.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "ULTIMA IOS OXIDE", game: "Oxide: Survival Island", base: 2.0, img: "/cud.webp", video: "/ultima.mp4", plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] }, // ISME VIDEO HAI
-      { name: "JARVIS OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"2 Weeks",usd:10.00,inr:850}] },
-      { name: "VIETO OXIDE ANDROID", game: "Oxide: Survival Island", base: 3.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765}] },
-      { name: "AQ OXIDE IOS (LIOS ESP)", game: "Oxide: Survival Island", base: 1.5, img: "/random%20id.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
-      { name: "LEBROCHEAT (OXIDE)", game: "Oxide: Survival Island", base: 1.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      { name: "CRY4ME OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "OXIDE MAGIC", game: "Oxide: Survival Island", base: 3.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"2 Weeks",usd:15.00,inr:1275}] },
+      { name: "JARVIS OXIDE IOS", game: "Oxide: Survival Island", base: 2.0, img: "/jarvis.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
+      { name: "ULTIMA IOS OXIDE", game: "Oxide: Survival Island", base: 2.0, img: "/ultima.webp", video: "/ultima.mp4", plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
+      { name: "JARVIS OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/jarvis.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"2 Weeks",usd:10.00,inr:850}] },
+      { name: "VIETO OXIDE ANDROID", game: "Oxide: Survival Island", base: 3.0, img: "/vieto.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765}] },
+      { name: "AQ OXIDE IOS (LIOS ESP)", game: "Oxide: Survival Island", base: 1.5, img: "/Aq.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
+      { name: "LEBROCHEAT (OXIDE)", game: "Oxide: Survival Island", base: 1.0, img: "/lebro.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
+      { name: "CRY4ME OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/oxides.jpg", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
+      { name: "OXIDE MAGIC", game: "Oxide: Survival Island", base: 3.0, img: "/magic.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"2 Weeks",usd:15.00,inr:1275}] },
       // COD Mobile
-      { name: "CLOUD COD MOBILE", game: "Call of Duty: Mobile", base: 5.0, img: "/gbd%20codm%20greana.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "CLOUD COD MOBILE", game: "Call of Duty: Mobile", base: 5.0, img: "/cod.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "GBD CALL OF DUTY ANDROID", game: "Call of Duty: Mobile", base: 7.0, img: "/gbd%20codm%20greana.webp", video: null, plans: [{n:"Day",usd:7.00,inr:595},{n:"Week",usd:16.00,inr:1360},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "TRACEX (IOS COD)", game: "Call of Duty: Mobile", base: 5.0, img: "/gbd%20codm%20greana.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "TRACEX (IOS COD)", game: "Call of Duty: Mobile", base: 5.0, img: "/cd2.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       // MLBB
       { name: "THE BEST MLBB", game: "Mobile Legends", base: 5.0, img: "/the%20mlbb.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "THE BEST MLBB ROOT", game: "Mobile Legends", base: 5.0, img: "/the%20mlbb.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "THE BEST MLBB ROOT", game: "Mobile Legends", base: 5.0, img: "/mlbb.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       // 8 Ball Pool
-      { name: "AIM-X 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/wizard.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "AIM-X 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/aim%20X.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "WIZARD IOS 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/wizard.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       // Arena Breakout
-      { name: "TRACEX (ARENA BREAKOUT)", game: "Arena Breakout", base: 5.0, img: "/kernal%20cheats.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:25.00,inr:2125}] },
+      { name: "TRACEX (ARENA BREAKOUT)", game: "Arena Breakout", base: 5.0, img: "/Arena%20breakout.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:25.00,inr:2125}] },
       // CS2
       { name: "SAPPHIRE (COUNTERFLAME CS2)", game: "Counter-Strike 2", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       // Free Fire
       { name: "Drip Client Free Fire ModApk", game: "Free Fire", base: 5.0, img: "/drip%20client.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "Drip Client Free Fire Wire", game: "Free Fire", base: 1.0, img: "/drip%20client.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255}] },
+      { name: "Drip Client Free Fire Wire", game: "Free Fire", base: 1.0, img: "/free%20fire.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255}] },
       // Wild Rift
-      { name: "TRYN LOL WILDRIFT", game: "League of Legends: Wild Rift", base: 3.0, img: "/kernal%20cheats.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
-      { name: "TRYN LOL WILDRIFT IOS", game: "League of Legends: Wild Rift", base: 3.0, img: "/kernal%20cheats.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
+      { name: "TRYN LOL WILDRIFT", game: "League of Legends: Wild Rift", base: 3.0, img: "/wildrift.jpg", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
+      { name: "TRYN LOL WILDRIFT IOS", game: "League of Legends: Wild Rift", base: 3.0, img: "/wildrift.jpg", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
       // Other / Unspecified
       { name: "KERNEL CHEAT PRO", game: "Other / Unspecified", base: 10.0, img: "/kernal%20cheats.webp", video: null, plans: [{n:"Day",usd:10.00,inr:850},{n:"Week",usd:20.00,inr:1700},{n:"Month",usd:40.00,inr:3400}] },
       { name: "KERNEL CHEAT", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "H-KERNEL", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "ZOLOCHEATS", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "SHIELD ZERO TRACE", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "CONTRAHAX IOS", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "CONTRAHAX ANDROID", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "KINGMOD ANDROID", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "ZOLOCHEATS", game: "Other / Unspecified", base: 5.0, img: "/zolo%20cheats.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "SHIELD ZERO TRACE", game: "Other / Unspecified", base: 5.0, img: "/Zero%20trace.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "CONTRAHAX IOS", game: "Other / Unspecified", base: 5.0, img: "/contra%20hax.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "CONTRAHAX ANDROID", game: "Other / Unspecified", base: 5.0, img: "/contra%20hax.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
+      { name: "KINGMOD ANDROID", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "OASIS IOS", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "VNHAX IOS", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "ETACHEAT", game: "Other / Unspecified", base: 2.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "DOLPHIN IOS", game: "Other / Unspecified", base: 1.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
+      { name: "ETACHEAT", game: "Other / Unspecified", base: 2.0, img: "/eta%20cheats.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
+      { name: "DOLPHIN IOS", game: "Other / Unspecified", base: 1.0, img: "/dolphin.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
       { name: "KING IOS", game: "Other / Unspecified", base: 2.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
       { name: "STAR IOS", game: "Other / Unspecified", base: 1.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      { name: "OBSIDIAN BYPASS", game: "Other / Unspecified", base: 1.5, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
-      { name: "ROYALCHEATS", game: "Other / Unspecified", base: 1.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
+      { name: "OBSIDIAN BYPASS", game: "Other / Unspecified", base: 1.5, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
+      { name: "ROYALCHEATS", game: "Other / Unspecified", base: 1.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
       // Certificates & Accounts
       { name: "GBOX/ESIGN CERTIFICATE", game: "Certificates & Accounts", base: 3.0, img: "/certificate.webp", video: null, plans: [{n:"One-time",usd:3.00,inr:255}] },
-      { name: "PUBG RANDOM ACCOUNT +30", game: "Certificates & Accounts", base: 1.0, img: "/random%20id.webp", video: null, plans: [{n:"One-time",usd:1.00,inr:85}] },
-      { name: "PUBG RANDOM ACCOUNT +40", game: "Certificates & Accounts", base: 2.0, img: "/random%20id.webp", video: null, plans: [{n:"One-time",usd:2.00,inr:170}] }
+      { name: "PUBG RANDOM ACCOUNT +30", game: "Certificates & Accounts", base: 1.0, img: "/PUBG.jpg", video: null, plans: [{n:"One-time",usd:1.00,inr:85}] },
+      { name: "PUBG RANDOM ACCOUNT +40", game: "Certificates & Accounts", base: 2.0, img: "/PUBG.jpg", video: null, plans: [{n:"One-time",usd:2.00,inr:170}] }
     ];
 
     for (const p of seedData) {
