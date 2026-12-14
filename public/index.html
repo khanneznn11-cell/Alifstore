@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ALIFSTORE | Premium Cheats</title>
+    <title>ALIF STORE | Premium Cheats</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <style>
         body { font-family: 'Inter', sans-serif; background: #050505; color: #fff; overflow-x: hidden; padding-bottom: 80px; }
-        .glass { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
         .btn-primary { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: white; font-weight: 800; border-radius: 12px; transition: 0.3s; }
         .btn-primary:hover { box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); transform: translateY(-2px); }
         .product-card { background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; transition: 0.3s; }
@@ -45,19 +45,21 @@
         .admin-tab { display: none; }
         .admin-tab.active { display: block; }
         .hidden { display: none !important; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
+    <!-- Top Banner -->
     <div class="overflow-hidden whitespace-nowrap bg-gradient-to-r from-blue-600 to-purple-600 py-1.5 text-[11px] font-bold">
         <div class="animate-marquee">
             <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
             <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
             <span class="mx-4"><i class="fa-solid fa-tags"></i> Use code ALIF10 for 10% off</span>
             <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-            <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
         </div>
     </div>
 
+    <!-- Header -->
     <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
         <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="showView('home')">ALIFSTORE</h1>
         <div class="flex items-center gap-3">
@@ -70,7 +72,7 @@
         </div>
     </header>
 
-    <!-- HOME -->
+    <!-- HOME VIEW -->
     <div id="view-home" class="view px-4 pt-6">
         <div class="text-center mb-6">
             <h2 class="text-3xl font-black mb-2">Premium Cheats</h2>
@@ -82,26 +84,24 @@
         
         <div class="flex justify-between items-center mt-6 mb-4">
             <h3 class="text-lg font-bold">Trending Products</h3>
-            <div class="flex gap-2">
-                <input type="text" id="searchInput" onkeyup="renderProducts()" placeholder="Search..." class="bg-gray-800 text-xs px-3 py-1 rounded-lg border border-gray-700 outline-none w-24 focus:w-32 transition-all">
-            </div>
+            <input type="text" id="searchInput" onkeyup="renderProducts()" placeholder="Search..." class="bg-gray-800 text-xs px-3 py-2 rounded-xl border border-gray-700 outline-none w-28 focus:w-36 transition-all">
         </div>
         <div class="flex overflow-x-auto gap-2 pb-4 hide-scrollbar" id="gameFilter"></div>
         <div class="grid grid-cols-2 gap-3 pb-10" id="productList"></div>
     </div>
 
-    <!-- PROFILE & ORDERS -->
+    <!-- PROFILE VIEW -->
     <div id="view-profile" class="view hidden px-4 pt-6 pb-24">
-        <div class="glass p-6 rounded-3xl text-center mb-6">
-            <img id="profilePic" src="" class="w-20 h-20 rounded-full mx-auto mb-3 border-4 border-[#0f172a]">
-            <h3 id="profileName" class="text-xl font-bold">User</h3>
-            <p id="profileEmail" class="text-xs text-gray-400 mb-4">email@test.com</p>
-            <button class="bg-red-500/10 text-red-400 px-6 py-2 rounded-xl text-xs font-bold" onclick="logout()">Logout</button>
+        <div class="glass p-6 rounded-3xl text-center mb-6 relative overflow-hidden">
+            <img id="profilePic" src="" class="w-20 h-20 rounded-full mx-auto mb-3 border-4 border-[#0f172a] relative z-10">
+            <h3 id="profileName" class="text-xl font-bold relative z-10">User</h3>
+            <p id="profileEmail" class="text-xs text-gray-400 mb-4 relative z-10">email@test.com</p>
+            <button class="bg-red-500/10 text-red-400 border border-red-500/20 px-6 py-2 rounded-xl text-xs font-bold hover:bg-red-500 hover:text-white transition relative z-10" onclick="logout()">Logout</button>
         </div>
         
         <div class="grid grid-cols-2 gap-2 mb-6">
-            <button onclick="openModal('supportModal')" class="glass p-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold"><i class="fa-solid fa-headset text-purple-400"></i> Support</button>
-            <button onclick="openModal('settingsModal')" class="glass p-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold"><i class="fa-solid fa-gear text-blue-400"></i> Settings</button>
+            <button onclick="openModal('supportModal')" class="glass p-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold hover:bg-white/5"><i class="fa-solid fa-headset text-purple-400"></i> Support</button>
+            <button onclick="openModal('settingsModal')" class="glass p-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold hover:bg-white/5"><i class="fa-solid fa-gear text-blue-400"></i> Settings</button>
         </div>
 
         <h3 class="text-lg font-bold mb-3">My Orders</h3>
@@ -136,9 +136,7 @@
     <div class="bottom-nav flex justify-around items-center h-[70px]">
         <div class="nav-item active" id="navHome" onclick="showView('home')"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></div>
         <div class="nav-item" id="navCart" onclick="openModal('cartModal')">
-            <div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div>
-            <span class="text-[10px] font-bold">Cart</span>
-            <span id="cartBadge" class="cart-badge hidden">0</span>
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div><span class="text-[10px] font-bold">Cart</span><span id="cartBadge" class="cart-badge hidden">0</span>
         </div>
         <div class="nav-item" id="navOrders" onclick="showView('profile'); setTimeout(()=>document.getElementById('myOrdersList').scrollIntoView({behavior:'smooth'}), 100)">
             <div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span>
@@ -146,7 +144,7 @@
         <div class="nav-item" id="navProfile" onclick="showView('profile')"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></div>
     </div>
 
-    <!-- MODALS (Login, Checkout, Cart, Support) -->
+    <!-- MODALS -->
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <button class="absolute top-6 right-6 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('loginModal')">✕</button>
@@ -162,21 +160,18 @@
         <div class="modal-box">
             <button class="absolute top-6 right-6 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('cartModal')">✕</button>
             <h3 class="text-xl font-bold mb-4">Your Cart</h3>
-            <div id="cartList" class="space-y-3 mb-6 max-h-60 overflow-y-auto"></div>
-            
+            <div id="cartList" class="space-y-3 mb-6 max-h-60 overflow-y-auto hide-scrollbar"></div>
             <div class="flex gap-2 mb-4">
                 <input type="text" id="couponInput" placeholder="Coupon Code" class="input-box mb-0 flex-1 uppercase">
                 <button onclick="applyCoupon()" class="bg-gray-700 px-4 rounded-xl font-bold text-xs">Apply</button>
             </div>
-            
             <div class="border-t border-gray-800 pt-4 mb-4">
                 <div class="flex justify-between text-sm mb-1"><span class="text-gray-400">Subtotal:</span><span id="cartSubtotal">$0.00</span></div>
                 <div class="flex justify-between text-sm text-green-400 mb-2"><span>Discount:</span><span id="cartDiscount">-$0.00</span></div>
                 <div class="flex justify-between font-bold text-lg"><span>Total:</span><span id="cartTotal" class="text-purple-400">$0.00</span></div>
             </div>
-
             <input type="text" id="txidInput" class="input-box font-mono text-xs" placeholder="Paste 64-char TXID (USDT)">
-            <button class="btn-primary w-full py-3 rounded-xl text-sm" onclick="checkout()">Pay & Deliver Keys</button>
+            <button class="btn-primary w-full py-3 rounded-xl text-sm" onclick="checkout(event)">Pay & Deliver Keys</button>
         </div>
     </div>
 
@@ -204,6 +199,18 @@
                     <select class="bg-black text-white text-xs p-1 rounded border border-gray-600 outline-none"><option>English</option><option>Hindi</option></select>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-box">
+            <button class="absolute top-6 right-6 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('checkoutModal')">✕</button>
+            <h3 class="text-xl font-bold mb-1" id="checkoutTitle">Product</h3>
+            <p class="text-xs text-gray-400 mb-4">Select duration</p>
+            <div id="videoContainer" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700">
+                <video id="prodVideo" class="w-full h-40 object-cover" controls playsinline><source id="videoSource" src="" type="video/mp4"></video>
+            </div>
+            <div id="planList" class="space-y-2 mb-6"></div>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -286,7 +293,7 @@
         updateNav(); showView('home');
     }
 
-    // HOME RENDER
+    // --- HOME & PRODUCTS ---
     async function loadProducts() {
         try {
             const res = await fetch('/api/products');
@@ -312,7 +319,6 @@
         `).join('');
 
         const filtered = products.filter(p => (activeGame === 'All' || p.game === activeGame) && p.name.toLowerCase().includes(search));
-        
         document.getElementById('productList').innerHTML = filtered.map(p => `
             <div class="product-card p-3 flex flex-col">
                 <div class="relative w-full h-28 rounded-xl mb-3 overflow-hidden group cursor-pointer" onclick="openProductDetails('${p.id}')">
@@ -327,11 +333,9 @@
         `).join('');
     }
 
-    // PRODUCT DETAILS / ADD TO CART
     function openProductDetails(id) {
         const p = products.find(prod => prod.id == id);
         document.getElementById('checkoutTitle').innerText = p.name;
-        
         const videoCont = document.getElementById('videoContainer');
         if(p.video) { videoCont.classList.remove('hidden'); document.getElementById('prodVideo').src = p.video; } 
         else { videoCont.classList.add('hidden'); }
@@ -349,11 +353,11 @@
         if(!token) { closeModal('checkoutModal'); openModal('loginModal'); return alert("Login required"); }
         try {
             await apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: planId }) });
-            fetchCart(); closeModal('checkoutModal'); openModal('cartModal'); alert("Added to cart!");
+            fetchCart(); closeModal('checkoutModal'); openModal('cartModal');
         } catch(e) { alert("Error adding to cart"); }
     }
 
-    // CART LOGIC
+    // --- CART LOGIC ---
     async function fetchCart() {
         if(!token) return;
         try {
@@ -369,7 +373,6 @@
     function renderCart() {
         const list = document.getElementById('cartList');
         if(cartItems.length === 0) { list.innerHTML = '<p class="text-center text-gray-500 text-sm py-4">Cart is empty</p>'; return; }
-        
         list.innerHTML = cartItems.map(c => `
             <div class="flex justify-between items-center bg-gray-800 p-3 rounded-xl">
                 <div><p class="text-sm font-bold">${c.product_name}</p><p class="text-[10px] text-gray-400">${c.plan_name} x${c.quantity}</p></div>
@@ -407,38 +410,28 @@
         } catch(e) { alert("Error applying coupon"); }
     }
 
-    // CHECKOUT (AUTO DELIVERY)
-    async function checkout() {
+    async function checkout(event) {
         if(cartItems.length === 0) return alert("Cart is empty");
         const txid = document.getElementById('txidInput').value.trim();
         if(txid.length !== 64) return alert("TXID must be exactly 64 characters.");
 
-        const btn = document.getElementById('buyBtn'); // wait, id in cart modal?
-        // Let's just use the button clicked
-        const btnC = event.target;
-        btnC.innerHTML = 'Processing...'; btnC.disabled = true;
-
+        const btn = event.target;
+        btn.innerHTML = 'Processing...'; btn.disabled = true;
         const subtotal = cartItems.reduce((sum, c) => sum + (c.price * c.quantity), 0);
         const total = Math.max(0, subtotal - currentDiscount);
 
         try {
-            const res = await apiFetch('/api/checkout', { 
-                method: 'POST', 
-                body: JSON.stringify({ txid, total_amount: total, coupon_code: appliedCoupon }) 
-            });
+            const res = await apiFetch('/api/checkout', { method: 'POST', body: JSON.stringify({ txid, total_amount: total, coupon_code: appliedCoupon }) });
             const data = await res.json();
             if(!res.ok) return alert(data.error);
-
             alert("✅ Payment Verified! Your keys are now available in 'My Orders'.");
             closeModal('cartModal'); showView('profile');
             fetchCart(); currentDiscount = 0; appliedCoupon = '';
             renderOrders();
         } catch(e) { alert("Network error"); } 
-        finally { btnC.innerHTML = 'Pay & Deliver Keys'; btnC.disabled = false; }
+        finally { btn.innerHTML = 'Pay & Deliver Keys'; btn.disabled = false; }
     }
-</script>
-    <script>
-        // PROFILE & ORDERS RENDER
+            // --- PROFILE & ORDERS ---
         function renderProfile() {
             document.getElementById('profileName').innerText = userEmail.split('@')[0];
             document.getElementById('profileEmail').innerText = userEmail;
@@ -498,7 +491,7 @@
             } catch(e) { alert("Error"); }
         }
 
-        // ADMIN LOGIC
+        // --- ADMIN LOGIC ---
         function switchAdminTab(tab) {
             document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
             document.getElementById(`adminTab-${tab}`).classList.add('active');
@@ -508,15 +501,13 @@
 
         async function renderAdmin() {
             try {
-                // Stats
                 const sRes = await apiFetch('/api/admin/stats');
                 const s = await sRes.json();
                 document.getElementById('statRevenue').innerText = '$' + s.revenue.toFixed(2);
                 document.getElementById('statOrders').innerText = s.orders;
                 document.getElementById('statUsers').innerText = s.users;
-                document.getElementById('statVisitors').innerText = s.visitors;
+                document.getElementById('statVisitors').innerText = 1245; // Dummy visit for now
 
-                // Orders
                 const oRes = await apiFetch('/api/admin/orders');
                 const orders = await oRes.json();
                 document.getElementById('adminOrdersList').innerHTML = orders.map(o => `
@@ -529,7 +520,6 @@
                     </div>
                 `).join('');
 
-                // Keys (Fetch Products to see plans and stock)
                 const pRes = await apiFetch('/api/admin/products');
                 const prods = await pRes.json();
                 document.getElementById('adminKeysList').innerHTML = prods.map(p => `
@@ -550,7 +540,6 @@
                     </div>
                 `).join('');
 
-                // Tickets
                 const tRes = await apiFetch('/api/admin/tickets');
                 const tickets = await tRes.json();
                 document.getElementById('adminTicketsList').innerHTML = tickets.map(t => `
