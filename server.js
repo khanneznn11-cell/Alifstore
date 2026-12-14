@@ -14,222 +14,250 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Areeb@76767676';
 const TRC20_ADDRESS = 'TEGK3Q1Wk9gaaynCaBVVnuj9vTwXpkWLPQ';
 const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 const USDT_DECIMALS = 6;
-const MAX_TX_AGE_HOURS = 24; 
-const TRONSCAN_API_KEY = process.env.TRONSCAN_API_KEY || '';
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('hex');
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const db = new sqlite3.Database('/tmp/alif_v12.db');
+const db = new sqlite3.Database('/tmp/alif_ultimate.db');
 const run = (sql, params = []) => new Promise((resolve, reject) => db.run(sql, params, function (err) { err ? reject(err) : resolve(this); }));
 const get = (sql, params = []) => new Promise((resolve, reject) => db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row))));
 const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
 
 async function initDb() {
-  await run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, isAdmin INTEGER NOT NULL DEFAULT 0)`);
-  await run(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, productName TEXT NOT NULL, price REAL NOT NULL, txid TEXT, status TEXT NOT NULL DEFAULT 'Pending', keyText TEXT, date TEXT)`);
-  await run(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, game TEXT NOT NULL, base_price REAL NOT NULL, img TEXT, video TEXT, plans TEXT)`);
-  
-  // NAYA: Support Tickets Table
-  await run(`CREATE TABLE IF NOT EXISTS tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, subject TEXT NOT NULL, message TEXT NOT NULL, status TEXT DEFAULT 'Open', reply TEXT, date TEXT)`);
-  
-  await run('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_txid ON orders (lower(txid))');
+  await run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, password TEXT, role TEXT DEFAULT 'user', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  await run(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT, name TEXT, description TEXT, price REAL, discount_price REAL, img TEXT, video TEXT, status TEXT DEFAULT 'active')`);
+  await run(`CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER, name TEXT, price REAL)`);
+  await run(`CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY AUTOINCREMENT, plan_id INTEGER, key_string TEXT, status TEXT DEFAULT 'available', order_id INTEGER)`);
+  await run(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, total_amount REAL, txid TEXT, status TEXT DEFAULT 'pending', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  await run(`CREATE TABLE IF NOT EXISTS order_items (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, plan_id INTEGER, price REAL, delivered_key TEXT)`);
+  await run(`CREATE TABLE IF NOT EXISTS cart (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, plan_id INTEGER, quantity INTEGER DEFAULT 1)`);
+  await run(`CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, type TEXT, value REAL, min_order REAL, max_uses INTEGER, used_count INTEGER DEFAULT 0)`);
+  await run(`CREATE TABLE IF NOT EXISTS tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, subject TEXT, message TEXT, reply TEXT, status TEXT DEFAULT 'Open', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
 
-  const adminEmail = ADMIN_EMAIL.toLowerCase();
-  const admin = await get('SELECT id FROM users WHERE lower(email) = ?', [adminEmail]);
+  // Seed Admin
+  const admin = await get('SELECT id FROM users WHERE email = ?', [ADMIN_EMAIL]);
   if (!admin) {
     const hash = await bcrypt.hash(ADMIN_PASSWORD, 10);
-    await run('INSERT INTO users (email, password, isAdmin) VALUES (?, ?, 1)', [adminEmail, hash]);
+    await run('INSERT INTO users (email, password, role) VALUES (?, ?, ?)', [ADMIN_EMAIL, hash, 'admin']);
   }
 
+  // Seed Default Data
   const prodCount = await get('SELECT COUNT(*) as count FROM products');
   if (prodCount.count === 0) {
-    const seedData = [
-      { name: "Ryzo Core", game: "Last Day Rules", base: 3.0, img: "/alif_store_logo.png", video: null, plans: [{n:"1 Day",usd:3.00,inr:255},{n:"10 Days",usd:10.00,inr:850},{n:"30 Days",usd:25.00,inr:2125}] },
-      { name: "TRACEX (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/tracex.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "SAPPHIRE (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "JARVIS OXIDE IOS", game: "Oxide: Survival Island", base: 2.0, img: "/jarvis.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "ULTIMA IOS OXIDE", game: "Oxide: Survival Island", base: 2.0, img: "/ultima.webp", video: "/ultima.mp4", plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "JARVIS OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/jarvis.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"2 Weeks",usd:10.00,inr:850}] },
-      { name: "VIETO OXIDE ANDROID", game: "Oxide: Survival Island", base: 3.0, img: "/vieto.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765}] },
-      { name: "AQ OXIDE IOS (LIOS ESP)", game: "Oxide: Survival Island", base: 1.5, img: "/Aq.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
-      { name: "LEBROCHEAT (OXIDE)", game: "Oxide: Survival Island", base: 1.0, img: "/lebro.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      { name: "CRY4ME OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/oxides.jpg", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "OXIDE MAGIC", game: "Oxide: Survival Island", base: 3.0, img: "/magic.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"2 Weeks",usd:15.00,inr:1275}] },
-      { name: "CLOUD COD MOBILE", game: "Call of Duty: Mobile", base: 5.0, img: "/cod.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "GBD CALL OF DUTY ANDROID", game: "Call of Duty: Mobile", base: 7.0, img: "/gbd%20codm%20greana.webp", video: null, plans: [{n:"Day",usd:7.00,inr:595},{n:"Week",usd:16.00,inr:1360},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "TRACEX (IOS COD)", game: "Call of Duty: Mobile", base: 5.0, img: "/CD2.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "THE BEST MLBB", game: "Mobile Legends", base: 5.0, img: "/the%20mlbb.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "THE BEST MLBB ROOT", game: "Mobile Legends", base: 5.0, img: "/mlbb.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "AIM-X 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/aim%20X.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "WIZARD IOS 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/wizard.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "TRACEX (ARENA BREAKOUT)", game: "Arena Breakout", base: 5.0, img: "/Arena%20breakout.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:25.00,inr:2125}] },
-      { name: "SAPPHIRE (COUNTERFLAME CS2)", game: "Counter-Strike 2", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "Drip Client Free Fire ModApk", game: "Free Fire", base: 5.0, img: "/drip%20client.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "Drip Client Free Fire Wire", game: "Free Fire", base: 1.0, img: "/free%20fire.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255}] },
-      { name: "TRYN LOL WILDRIFT", game: "League of Legends: Wild Rift", base: 3.0, img: "/wildrift.jpg", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
-      { name: "TRYN LOL WILDRIFT IOS", game: "League of Legends: Wild Rift", base: 3.0, img: "/wildrift.jpg", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
-      { name: "KERNEL CHEAT PRO", game: "Other / Unspecified", base: 10.0, img: "/kernal%20cheats.webp", video: null, plans: [{n:"Day",usd:10.00,inr:850},{n:"Week",usd:20.00,inr:1700},{n:"Month",usd:40.00,inr:3400}] },
-      { name: "KERNEL CHEAT", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "H-KERNEL", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "ZOLOCHEATS", game: "Other / Unspecified", base: 5.0, img: "/zolo%20cheats.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "SHIELD ZERO TRACE", game: "Other / Unspecified", base: 5.0, img: "/Zero%20trace.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "CONTRAHAX IOS", game: "Other / Unspecified", base: 5.0, img: "/contra%20hax.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "CONTRAHAX ANDROID", game: "Other / Unspecified", base: 5.0, img: "/contra%20hax.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "KINGMOD ANDROID", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "OASIS IOS", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "VNHAX IOS", game: "Other / Unspecified", base: 5.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "ETACHEAT", game: "Other / Unspecified", base: 2.0, img: "/eta%20cheats.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "DOLPHIN IOS", game: "Other / Unspecified", base: 1.0, img: "/dolphin.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      { name: "KING IOS", game: "Other / Unspecified", base: 2.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
-      { name: "STAR IOS", game: "Other / Unspecified", base: 1.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      { name: "OBSIDIAN BYPASS", game: "Other / Unspecified", base: 1.5, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
-      { name: "ROYALCHEATS", game: "Other / Unspecified", base: 1.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      { name: "GBOX/ESIGN CERTIFICATE", game: "Certificates & Accounts", base: 3.0, img: "/certificate.webp", video: null, plans: [{n:"One-time",usd:3.00,inr:255}] },
-      { name: "PUBG RANDOM ACCOUNT +30", game: "Certificates & Accounts", base: 1.0, img: "/PUBG.jpg", video: null, plans: [{n:"One-time",usd:1.00,inr:85}] },
-      { name: "PUBG RANDOM ACCOUNT +40", game: "Certificates & Accounts", base: 2.0, img: "/PUBG.jpg", video: null, plans: [{n:"One-time",usd:2.00,inr:170}] }
-    ];
+    // 1. Last Day Rules
+    await run(`INSERT INTO products (game, name, price, img) VALUES ('Last Day Rules', 'Ryzo Core', 3.0, '/alif_store_logo.png')`);
+    let p1 = await get('SELECT last_insert_rowid() as id');
+    await run(`INSERT INTO plans (product_id, name, price) VALUES (?, '1 Day', 3.0), (?, '10 Days', 10.0), (?, '30 Days', 25.0)`, [p1.id, p1.id, p1.id]);
 
-    for (const p of seedData) {
-      await run(`INSERT INTO products (name, game, base_price, img, video, plans) VALUES (?, ?, ?, ?, ?, ?)`, [p.name, p.game, p.base, p.img, p.video, JSON.stringify(p.plans)]);
+    // 2. Oxide Survival
+    await run(`INSERT INTO products (game, name, price, img, video) VALUES ('Oxide: Survival Island', 'ULTIMA IOS OXIDE', 2.0, '/ultima.webp', '/ultima.mp4')`);
+    let p2 = await get('SELECT last_insert_rowid() as id');
+    await run(`INSERT INTO plans (product_id, name, price) VALUES (?, 'Day', 2.0), (?, 'Week', 6.0), (?, 'Month', 10.0)`, [p2.id, p2.id, p2.id]);
+    
+    await run(`INSERT INTO products (game, name, price, img) VALUES ('Oxide: Survival Island', 'TRACEX (OXIDE)', 5.0, '/tracex.webp')`);
+    let p3 = await get('SELECT last_insert_rowid() as id');
+    await run(`INSERT INTO plans (product_id, name, price) VALUES (?, 'Day', 5.0), (?, 'Week', 15.0), (?, 'Month', 30.0)`, [p3.id, p3.id, p3.id]);
+
+    // 3. 8 Ball Pool
+    await run(`INSERT INTO products (game, name, price, img) VALUES ('8 Ball Pool', 'AIM-X 8BALL POOL', 5.0, '/aim X.webp')`);
+    let p4 = await get('SELECT last_insert_rowid() as id');
+    await run(`INSERT INTO plans (product_id, name, price) VALUES (?, 'Day', 5.0), (?, 'Week', 15.0), (?, 'Month', 30.0)`, [p4.id, p4.id, p4.id]);
+
+    // Seed Keys (Auto delivery test)
+    const plans = await all('SELECT id FROM plans');
+    for (let pl of plans) {
+      await run(`INSERT INTO keys (plan_id, key_string) VALUES (?, ?)`, [pl.id, 'ALIF-TEST-KEY-' + Math.floor(Math.random()*10000)]);
+      await run(`INSERT INTO keys (plan_id, key_string) VALUES (?, ?)`, [pl.id, 'ALIF-PRO-KEY-' + Math.floor(Math.random()*10000)]);
     }
+
+    // Seed Coupon
+    await run(`INSERT INTO coupons (code, type, value, min_order, max_uses) VALUES ('ALIF10', 'percent', 10, 5.0, 100)`);
   }
 }
 
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
-function authenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'] || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+const auth = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
   if (!token) return res.status(401).json({ error: 'Unauthorized' });
   jwt.verify(token, JWT_SECRET, (err, user) => {
     if (err) return res.status(403).json({ error: 'Invalid token' });
     req.user = user;
     next();
   });
-}
-function isAdmin(req, res, next) {
-  if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
+};
+const isAdmin = (req, res, next) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
   next();
-}
+};
 
+// AUTH
 app.post('/api/register', wrap(async (req, res) => {
-  const email = req.body.email.toLowerCase();
-  const password = String(req.body.password || '');
-  if (!email || password.length < 6) return res.status(400).json({ error: 'Invalid email or password too short' });
-  const existing = await get('SELECT id FROM users WHERE lower(email) = ?', [email]);
-  if (existing) return res.status(400).json({ error: 'Email already exists' });
+  const { email, password } = req.body;
   const hash = await bcrypt.hash(password, 10);
-  await run('INSERT INTO users (email, password) VALUES (?, ?)', [email, hash]);
-  res.json({ message: 'Registered successfully' });
+  try {
+    await run('INSERT INTO users (email, password) VALUES (?, ?)', [email.toLowerCase(), hash]);
+    res.json({ message: 'Registered' });
+  } catch (e) { res.status(400).json({ error: 'Email exists' }); }
 }));
 
 app.post('/api/login', wrap(async (req, res) => {
-  const email = req.body.email.toLowerCase();
-  const password = String(req.body.password || '');
-  const user = await get('SELECT * FROM users WHERE lower(email) = ?', [email]);
+  const { email, password } = req.body;
+  const user = await get('SELECT * FROM users WHERE email = ?', [email.toLowerCase()]);
   if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ error: 'Invalid credentials' });
-  const token = jwt.sign({ email: user.email, isAdmin: user.isAdmin === 1 }, JWT_SECRET, { expiresIn: '7d' });
-  res.json({ token, email: user.email, isAdmin: user.isAdmin === 1 });
+  const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, email: user.email, role: user.role });
 }));
 
+// PRODUCTS & PLANS
 app.get('/api/products', wrap(async (req, res) => {
-  const rows = await all('SELECT * FROM products ORDER BY game ASC, base_price ASC');
-  res.json(rows);
-}));
-
-app.post('/api/verify-txid', authenticateToken, wrap(async (req, res) => {
-  const txid = String(req.body.txid || '').trim().toLowerCase();
-  const { productName, price } = req.body;
-  if (!/^[0-9a-f]{64}$/.test(txid)) return res.status(400).json({ error: 'Invalid TXID. (64 chars required)' });
-  const used = await get('SELECT id FROM orders WHERE lower(txid) = ?', [txid]);
-  if (used) return res.status(400).json({ error: 'This TXID has already been used!' });
-
-  let data;
-  try {
-    const headers = TRONSCAN_API_KEY ? { 'TRON-PRO-API-KEY': TRONSCAN_API_KEY } : {};
-    const response = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${txid}`, { headers, signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error(`TronScan HTTP ${response.status}`);
-    data = await response.json();
-  } catch (err) { return res.status(502).json({ error: 'Blockchain check failed. Try again.' }); }
-
-  if (!data || !data.hash) return res.status(400).json({ error: 'Transaction not found' });
-  if (data.contractRet !== 'SUCCESS' || data.revert === true) return res.status(400).json({ error: 'Invalid transaction' });
-  if (data.confirmed !== true) return res.status(400).json({ error: 'Transaction not confirmed yet' });
-
-  const ageMs = Date.now() - Number(data.timestamp);
-  if (!data.timestamp || ageMs > MAX_TX_AGE_HOURS * 60 * 60 * 1000) return res.status(400).json({ error: `Transaction is older than ${MAX_TX_AGE_HOURS} hours` });
-
-  const payments = (data.trc20TransferInfo || []).filter(t => t.contract_address === USDT_CONTRACT && t.to_address === TRC20_ADDRESS && /^\d+$/.test(String(t.amount_str)));
-  if (payments.length === 0) return res.status(400).json({ error: 'No USDT (TRC20) payment found to our address' });
-
-  const received = payments.reduce((sum, t) => sum + BigInt(t.amount_str), 0n);
-  const required = BigInt(Math.round(price * 10 ** USDT_DECIMALS));
-  if (received < required) {
-    const sent = Number(received) / 10 ** USDT_DECIMALS;
-    return res.status(400).json({ error: `Insufficient amount. Sent: $${sent}, required: $${price}` });
+  const products = await all('SELECT * FROM products WHERE status = "active"');
+  for (let p of products) {
+    p.plans = await all('SELECT * FROM plans WHERE product_id = ?', [p.id]);
   }
+  res.json(products);
+}));
 
-  const dateNow = new Date().toLocaleDateString('en-GB');
-  try {
-    await run(`INSERT INTO orders (email, productName, price, txid, status, date) VALUES (?, ?, ?, ?, 'Paid', ?)`, [req.user.email, productName, price, txid, dateNow]);
-    res.json({ message: 'Payment Auto-Verified!' });
-  } catch (err) {
-    if (err.code === 'SQLITE_CONSTRAINT') return res.status(400).json({ error: 'This TXID has already been used!' });
-    throw err;
+// CART
+app.get('/api/cart', auth, wrap(async (req, res) => {
+  const cart = await all(`
+    SELECT c.id, c.quantity, p.name as plan_name, p.price, pr.name as product_name, pr.img 
+    FROM cart c 
+    JOIN plans p ON c.plan_id = p.id 
+    JOIN products pr ON p.product_id = pr.id 
+    WHERE c.user_id = ?`, [req.user.id]);
+  res.json(cart);
+}));
+
+app.post('/api/cart', auth, wrap(async (req, res) => {
+  const { plan_id } = req.body;
+  const existing = await get('SELECT * FROM cart WHERE user_id = ? AND plan_id = ?', [req.user.id, plan_id]);
+  if (existing) {
+    await run('UPDATE cart SET quantity = quantity + 1 WHERE id = ?', [existing.id]);
+  } else {
+    await run('INSERT INTO cart (user_id, plan_id) VALUES (?, ?)', [req.user.id, plan_id]);
   }
+  res.json({ message: 'Added to cart' });
 }));
 
-app.get('/api/my-orders', authenticateToken, wrap(async (req, res) => {
-  const rows = await all('SELECT * FROM orders WHERE email = ? ORDER BY id DESC', [req.user.email]);
-  res.json(rows);
+app.delete('/api/cart/:id', auth, wrap(async (req, res) => {
+  await run('DELETE FROM cart WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+  res.json({ message: 'Removed' });
 }));
 
-// NAYA: Support Ticket Routes
-app.post('/api/support', authenticateToken, wrap(async (req, res) => {
+// APPLY COUPON
+app.post('/api/coupon', auth, wrap(async (req, res) => {
+  const { code, total } = req.body;
+  const coupon = await get('SELECT * FROM coupons WHERE code = ?', [code.toUpperCase()]);
+  if (!coupon) return res.status(400).json({ error: 'Invalid coupon' });
+  if (coupon.used_count >= coupon.max_uses) return res.status(400).json({ error: 'Coupon limit reached' });
+  if (total < coupon.min_order) return res.status(400).json({ error: `Minimum order $${coupon.min_order} required` });
+  
+  let discount = coupon.type === 'percent' ? (total * (coupon.value / 100)) : coupon.value;
+  res.json({ discount, new_total: Math.max(0, total - discount) });
+}));
+
+// CHECKOUT (Auto Delivery)
+app.post('/api/checkout', auth, wrap(async (req, res) => {
+  const { txid, total_amount, coupon_code } = req.body;
+  const cart = await all(`SELECT c.plan_id, c.quantity, p.price FROM cart c JOIN plans p ON c.plan_id = p.id WHERE c.user_id = ?`, [req.user.id]);
+  
+  if (cart.length === 0) return res.status(400).json({ error: 'Cart is empty' });
+
+  // 1. Create Order
+  const orderResult = await run('INSERT INTO orders (user_id, total_amount, txid, status) VALUES (?, ?, ?, ?)', [req.user.id, total_amount, txid, 'paid']);
+  const orderId = orderResult.lastID;
+
+  // 2. Deliver Keys & Clear Cart
+  for (let item of cart) {
+    for (let i = 0; i < item.quantity; i++) {
+      // Find available key
+      const key = await get('SELECT id, key_string FROM keys WHERE plan_id = ? AND status = "available" LIMIT 1', [item.plan_id]);
+      const deliveredKey = key ? key.key_string : 'OUT-OF-STOCK-CONTACT-SUPPORT';
+      
+      if (key) await run('UPDATE keys SET status = "sold", order_id = ? WHERE id = ?', [orderId, key.id]);
+      
+      await run('INSERT INTO order_items (order_id, plan_id, price, delivered_key) VALUES (?, ?, ?, ?)', [orderId, item.plan_id, item.price, deliveredKey]);
+    }
+  }
+  
+  await run('DELETE FROM cart WHERE user_id = ?', [req.user.id]);
+  if (coupon_code) await run('UPDATE coupons SET used_count = used_count + 1 WHERE code = ?', [coupon_code]);
+
+  res.json({ message: 'Order placed & keys delivered!', orderId });
+}));
+
+// USER ORDERS
+app.get('/api/my-orders', auth, wrap(async (req, res) => {
+  const orders = await all('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC', [req.user.id]);
+  for (let o of orders) {
+    o.items = await all(`SELECT oi.price, oi.delivered_key, p.name as plan_name, pr.name as product_name 
+                         FROM order_items oi JOIN plans p ON oi.plan_id = p.id JOIN products pr ON p.product_id = pr.id 
+                         WHERE oi.order_id = ?`, [o.id]);
+  }
+  res.json(orders);
+}));
+
+// SUPPORT TICKETS
+app.post('/api/support', auth, wrap(async (req, res) => {
   const { subject, message } = req.body;
-  const dateNow = new Date().toLocaleDateString('en-GB');
-  await run(`INSERT INTO tickets (email, subject, message, date) VALUES (?, ?, ?, ?)`, [req.user.email, subject, message, dateNow]);
-  res.json({ message: 'Ticket created successfully' });
+  await run('INSERT INTO tickets (user_id, subject, message) VALUES (?, ?, ?)', [req.user.id, subject, message]);
+  res.json({ message: 'Ticket created' });
 }));
 
-app.get('/api/my-tickets', authenticateToken, wrap(async (req, res) => {
-  const rows = await all('SELECT * FROM tickets WHERE email = ? ORDER BY id DESC', [req.user.email]);
-  res.json(rows);
+app.get('/api/my-tickets', auth, wrap(async (req, res) => {
+  const tickets = await all('SELECT * FROM tickets WHERE user_id = ? ORDER BY id DESC', [req.user.id]);
+  res.json(tickets);
 }));
 
-// Admin Routes
-app.get('/api/admin/orders', authenticateToken, isAdmin, wrap(async (req, res) => {
-  const rows = await all(`SELECT * FROM orders WHERE status = 'Paid' ORDER BY id DESC`);
-  res.json(rows);
+// ADMIN DASHBOARD
+app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
+  const users = await get('SELECT COUNT(*) as c FROM users WHERE role = "user"');
+  const orders = await get('SELECT COUNT(*) as c FROM orders');
+  const revenue = await get('SELECT SUM(total_amount) as c FROM orders WHERE status = "paid"');
+  res.json({ users: users.c, orders: orders.c, revenue: revenue.c || 0, visitors: 1240 });
 }));
 
-app.post('/api/admin/deliver', authenticateToken, isAdmin, wrap(async (req, res) => {
-  const { orderId, keyText } = req.body;
-  const result = await run(`UPDATE orders SET status = 'Delivered', keyText = ? WHERE id = ? AND status = 'Paid'`, [keyText, orderId]);
-  if (result.changes === 0) return res.status(404).json({ error: 'Order not found or already delivered' });
-  res.json({ message: 'Key Delivered!' });
+// ADMIN PRODUCTS & KEYS
+app.get('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
+  const products = await all('SELECT * FROM products ORDER BY id DESC');
+  for (let p of products) {
+    p.plans = await all('SELECT p.*, (SELECT COUNT(*) FROM keys WHERE plan_id = p.id AND status = "available") as stock FROM plans p WHERE product_id = ?', [p.id]);
+  }
+  res.json(products);
 }));
 
-app.get('/api/admin/tickets', authenticateToken, isAdmin, wrap(async (req, res) => {
-  const rows = await all(`SELECT * FROM tickets ORDER BY id DESC`);
-  res.json(rows);
+app.post('/api/admin/keys', auth, isAdmin, wrap(async (req, res) => {
+  const { plan_id, keys } = req.body; // keys is a string separated by newline
+  const keyArray = keys.split('\n').map(k => k.trim()).filter(k => k);
+  for (let k of keyArray) {
+    await run('INSERT INTO keys (plan_id, key_string) VALUES (?, ?)', [plan_id, k]);
+  }
+  res.json({ message: `${keyArray.length} keys added` });
 }));
 
-app.post('/api/admin/reply-ticket', authenticateToken, isAdmin, wrap(async (req, res) => {
+// ADMIN ORDERS & TICKETS
+app.get('/api/admin/orders', auth, isAdmin, wrap(async (req, res) => {
+  const orders = await all('SELECT o.*, u.email FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.id DESC');
+  for (let o of orders) {
+    o.items = await all(`SELECT oi.delivered_key, pr.name as product_name, p.name as plan_name FROM order_items oi JOIN plans p ON oi.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE oi.order_id = ?`, [o.id]);
+  }
+  res.json(orders);
+}));
+
+app.get('/api/admin/tickets', auth, isAdmin, wrap(async (req, res) => {
+  const tickets = await all('SELECT t.*, u.email FROM tickets t JOIN users u ON t.user_id = u.id ORDER BY t.id DESC');
+  res.json(tickets);
+}));
+
+app.post('/api/admin/reply-ticket', auth, isAdmin, wrap(async (req, res) => {
   const { ticketId, reply } = req.body;
-  await run(`UPDATE tickets SET status = 'Closed', reply = ? WHERE id = ?`, [reply, ticketId]);
-  res.json({ message: 'Ticket replied' });
+  await run('UPDATE tickets SET reply = ?, status = "Closed" WHERE id = ?', [reply, ticketId]);
+  res.json({ message: 'Replied' });
 }));
 
-app.get('/api/admin/stats', authenticateToken, isAdmin, wrap(async (req, res) => {
-  const users = await get('SELECT COUNT(*) as count FROM users');
-  const sales = await get('SELECT SUM(price) as total FROM orders WHERE status != "Pending"');
-  res.json({ users: users.count, sales: sales.total || 0, visits: 1245, online: Math.floor(Math.random()*10)+2 });
-}));
-
-app.use('/api', (req, res) => res.status(404).json({ error: 'Route not found' }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 
 initDb().then(() => app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`)));
