@@ -22,8 +22,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Database reset (v10) taaki nayi images load hon
-const db = new sqlite3.Database('/tmp/alif_v10.db');
+const db = new sqlite3.Database('/tmp/alif_v12.db');
 const run = (sql, params = []) => new Promise((resolve, reject) => db.run(sql, params, function (err) { err ? reject(err) : resolve(this); }));
 const get = (sql, params = []) => new Promise((resolve, reject) => db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row))));
 const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
@@ -32,6 +31,10 @@ async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, isAdmin INTEGER NOT NULL DEFAULT 0)`);
   await run(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, productName TEXT NOT NULL, price REAL NOT NULL, txid TEXT, status TEXT NOT NULL DEFAULT 'Pending', keyText TEXT, date TEXT)`);
   await run(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, game TEXT NOT NULL, base_price REAL NOT NULL, img TEXT, video TEXT, plans TEXT)`);
+  
+  // NAYA: Support Tickets Table
+  await run(`CREATE TABLE IF NOT EXISTS tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, subject TEXT NOT NULL, message TEXT NOT NULL, status TEXT DEFAULT 'Open', reply TEXT, date TEXT)`);
+  
   await run('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_txid ON orders (lower(txid))');
 
   const adminEmail = ADMIN_EMAIL.toLowerCase();
@@ -44,9 +47,7 @@ async function initDb() {
   const prodCount = await get('SELECT COUNT(*) as count FROM products');
   if (prodCount.count === 0) {
     const seedData = [
-      // Last Day Rules
       { name: "Ryzo Core", game: "Last Day Rules", base: 3.0, img: "/alif_store_logo.png", video: null, plans: [{n:"1 Day",usd:3.00,inr:255},{n:"10 Days",usd:10.00,inr:850},{n:"30 Days",usd:25.00,inr:2125}] },
-      // Oxide: Survival Island
       { name: "TRACEX (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/tracex.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "SAPPHIRE (OXIDE)", game: "Oxide: Survival Island", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "JARVIS OXIDE IOS", game: "Oxide: Survival Island", base: 2.0, img: "/jarvis.webp", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
@@ -57,27 +58,19 @@ async function initDb() {
       { name: "LEBROCHEAT (OXIDE)", game: "Oxide: Survival Island", base: 1.0, img: "/lebro.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
       { name: "CRY4ME OXIDE ANDROID", game: "Oxide: Survival Island", base: 2.0, img: "/oxides.jpg", video: null, plans: [{n:"Day",usd:2.00,inr:170},{n:"Week",usd:6.00,inr:510},{n:"Month",usd:10.00,inr:850}] },
       { name: "OXIDE MAGIC", game: "Oxide: Survival Island", base: 3.0, img: "/magic.webp", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"2 Weeks",usd:15.00,inr:1275}] },
-      // COD Mobile
       { name: "CLOUD COD MOBILE", game: "Call of Duty: Mobile", base: 5.0, img: "/cod.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "GBD CALL OF DUTY ANDROID", game: "Call of Duty: Mobile", base: 7.0, img: "/gbd%20codm%20greana.webp", video: null, plans: [{n:"Day",usd:7.00,inr:595},{n:"Week",usd:16.00,inr:1360},{n:"Month",usd:30.00,inr:2550}] },
-      { name: "TRACEX (IOS COD)", game: "Call of Duty: Mobile", base: 5.0, img: "/cd2.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      // MLBB
+      { name: "TRACEX (IOS COD)", game: "Call of Duty: Mobile", base: 5.0, img: "/CD2.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "THE BEST MLBB", game: "Mobile Legends", base: 5.0, img: "/the%20mlbb.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "THE BEST MLBB ROOT", game: "Mobile Legends", base: 5.0, img: "/mlbb.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      // 8 Ball Pool
       { name: "AIM-X 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/aim%20X.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "WIZARD IOS 8BALL POOL", game: "8 Ball Pool", base: 5.0, img: "/wizard.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      // Arena Breakout
       { name: "TRACEX (ARENA BREAKOUT)", game: "Arena Breakout", base: 5.0, img: "/Arena%20breakout.jpg", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:25.00,inr:2125}] },
-      // CS2
       { name: "SAPPHIRE (COUNTERFLAME CS2)", game: "Counter-Strike 2", base: 5.0, img: "/spahhier.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
-      // Free Fire
       { name: "Drip Client Free Fire ModApk", game: "Free Fire", base: 5.0, img: "/drip%20client.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "Drip Client Free Fire Wire", game: "Free Fire", base: 1.0, img: "/free%20fire.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255}] },
-      // Wild Rift
       { name: "TRYN LOL WILDRIFT", game: "League of Legends: Wild Rift", base: 3.0, img: "/wildrift.jpg", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
       { name: "TRYN LOL WILDRIFT IOS", game: "League of Legends: Wild Rift", base: 3.0, img: "/wildrift.jpg", video: null, plans: [{n:"Day",usd:3.00,inr:255},{n:"Week",usd:9.00,inr:765},{n:"Month",usd:15.00,inr:1275}] },
-      // Other / Unspecified
       { name: "KERNEL CHEAT PRO", game: "Other / Unspecified", base: 10.0, img: "/kernal%20cheats.webp", video: null, plans: [{n:"Day",usd:10.00,inr:850},{n:"Week",usd:20.00,inr:1700},{n:"Month",usd:40.00,inr:3400}] },
       { name: "KERNEL CHEAT", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
       { name: "H-KERNEL", game: "Other / Unspecified", base: 5.0, img: "/kernal.webp", video: null, plans: [{n:"Day",usd:5.00,inr:425},{n:"Week",usd:15.00,inr:1275},{n:"Month",usd:30.00,inr:2550}] },
@@ -94,21 +87,18 @@ async function initDb() {
       { name: "STAR IOS", game: "Other / Unspecified", base: 1.0, img: "/king%20ios.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
       { name: "OBSIDIAN BYPASS", game: "Other / Unspecified", base: 1.5, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.50,inr:128},{n:"Week",usd:4.50,inr:383},{n:"Month",usd:8.00,inr:680}] },
       { name: "ROYALCHEATS", game: "Other / Unspecified", base: 1.0, img: "/cud.webp", video: null, plans: [{n:"Day",usd:1.00,inr:85},{n:"Week",usd:3.00,inr:255},{n:"Month",usd:5.00,inr:425}] },
-      // Certificates & Accounts
       { name: "GBOX/ESIGN CERTIFICATE", game: "Certificates & Accounts", base: 3.0, img: "/certificate.webp", video: null, plans: [{n:"One-time",usd:3.00,inr:255}] },
       { name: "PUBG RANDOM ACCOUNT +30", game: "Certificates & Accounts", base: 1.0, img: "/PUBG.jpg", video: null, plans: [{n:"One-time",usd:1.00,inr:85}] },
       { name: "PUBG RANDOM ACCOUNT +40", game: "Certificates & Accounts", base: 2.0, img: "/PUBG.jpg", video: null, plans: [{n:"One-time",usd:2.00,inr:170}] }
     ];
 
     for (const p of seedData) {
-      await run(`INSERT INTO products (name, game, base_price, img, video, plans) VALUES (?, ?, ?, ?, ?, ?)`, 
-        [p.name, p.game, p.base, p.img, p.video, JSON.stringify(p.plans)]);
+      await run(`INSERT INTO products (name, game, base_price, img, video, plans) VALUES (?, ?, ?, ?, ?, ?)`, [p.name, p.game, p.base, p.img, p.video, JSON.stringify(p.plans)]);
     }
   }
 }
 
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
-
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'] || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -119,7 +109,6 @@ function authenticateToken(req, res, next) {
     next();
   });
 }
-
 function isAdmin(req, res, next) {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
   next();
@@ -140,9 +129,7 @@ app.post('/api/login', wrap(async (req, res) => {
   const email = req.body.email.toLowerCase();
   const password = String(req.body.password || '');
   const user = await get('SELECT * FROM users WHERE lower(email) = ?', [email]);
-  if (!user || !(await bcrypt.compare(password, user.password))) {
-    return res.status(401).json({ error: 'Invalid credentials' });
-  }
+  if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ error: 'Invalid credentials' });
   const token = jwt.sign({ email: user.email, isAdmin: user.isAdmin === 1 }, JWT_SECRET, { expiresIn: '7d' });
   res.json({ token, email: user.email, isAdmin: user.isAdmin === 1 });
 }));
@@ -199,6 +186,20 @@ app.get('/api/my-orders', authenticateToken, wrap(async (req, res) => {
   res.json(rows);
 }));
 
+// NAYA: Support Ticket Routes
+app.post('/api/support', authenticateToken, wrap(async (req, res) => {
+  const { subject, message } = req.body;
+  const dateNow = new Date().toLocaleDateString('en-GB');
+  await run(`INSERT INTO tickets (email, subject, message, date) VALUES (?, ?, ?, ?)`, [req.user.email, subject, message, dateNow]);
+  res.json({ message: 'Ticket created successfully' });
+}));
+
+app.get('/api/my-tickets', authenticateToken, wrap(async (req, res) => {
+  const rows = await all('SELECT * FROM tickets WHERE email = ? ORDER BY id DESC', [req.user.email]);
+  res.json(rows);
+}));
+
+// Admin Routes
 app.get('/api/admin/orders', authenticateToken, isAdmin, wrap(async (req, res) => {
   const rows = await all(`SELECT * FROM orders WHERE status = 'Paid' ORDER BY id DESC`);
   res.json(rows);
@@ -209,6 +210,17 @@ app.post('/api/admin/deliver', authenticateToken, isAdmin, wrap(async (req, res)
   const result = await run(`UPDATE orders SET status = 'Delivered', keyText = ? WHERE id = ? AND status = 'Paid'`, [keyText, orderId]);
   if (result.changes === 0) return res.status(404).json({ error: 'Order not found or already delivered' });
   res.json({ message: 'Key Delivered!' });
+}));
+
+app.get('/api/admin/tickets', authenticateToken, isAdmin, wrap(async (req, res) => {
+  const rows = await all(`SELECT * FROM tickets ORDER BY id DESC`);
+  res.json(rows);
+}));
+
+app.post('/api/admin/reply-ticket', authenticateToken, isAdmin, wrap(async (req, res) => {
+  const { ticketId, reply } = req.body;
+  await run(`UPDATE tickets SET status = 'Closed', reply = ? WHERE id = ?`, [reply, ticketId]);
+  res.json({ message: 'Ticket replied' });
 }));
 
 app.get('/api/admin/stats', authenticateToken, isAdmin, wrap(async (req, res) => {
