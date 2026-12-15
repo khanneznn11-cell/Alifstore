@@ -1,1 +1,78 @@
-
+<!-- ===== FILE: public/login.html ===== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Login | ALIFSTORE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header class="px-4 py-3 flex justify-between items-center">
+  <a href="/index.html" class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE</a>
+  <a href="/index.html" class="text-xs text-gray-400 font-bold"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</header>
+<main class="flex-1 flex items-center justify-center px-4 pb-10">
+  <div class="w-full max-w-md glass rounded-3xl p-6">
+    <div class="flex mb-6 bg-gray-900/60 rounded-xl p-1">
+      <button id="tabLogin" class="flex-1 py-2 rounded-lg text-sm font-bold bg-purple-600 text-white" onclick="setMode('login')">Login</button>
+      <button id="tabRegister" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-400" onclick="setMode('register')">Register</button>
+    </div>
+    <h2 class="text-2xl font-black mb-1" id="authTitle">Welcome back</h2>
+    <p class="text-xs text-gray-400 mb-5" id="authSub">Login to access your dashboard</p>
+    <form id="authForm" onsubmit="submitAuth(event)">
+      <input type="email" id="email" class="input-box" placeholder="Email address" required>
+      <input type="password" id="password" class="input-box" placeholder="Password (min 6 chars)" required minlength="6">
+      <div id="confirmWrap" class="hidden">
+        <input type="password" id="confirm" class="input-box" placeholder="Confirm password">
+      </div>
+      <button class="btn-primary w-full py-3 text-sm mt-1" id="authBtn" type="submit">Login</button>
+    </form>
+    <p class="text-xs text-center text-gray-500 mt-4">By continuing you agree to our Terms & Privacy Policy.</p>
+  </div>
+</main>
+<script src="/js/app.js"></script>
+<script>
+var mode = 'login';
+function setMode(m){
+  mode = m;
+  const isLogin = m === 'login';
+  document.getElementById('tabLogin').className = 'flex-1 py-2 rounded-lg text-sm font-bold ' + (isLogin ? 'bg-purple-600 text-white' : 'text-gray-400');
+  document.getElementById('tabRegister').className = 'flex-1 py-2 rounded-lg text-sm font-bold ' + (!isLogin ? 'bg-purple-600 text-white' : 'text-gray-400');
+  document.getElementById('authTitle').textContent = isLogin ? 'Welcome back' : 'Create account';
+  document.getElementById('authSub').textContent = isLogin ? 'Login to access your dashboard' : 'Register to start buying';
+  document.getElementById('authBtn').textContent = isLogin ? 'Login' : 'Create Account';
+  document.getElementById('confirmWrap').classList.toggle('hidden', isLogin);
+}
+async function submitAuth(e){
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('authBtn');
+  if (mode === 'register') {
+    const confirm = document.getElementById('confirm').value;
+    if (password !== confirm) return toast('Passwords do not match', 'err');
+  }
+  btn.disabled = true; btn.textContent = 'Please wait...';
+  try {
+    if (mode === 'register') {
+      await apiFetch('/api/register', { method:'POST', body: JSON.stringify({ email, password }) });
+      toast('Registered! Now login');
+      setMode('login');
+      document.getElementById('password').value = '';
+      document.getElementById('confirm').value = '';
+    } else {
+      const data = await apiFetch('/api/login', { method:'POST', body: JSON.stringify({ email, password }) });
+      ALIF.setAuth(data.token, data.email, data.role);
+      toast('Logged in');
+      setTimeout(()=>{ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 300);
+    }
+  } catch(err) { toast(err.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = mode === 'login' ? 'Login' : 'Create Account'; }
+}
+</script>
+</body>
+</html>
