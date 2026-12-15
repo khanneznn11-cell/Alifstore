@@ -30,7 +30,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// ---- STATIC FILE ROUTING (fixed for current GitHub layout) ----
+// ---- STATIC FILE ROUTING (fixed) ----
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
 const PUB_PUB = path.join(PUB, 'public');
@@ -39,21 +39,23 @@ const PUB_PUB = path.join(PUB, 'public');
 app.use('/css', express.static(path.join(PUB_PUB, 'css')));
 app.use('/js', express.static(path.join(PUB_PUB, 'js')));
 
-// HTML pages that live inside public/public
+// HTML pages inside public/public
 app.get('/admin.html', (req, res) => res.sendFile(path.join(PUB_PUB, 'admin.html')));
 app.get('/cart.html', (req, res) => res.sendFile(path.join(PUB_PUB, 'cart.html')));
 app.get('/profile.html', (req, res) => res.sendFile(path.join(PUB_PUB, 'profile.html')));
 
-// HTML pages that live in root
-app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
-app.get('/index.html', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
-app.get('/login.html', (req, res) => res.sendFile(path.join(ROOT, 'login.html')));
+// HTML pages inside public
+app.get('/', (req, res) => res.sendFile(path.join(PUB, 'index.html')));
+app.get('/index.html', (req, res) => res.sendFile(path.join(PUB, 'index.html')));
+app.get('/login.html', (req, res) => res.sendFile(path.join(PUB, 'login.html')));
 
-// Images & videos in root (safe extensions only)
-app.get(/\.(webp|jpg|jpeg|png|gif|ico|svg|mp4)$/i, (req, res) => {
-  const base = path.basename(req.path);
-  const file = path.join(ROOT, base);
-  res.sendFile(file, err => { if (err) res.status(404).end(); });
+// Images & videos in public
+app.use(express.static(PUB));
+
+// Fallback
+app.get('*', (req, res) => {
+  if (req.path.startsWith('/api')) return res.status(404).json({ error: 'Not found' });
+  res.sendFile(path.join(PUB, 'index.html'));
 });
 
 // ---- DATABASE ----
