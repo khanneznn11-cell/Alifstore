@@ -1,193 +1,529 @@
-<!-- ===== FILE: public/index.html ===== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ALIFSTORE | Premium Cheats</title>
+<title>My Profile | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 <link rel="stylesheet" href="/css/style.css">
+<style>
+  .sec-btn { transition: .2s; white-space: nowrap; }
+  .avatar-lg { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; border: 2px solid #8b5cf6; }
+  .tab-scroll { overflow-x: auto; }
+  .danger-zone { border: 1px solid rgba(239,68,68,.35); background: rgba(127,29,29,.12); }
+</style>
 </head>
 <body>
-<div class="marquee-container text-white">
-  <div class="animate-marquee">
-    <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
-    <span class="mx-4"><i class="fa-solid fa-tags"></i> Use code ALIF10 for 10% off</span>
-    <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
-  </div>
-</div>
 
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
   <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
   <div class="flex items-center gap-3">
     <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button>
-    <a id="navLoginBtn" href="/login.html" class="bg-white text-black px-5 py-2 rounded-xl font-bold text-sm">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden relative">
+    <a id="navLoginBtn" href="/login.html" class="hidden bg-white text-black px-5 py-2 rounded-xl font-bold text-sm">Log in</a>
+    <a id="navProfileBtn" href="/profile.html" class="relative">
       <img id="navAvatar" src="" alt="profile" class="w-10 h-10 rounded-xl border-2 border-purple-500">
       <span class="absolute -top-1 -right-1 bg-green-500 w-3 h-3 rounded-full border-2 border-[#050505]"></span>
     </a>
   </div>
 </header>
 
-<div id="view-home" class="px-4 pt-6">
-  <div class="text-center mb-6">
-    <h2 class="text-3xl font-black mb-2 tracking-tight">Premium Cheats</h2>
-    <p class="text-xs text-gray-400 mb-4">Instant delivery. Undetected. Best prices.</p>
-    <button class="btn-primary px-6 py-2 text-xs" onclick="document.getElementById('productsAnchor').scrollIntoView({behavior:'smooth'})">Explore Products</button>
+<div class="px-4 pt-6 pb-24">
+
+  <!-- PROFILE OVERVIEW -->
+  <div class="glass p-5 rounded-3xl mb-5">
+    <div class="flex items-center gap-4">
+      <img id="meAvatar" class="avatar-lg" src="" alt="avatar">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 id="meUsername" class="text-base font-bold truncate">Loading...</h3>
+          <span id="verifyBadge" class="badge badge-yellow">Unverified</span>
+        </div>
+        <p id="meEmail" class="text-[11px] text-gray-400 truncate mt-0.5"></p>
+        <p id="meMeta" class="text-[10px] text-gray-500 mt-1"></p>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button class="btn-primary flex-1 py-2.5 text-xs" onclick="openEdit()"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+      <button class="btn-danger text-xs px-4" onclick="openModal('logoutModal')"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
   </div>
 
-  <div class="swiper mySwiper -mx-4">
-    <div class="swiper-wrapper" id="gameSlides"></div>
+  <!-- TABS -->
+  <div class="flex gap-2 pb-4 tab-scroll hide-scrollbar">
+    <button onclick="showSection('orders')" id="secBtn-orders" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white">Orders</button>
+    <button onclick="showSection('wishlist')" id="secBtn-wishlist" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400">Wishlist</button>
+    <button onclick="showSection('support')" id="secBtn-support" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400">Support</button>
+    <button onclick="showSection('notifications')" id="secBtn-notifications" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400">Notifications</button>
+    <button onclick="showSection('settings')" id="secBtn-settings" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400">Settings</button>
   </div>
 
-  <div class="flex justify-between items-center mt-6 mb-4">
-    <h3 class="text-lg font-bold">Products</h3>
-    <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Search..." class="bg-gray-800 text-xs px-3 py-2 rounded-xl border border-gray-700 outline-none w-28 focus:w-36 transition-all text-white">
-  </div>
-  <div id="productsAnchor"></div>
-  <div class="flex overflow-x-auto gap-2 pb-4 hide-scrollbar" id="gameFilter"></div>
-  <div class="grid grid-cols-2 gap-3 pb-10" id="productList"></div>
+  <!-- ORDERS -->
+  <section id="sec-orders" class="profile-sec active">
+    <div id="ordersList" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading orders...</p></div>
+  </section>
+
+  <!-- WISHLIST -->
+  <section id="sec-wishlist" class="profile-sec">
+    <div id="wishlistList" class="grid grid-cols-2 gap-3"><p class="text-sm text-gray-500 col-span-2">Loading wishlist...</p></div>
+  </section>
+
+  <!-- SUPPORT -->
+  <section id="sec-support" class="profile-sec">
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-3">Open a Ticket</h3>
+      <input type="text" id="ticketSubject" class="input-box" placeholder="Subject (e.g. Key not working)" maxlength="120">
+      <textarea id="ticketMessage" class="input-box h-24" placeholder="Describe your issue..." maxlength="2000"></textarea>
+      <button id="ticketBtn" class="btn-primary w-full py-2 text-sm" onclick="submitTicket()">Submit Ticket</button>
+    </div>
+    <h3 class="text-sm font-bold mb-2">My Tickets</h3>
+    <div id="ticketsList" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading tickets...</p></div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="sec-notifications" class="profile-sec">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="text-sm font-bold">Notifications</h3>
+      <button class="text-xs text-purple-400 font-bold" onclick="markNotificationsRead()">Mark all read</button>
+    </div>
+    <div id="notifList" class="flex flex-col gap-2"><p class="text-sm text-gray-500">Loading notifications...</p></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="sec-settings" class="profile-sec">
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-3">Change Password</h3>
+      <input type="password" id="oldPass" class="input-box" placeholder="Current password" autocomplete="current-password">
+      <input type="password" id="newPass" class="input-box" placeholder="New password (min 6 chars)" autocomplete="new-password">
+      <button id="changePassBtn" class="btn-primary w-full py-2 text-sm" onclick="changePassword()">Update Password</button>
+    </div>
+
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-2">Email Verification</h3>
+      <p id="verifyStatus" class="text-xs text-gray-400 mb-3">Loading...</p>
+      <button id="verifyBtn" class="btn-ghost w-full py-2 text-xs" onclick="verifyEmail()">Verify Email</button>
+    </div>
+
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-3">Active Sessions</h3>
+      <div id="sessionsList" class="flex flex-col gap-2 mb-3"><p class="text-xs text-gray-500">Loading sessions...</p></div>
+      <button class="btn-danger w-full py-2 text-xs" onclick="openModal('logoutAllModal')"><i class="fa-solid fa-power-off"></i> Logout from all devices</button>
+    </div>
+
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-1">Logout</h3>
+      <p class="text-xs text-gray-400 mb-3">Sign out of your account on this device.</p>
+      <button class="btn-ghost w-full py-2 text-xs" onclick="openModal('logoutModal')">Logout</button>
+    </div>
+
+    <div class="p-4 rounded-2xl danger-zone">
+      <h3 class="text-sm font-bold text-red-400 mb-1">Danger Zone</h3>
+      <p class="text-xs text-gray-400 mb-3">Deleting your account removes your profile, orders access, tickets and wishlist permanently.</p>
+      <button class="btn-danger w-full py-2 text-xs" onclick="openDelete()">Delete Account</button>
+    </div>
+  </section>
 </div>
 
-<div class="modal-overlay" id="productModal">
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editModal">
   <div class="modal-box">
-    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('productModal')">✕</button>
-    <h3 class="text-xl font-bold mb-1" id="pmName">Product</h3>
-    <div class="text-xs text-yellow-400 mb-3" id="pmRating"></div>
-    <div id="pmVideoWrap" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700">
-      <video id="pmVideo" class="w-full h-40 object-cover" controls playsinline></video>
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('editModal')">✕</button>
+    <h3 class="text-xl font-bold mb-4">Edit Profile</h3>
+    <div class="flex items-center gap-4 mb-4">
+      <img id="avatarPreview" class="avatar-lg" src="" alt="avatar preview">
+      <div class="flex-1">
+        <label class="text-[11px] text-gray-400 block mb-1">Profile picture (auto-resized to 256×256)</label>
+        <input type="file" id="avatarFile" accept="image/*" onchange="onAvatarPick(event)" class="text-[11px] text-gray-300 w-full">
+      </div>
     </div>
-    <div id="pmPlans" class="space-y-2 mb-5"></div>
-    <div class="border-t border-gray-800 pt-3">
-      <div class="flex justify-between items-center mb-2">
-        <span class="text-xs font-bold text-gray-300">Reviews</span>
-        <button class="text-xs text-purple-400 font-bold" onclick="toggleReviewForm()">+ Write review</button>
-      </div>
-      <div id="pmReviewForm" class="hidden mb-3">
-        <textarea id="pmReviewText" class="input-box h-20" placeholder="Your review..."></textarea>
-        <button class="btn-primary w-full py-2 text-xs" onclick="submitReview()">Post Review</button>
-      </div>
-      <div id="pmReviews" class="space-y-2 max-h-48 overflow-y-auto hide-scrollbar"></div>
+    <label class="text-[11px] text-gray-400 block mb-1">Username</label>
+    <input type="text" id="editUsername" class="input-box" placeholder="Username (2-30 chars)" maxlength="30">
+    <label class="text-[11px] text-gray-400 block mb-1">Full name (optional)</label>
+    <input type="text" id="editFullName" class="input-box" placeholder="Full name" maxlength="80">
+    <button id="saveProfileBtn" class="btn-primary w-full py-3 text-sm" onclick="saveProfile()">Save Changes</button>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal-box text-center">
+    <h3 class="text-lg font-bold mb-2">Logout?</h3>
+    <p class="text-xs text-gray-400 mb-5">You will need to login again on this device.</p>
+    <div class="flex gap-2">
+      <button class="btn-ghost flex-1 py-2 text-sm" onclick="closeModal('logoutModal')">Cancel</button>
+      <button class="btn-danger flex-1 py-2 text-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT ALL CONFIRM -->
+<div class="modal-overlay" id="logoutAllModal">
+  <div class="modal-box text-center">
+    <h3 class="text-lg font-bold mb-2">Logout from all devices?</h3>
+    <p class="text-xs text-gray-400 mb-5">Every active session (phone, laptop, browser) will be signed out immediately.</p>
+    <div class="flex gap-2">
+      <button class="btn-ghost flex-1 py-2 text-sm" onclick="closeModal('logoutAllModal')">Cancel</button>
+      <button id="logoutAllBtn" class="btn-danger flex-1 py-2 text-sm" onclick="logoutAll()">Logout All</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE ACCOUNT MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('deleteModal')">✕</button>
+    <h3 class="text-lg font-bold text-red-400 mb-2">Delete Account</h3>
+    <p class="text-xs text-gray-400 mb-4">This is permanent. Your login, profile, wishlist, tickets and notifications will be erased. Past order records are kept for accounting but detached from your account.</p>
+    <label class="text-[11px] text-gray-400 block mb-1">Current password</label>
+    <input type="password" id="delPass" class="input-box" placeholder="Password" autocomplete="current-password">
+    <label class="text-[11px] text-gray-400 block mb-1">Type DELETE to confirm</label>
+    <input type="text" id="delConfirm" class="input-box" placeholder="DELETE" autocomplete="off">
+    <div class="flex gap-2 mt-2">
+      <button class="btn-ghost flex-1 py-2 text-sm" onclick="closeModal('deleteModal')">Cancel</button>
+      <button id="delBtn" class="btn-danger flex-1 py-2 text-sm" onclick="deleteAccount()">Delete Forever</button>
     </div>
   </div>
 </div>
 
 <nav class="bottom-nav flex justify-around items-center h-[70px]">
-  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></a>
+  <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></a>
   <a href="/cart.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div><span class="text-[10px] font-bold">Cart</span><span id="cartBadge" class="cart-badge hidden">0</span></a>
-  <a href="/profile.html#orders" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></a>
+  <a href="/profile.html#orders" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></a>
   <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
 </nav>
-
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script src="/js/app.js"></script>
 <script>
-var products = [];
-var activeGame = 'All';
-var currentProduct = null;
+if (!requireAuth()) throw new Error('auth');
 
-async function loadProducts(){
+let me = null;
+let ordersCache = {};
+let pendingAvatar = null;
+
+function avatarUrl(u) {
+  if (u && u.avatar) return u.avatar;
+  const n = (u && (u.username || u.email)) || 'U';
+  return 'https://ui-avatars.com/api/?name=' + encodeURIComponent(n[0].toUpperCase()) + '&background=8b5cf6&color=fff';
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+async function init() {
+  try { me = await apiFetch('/api/me'); }
+  catch (e) { return; }
+  renderHeader();
+  loadOrders(); loadWishlist(); loadTickets(); loadNotifications(); loadSessions();
+  const hash = location.hash.replace('#', '');
+  if (['orders','wishlist','support','notifications','settings'].includes(hash)) showSection(hash);
+}
+
+function showSection(name) {
+  document.querySelectorAll('.profile-sec').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-' + name);
+  if (sec) sec.classList.add('active');
+  document.querySelectorAll('.sec-btn').forEach(b => { b.classList.remove('bg-purple-600','text-white'); b.classList.add('bg-gray-800','text-gray-400'); });
+  const btn = document.getElementById('secBtn-' + name);
+  if (btn) { btn.classList.remove('bg-gray-800','text-gray-400'); btn.classList.add('bg-purple-600','text-white'); }
+}
+
+function renderHeader() {
+  const name = me.username || me.email.split('@')[0];
+  document.getElementById('meUsername').textContent = name;
+  document.getElementById('meEmail').textContent = me.email;
+  document.getElementById('meAvatar').src = avatarUrl(me);
+  const badge = document.getElementById('verifyBadge');
+  if (me.email_verified) { badge.textContent = 'Verified'; badge.className = 'badge badge-green'; }
+  else { badge.textContent = 'Unverified'; badge.className = 'badge badge-yellow'; }
+  document.getElementById('meMeta').textContent = 'ID #' + me.id + ' · ' + (me.role === 'admin' ? 'Admin' : 'Member') + ' · joined ' + (me.created_at || '').slice(0, 10);
+  const vb = document.getElementById('verifyBtn');
+  if (vb) vb.classList.toggle('hidden', !!me.email_verified);
+  const vs = document.getElementById('verifyStatus');
+  if (vs) vs.textContent = me.email_verified ? 'Your email is verified.' : 'Your email is not verified yet.';
+}
+
+// ---------- ORDERS ----------
+async function loadOrders() {
   try {
-    const res = await fetch('/api/products');
-    if (res.status === 503) {
-      document.body.innerHTML = '<div class="flex h-screen items-center justify-center text-center px-6"><div><h1 class="text-2xl font-black mb-2">🛠️ Under Maintenance</h1><p class="text-sm text-gray-400">We are updating ALIF STORE. Please check back soon.</p></div></div>';
-      return;
+    const orders = await apiFetch('/api/my-orders');
+    ordersCache = {}; orders.forEach(o => ordersCache[o.id] = o);
+    document.getElementById('ordersList').innerHTML = orders.length ? orders.map(o => `
+      <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <p class="text-xs font-bold text-white">Order #${o.id}</p>
+            <p class="text-[10px] text-gray-500">${esc((o.created_at || '').slice(0, 16))}</p>
+          </div>
+          <p class="text-green-400 font-bold text-sm">${money(o.total_amount)}</p>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <span class="badge badge-green">Payment: ${esc(o.payment_status || o.status)}</span>
+          <span class="badge ${o.delivery_status === 'Delivered' ? 'badge-green' : 'badge-yellow'}">Delivery: ${esc(o.delivery_status)}</span>
+        </div>
+        ${(o.items || []).map(item => `
+          <div class="mb-2">
+            <p class="text-xs font-bold text-white">${esc(item.product_name)} (${esc(item.plan_name)})</p>
+            <div class="key-box mt-1 flex justify-between items-center gap-2">
+              <span class="truncate">${esc(item.delivered_key)}</span>
+              <button class="text-gray-400 hover:text-white" onclick="copyText('${esc(item.delivered_key)}')"><i class="fa-regular fa-copy"></i></button>
+            </div>
+          </div>
+        `).join('')}
+        <p class="text-[10px] text-gray-500 font-mono mb-2 truncate">TXID: ${esc(o.txid || '')}</p>
+        <button class="btn-ghost text-[11px]" onclick="downloadInvoice(${o.id})"><i class="fa-solid fa-file-arrow-down"></i> Download Invoice</button>
+      </div>
+    `).join('') : '<p class="text-sm text-gray-500">No orders yet.</p>';
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+function copyText(t) { navigator.clipboard.writeText(t).then(() => toast('Copied')); }
+
+function downloadInvoice(id) {
+  const o = ordersCache[id]; if (!o) return;
+  const rows = (o.items || []).map(i =>
+    `<tr><td>${esc(i.product_name)}</td><td>${esc(i.plan_name)}</td><td style="font-family:monospace;font-size:11px">${esc(i.delivered_key)}</td><td>$${Number(i.price).toFixed(2)}</td></tr>`
+  ).join('');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>ALIF STORE Invoice #${o.id}</title>
+  <style>body{font-family:Arial,sans-serif;background:#fff;color:#111;padding:24px;max-width:720px;margin:auto}
+  h1{font-size:22px;margin:0 0 4px}p{margin:2px 0;font-size:12px;color:#444}
+  table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:12px}
+  th{background:#f4f4f5}.total{margin-top:14px;text-align:right;font-size:14px;font-weight:bold}</style></head><body>
+  <h1>ALIF STORE</h1>
+  <p>Invoice #${o.id} · ${esc((o.created_at || '').slice(0, 16))}</p>
+  <p>Customer: ${esc(ALIF.email || '')}</p>
+  <p>Payment: ${esc(o.payment_status || o.status)} · Delivery: ${esc(o.delivery_status)}</p>
+  <p>TXID: ${esc(o.txid || '')}</p>
+  <table><thead><tr><th>Product</th><th>Plan</th><th>Delivered key</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="total">Total paid: $${Number(o.total_amount).toFixed(2)}</p>
+  <p style="margin-top:20px">Digital goods — non-refundable after key delivery.</p>
+  </body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `ALIFSTORE-invoice-${o.id}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Invoice downloaded');
+}
+
+// ---------- WISHLIST ----------
+async function loadWishlist() {
+  try {
+    const items = await apiFetch('/api/wishlist');
+    document.getElementById('wishlistList').innerHTML = items.length ? items.map(p => `
+      <div class="product-card p-3">
+        <a href="/index.html?product=${p.id}">${imgTag(p.img, p.name, 'w-full h-24 object-cover rounded-xl mb-2')}</a>
+        <h4 class="text-xs font-bold truncate">${esc(p.name)}</h4>
+        <p class="text-[10px] text-purple-400 mb-2">${esc(p.category)}</p>
+        <div class="flex gap-2">
+          <button class="btn-primary flex-1 py-1.5 text-[10px]" onclick="wishlistAdd('${p.id}', this)">Add to cart</button>
+          <button class="btn-danger text-[10px]" onclick="removeWish('${p.wishlist_id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    `).join('') : '<p class="text-sm text-gray-500 col-span-2">Wishlist is empty.</p>';
+  } catch (e) {}
+}
+
+async function wishlistAdd(productId, btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
+  try {
+    const p = await apiFetch('/api/product/' + productId);
+    if (!p.plans || !p.plans.length) throw new Error('No plans available');
+    const cheapest = p.plans.slice().sort((a, b) => a.price - b.price)[0];
+    await apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: cheapest.id }) });
+    toast('Added to cart');
+    loadCartBadge();
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+async function removeWish(wishlistId) {
+  try { await apiFetch('/api/wishlist/' + wishlistId, { method: 'DELETE' }); toast('Removed from wishlist'); loadWishlist(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+// ---------- SUPPORT ----------
+async function submitTicket() {
+  const subject = document.getElementById('ticketSubject').value.trim();
+  const message = document.getElementById('ticketMessage').value.trim();
+  if (!subject || !message) return toast('Fill both fields', 'err');
+  const btn = document.getElementById('ticketBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
+  try {
+    await apiFetch('/api/support', { method: 'POST', body: JSON.stringify({ subject, message }) });
+    toast('Ticket submitted');
+    document.getElementById('ticketSubject').value = '';
+    document.getElementById('ticketMessage').value = '';
+    loadTickets();
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'Submit Ticket'; }
+}
+
+async function loadTickets() {
+  try {
+    const tickets = await apiFetch('/api/my-tickets');
+    document.getElementById('ticketsList').innerHTML = tickets.length ? tickets.map(t => `
+      <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
+        <div class="flex justify-between items-start mb-2">
+          <p class="font-bold text-sm text-white">${esc(t.subject)}</p>
+          <span class="badge ${t.status === 'Open' ? 'badge-blue' : 'badge-gray'}">${esc(t.status)}</span>
+        </div>
+        <p class="text-xs text-gray-400 mb-2">${esc(t.message)}</p>
+        ${t.reply ? `<div class="bg-purple-900/20 p-3 rounded-lg mt-2 border border-purple-500/20"><p class="text-[10px] text-purple-400 font-bold mb-1">Admin Reply</p><p class="text-xs text-gray-300">${esc(t.reply)}</p></div>` : ''}
+      </div>
+    `).join('') : '<p class="text-sm text-gray-500">No tickets.</p>';
+  } catch (e) {}
+}
+
+// ---------- NOTIFICATIONS ----------
+async function loadNotifications() {
+  try {
+    const notifs = await apiFetch('/api/notifications');
+    document.getElementById('notifList').innerHTML = notifs.length ? notifs.map(n => `
+      <div class="p-3 rounded-xl border ${n.is_read ? 'border-gray-800 bg-gray-900/40' : 'border-purple-500/30 bg-purple-900/10'}">
+        <p class="text-xs text-gray-200">${esc(n.message)}</p>
+        <p class="text-[10px] text-gray-500 mt-1">${esc((n.created_at || '').slice(0, 16))}</p>
+      </div>
+    `).join('') : '<p class="text-xs text-gray-500">No notifications.</p>';
+  } catch (e) {}
+}
+
+async function markNotificationsRead() {
+  try { await apiFetch('/api/notifications/read', { method: 'POST' }); toast('Marked read'); loadNotifications(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+// ---------- SETTINGS ----------
+async function changePassword() {
+  const oldPass = document.getElementById('oldPass').value;
+  const newPass = document.getElementById('newPass').value;
+  if (!oldPass || newPass.length < 6) return toast('Check password fields (min 6 chars)', 'err');
+  const btn = document.getElementById('changePassBtn'); btn.disabled = true; btn.textContent = 'Updating...';
+  try {
+    await apiFetch('/api/change-password', { method: 'POST', body: JSON.stringify({ oldPass, newPass }) });
+    toast('Password updated — other devices logged out');
+    document.getElementById('oldPass').value = '';
+    document.getElementById('newPass').value = '';
+    loadSessions();
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'Update Password'; }
+}
+
+async function verifyEmail() {
+  const btn = document.getElementById('verifyBtn'); btn.disabled = true;
+  try {
+    const r = await apiFetch('/api/auth/send-verification', { method: 'POST' });
+    if (r.devToken) {
+      await apiFetch('/api/auth/verify-email', { method: 'POST', body: JSON.stringify({ token: r.devToken }) });
+      toast('Email verified (email service not configured)');
+    } else {
+      toast('Verification email sent — check your inbox');
     }
-    if (!res.ok) throw new Error('Failed');
-    products = await res.json();
-    renderCarousel();
-    renderProducts();
-    const qp = new URLSearchParams(location.search).get('product');
-    if (qp) openProduct(qp);
-  } catch(e) { toast('Failed to load products', 'err'); }
+    me = await apiFetch('/api/me');
+    renderHeader();
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; }
 }
 
-function renderCarousel(){
-  const games = [...new Set(products.map(p => p.category))];
-  document.getElementById('gameSlides').innerHTML = games.map(g => {
-    const p = products.find(x => x.category === g);
-    return `<div class="swiper-slide">${imgTag(p.img, g, 'w-full h-full object-cover')}<div class="absolute bottom-0 w-full p-2 bg-gradient-to-t from-black to-transparent text-center pt-6"><p class="text-[10px] font-bold">${esc(g)}</p></div></div>`;
-  }).join('');
-  if (games.length) new Swiper('.mySwiper', { slidesPerView:'auto', centeredSlides:true, spaceBetween:12, loop: games.length > 2 });
-}
-
-function renderProducts(){
-  const search = (document.getElementById('searchInput').value || '').toLowerCase();
-  const games = [...new Set(products.map(p => p.category))];
-  document.getElementById('gameFilter').innerHTML = ['All', ...games].map(g => `
-    <button onclick="activeGame='${esc(g)}';renderProducts()" class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${activeGame===g?'bg-purple-600 text-white':'bg-gray-800 text-gray-400'}">${esc(g)}</button>
-  `).join('');
-  const filtered = products.filter(p => (activeGame==='All'||p.category===activeGame) && p.name.toLowerCase().includes(search));
-  document.getElementById('productList').innerHTML = filtered.map(p => {
-    const min = p.plans && p.plans.length ? Math.min(...p.plans.map(pl=>pl.price)) : 0;
-    return `<div class="product-card p-3 flex flex-col">
-      <div class="relative w-full h-28 rounded-xl mb-3 overflow-hidden cursor-pointer" onclick="openProduct('${p.id}')">
-        ${imgTag(p.img, p.name, 'w-full h-full object-cover')}
-        <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" class="absolute top-2 right-2 bg-black/50 p-2 rounded-full text-white"><i class="fa-solid fa-heart"></i></button>
-      </div>
-      <h4 class="text-sm font-bold truncate">${esc(p.name)}</h4>
-      <p class="text-[10px] text-purple-400 font-bold mb-2">${esc(p.category)}</p>
-      <p class="text-xs font-bold text-gray-300 mb-3 mt-auto">From ${money(min)}</p>
-      <button class="btn-primary w-full py-2 text-xs" onclick="openProduct('${p.id}')">View Plans</button>
-    </div>`;
-  }).join('') || '<p class="text-sm text-gray-500 col-span-2">No products found.</p>';
-}
-
-async function openProduct(id){
+async function loadSessions() {
   try {
-    const p = await apiFetch('/api/product/' + id);
-    currentProduct = p;
-    document.getElementById('pmName').textContent = p.name;
-    const avg = (p.reviews || []).length ? (p.reviews.reduce((s,r)=>s+r.rating,0)/(p.reviews.length)).toFixed(1) : '0.0';
-    document.getElementById('pmRating').textContent = '⭐ ' + avg + ' / 5.0 (' + (p.reviews?.length || 0) + ' reviews)';
-    const vw = document.getElementById('pmVideoWrap');
-    if (p.video) { vw.classList.remove('hidden'); document.getElementById('pmVideo').src = p.video; } else { vw.classList.add('hidden'); }
-    document.getElementById('pmPlans').innerHTML = p.plans.map(pl => `
-      <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700 flex justify-between items-center">
-        <div><p class="text-sm font-bold">${esc(pl.name)}</p><p class="text-xs text-purple-400 font-black">${money(pl.price)}</p></div>
-        <button class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2 rounded-lg" onclick="addToCart('${pl.id}')">Add to Cart</button>
+    const s = await apiFetch('/api/sessions');
+    document.getElementById('sessionsList').innerHTML = s.length ? s.map(x => `
+      <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold truncate">${esc((x.user_agent || 'Unknown device').slice(0, 48))}</p>
+          <p class="text-[10px] text-gray-500 truncate">${esc(x.ip || '')} · last seen ${esc((x.last_seen || '').slice(0, 16))}</p>
+        </div>
+        ${x.current ? '<span class="badge badge-green">This device</span>' : `<button class="btn-ghost text-[10px]" onclick="revokeSession('${x.id}')">Revoke</button>`}
       </div>
-    `).join('');
-    document.getElementById('pmReviews').innerHTML = (p.reviews||[]).map(r => `
-      <div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700">
-        <p class="text-[10px] text-gray-400">${esc(r.email)} · ${'★'.repeat(r.rating||5)}</p>
-        <p class="text-xs text-gray-200">${esc(r.comment)}</p>
-      </div>
-    `).join('') || '<p class="text-xs text-gray-500">No reviews yet.</p>';
-    openModal('productModal');
-  } catch(e) { toast(e.message, 'err'); }
+    `).join('') : '<p class="text-xs text-gray-500">No active sessions.</p>';
+  } catch (e) {}
 }
 
-function toggleReviewForm(){ document.getElementById('pmReviewForm').classList.toggle('hidden'); }
+async function revokeSession(id) {
+  try { await apiFetch('/api/sessions/' + id, { method: 'DELETE' }); toast('Session revoked'); loadSessions(); }
+  catch (e) { toast(e.message, 'err'); }
+}
 
-async function submitReview(){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
-  const comment = document.getElementById('pmReviewText').value.trim();
-  if (!comment) return toast('Write a review first', 'err');
+function doLogout() {
+  apiFetch('/api/logout', { method: 'POST' }).catch(() => {}).finally(() => ALIF.logout());
+}
+
+async function logoutAll() {
+  const btn = document.getElementById('logoutAllBtn'); btn.disabled = true; btn.textContent = '...';
   try {
-    await apiFetch('/api/review', { method:'POST', body: JSON.stringify({ product_id: currentProduct.id, rating:5, comment }) });
-    toast('Review posted'); document.getElementById('pmReviewText').value=''; openProduct(currentProduct.id);
-  } catch(e){ toast(e.message,'err'); }
+    await apiFetch('/api/logout-all', { method: 'POST' });
+    ALIF.clearAuth();
+    location.href = '/login.html';
+  } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Logout All'; }
 }
 
-async function addToCart(planId){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
-  try { await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) }); toast('Added to cart'); loadCartBadge(); }
-  catch(e){ toast(e.message,'err'); }
+// ---------- EDIT PROFILE ----------
+function openEdit() {
+  pendingAvatar = me.avatar || null;
+  document.getElementById('editUsername').value = me.username || '';
+  document.getElementById('editFullName').value = me.full_name || '';
+  document.getElementById('avatarPreview').src = avatarUrl(me);
+  document.getElementById('avatarFile').value = '';
+  openModal('editModal');
 }
 
-async function toggleWishlist(id){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
-  try { await apiFetch('/api/wishlist', { method:'POST', body: JSON.stringify({ product_id: id }) }); toast('Wishlist updated'); }
-  catch(e){ toast(e.message,'err'); }
+function onAvatarPick(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!f.type.startsWith('image/')) return toast('Select an image file', 'err');
+  if (f.size > 5 * 1024 * 1024) return toast('Image too large (max 5MB)', 'err');
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 256;
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      const s = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      const data = c.toDataURL('image/jpeg', 0.82);
+      pendingAvatar = data;
+      document.getElementById('avatarPreview').src = data;
+    };
+    img.onerror = () => toast('Invalid image', 'err');
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
 }
 
-document.addEventListener('DOMContentLoaded', () => { loadProducts(); });
+async function saveProfile() {
+  const username = document.getElementById('editUsername').value.trim();
+  const full_name = document.getElementById('editFullName').value.trim();
+  if (username && !/^[a-zA-Z0-9_. -]{2,30}$/.test(username)) return toast('Username: 2-30 chars (letters, numbers, _ . -)', 'err');
+  const btn = document.getElementById('saveProfileBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    const body = { username, full_name };
+    if (pendingAvatar) body.avatar = pendingAvatar;
+    me = await apiFetch('/api/profile', { method: 'PATCH', body: JSON.stringify(body) });
+    renderHeader(); closeModal('editModal'); toast('Profile updated');
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'Save Changes'; }
+}
+
+// ---------- DELETE ACCOUNT ----------
+function openDelete() {
+  document.getElementById('delPass').value = '';
+  document.getElementById('delConfirm').value = '';
+  openModal('deleteModal');
+}
+
+async function deleteAccount() {
+  const password = document.getElementById('delPass').value;
+  const confirm = document.getElementById('delConfirm').value.trim();
+  if (!password) return toast('Enter your password', 'err');
+  if (!confirm) return toast('Type DELETE to confirm', 'err');
+  const btn = document.getElementById('delBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
+  try {
+    await apiFetch('/api/account', { method: 'DELETE', body: JSON.stringify({ password, confirm }) });
+    ALIF.clearAuth();
+    toast('Account deleted');
+    setTimeout(() => { location.href = '/login.html'; }, 700);
+  } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Delete Forever'; }
+}
 </script>
 </body>
 </html>
