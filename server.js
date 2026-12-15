@@ -18,19 +18,45 @@ const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('he
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
 
-// ---- simple rate limit ----
+// ---- rate limit ----
 const rl = new Map();
 app.use((req, res, next) => {
   const k = req.ip; const now = Date.now();
   const d = rl.get(k) || { c: 0, t: now };
   if (now - d.t > 60000) { d.c = 0; d.t = now; }
   d.c++; rl.set(k, d);
-  if (d.c > 150) return res.status(429).json({ error: 'Too many requests' });
+  if (d.c > 200) return res.status(429).json({ error: 'Too many requests' });
   next();
 });
 
+// ---- STATIC FILE ROUTING (fixed for current GitHub layout) ----
+const ROOT = __dirname;
+const PUB = path.join(ROOT, 'public');
+const PUB_PUB = path.join(PUB, 'public');
+
+// CSS & JS
+app.use('/css', express.static(path.join(PUB_PUB, 'css')));
+app.use('/js', express.static(path.join(PUB_PUB, 'js')));
+
+// HTML pages that live inside public/public
+app.get('/admin.html', (req, res) => res.sendFile(path.join(PUB_PUB, 'admin.html')));
+app.get('/cart.html', (req, res) => res.sendFile(path.join(PUB_PUB, 'cart.html')));
+app.get('/profile.html', (req, res) => res.sendFile(path.join(PUB_PUB, 'profile.html')));
+
+// HTML pages that live in root
+app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+app.get('/index.html', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+app.get('/login.html', (req, res) => res.sendFile(path.join(ROOT, 'login.html')));
+
+// Images & videos in root (safe extensions only)
+app.get(/\.(webp|jpg|jpeg|png|gif|ico|svg|mp4)$/i, (req, res) => {
+  const base = path.basename(req.path);
+  const file = path.join(ROOT, base);
+  res.sendFile(file, err => { if (err) res.status(404).end(); });
+});
+
+// ---- DATABASE ----
 const db = new sqlite3.Database('/tmp/alif_store.db');
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
 const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => e ? no(e) : ok(r)));
@@ -119,7 +145,7 @@ app.post('/api/change-password', auth, wrap(async (req, res) => {
   res.json({ message: 'Password updated' });
 }));
 
-// ---- PUBLIC PRODUCTS ----
+// ---- PRODUCTS ----
 app.get('/api/products', wrap(async (req, res) => {
   const m = await get(`SELECT value FROM settings WHERE key = 'maintenance'`);
   if (m && m.value === 'true') return res.status(503).json({ error: 'Maintenance mode' });
@@ -140,7 +166,7 @@ app.get('/api/product/:id', wrap(async (req, res) => {
   res.json(p);
 }));
 
-// ---- CART ----
+// ---- CART & COUPON ----
 app.get('/api/cart', auth, wrap(async (req, res) => {
   const rows = await all(`SELECT c.id, c.quantity, p.id as plan_id, p.name as plan_name, p.price, pr.name as product_name, pr.img FROM cart c JOIN plans p ON c.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE c.user_id = ?`, [req.user.id]);
   res.json(rows);
@@ -169,7 +195,7 @@ app.post('/api/coupon', auth, wrap(async (req, res) => {
   const disc = c.type === 'percent' ? total * (c.value / 100) : c.value;
   res.json({ discount: disc, new_total: Math.max(0, total - disc) });
 }));
-// ---- CHECKOUT + TRONSCAN VERIFY + AUTO DELIVERY ----
+// ---- CHECKOUT + TRONSCAN + AUTO DELIVERY ----
 app.post('/api/checkout', auth, wrap(async (req, res) => {
   const txid = String(req.body.txid || '').trim().toLowerCase();
   const total = Number(req.body.total_amount || 0);
@@ -229,7 +255,7 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   res.json({ message: 'Payment verified & keys delivered', orderId });
 }));
 
-// ---- MY ORDERS ----
+// ---- MY ORDERS / WISHLIST / REVIEWS / NOTIFICATIONS / SUPPORT ----
 app.get('/api/my-orders', auth, wrap(async (req, res) => {
   const orders = await all(`SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC`, [req.user.id]);
   for (const o of orders) {
@@ -238,7 +264,6 @@ app.get('/api/my-orders', auth, wrap(async (req, res) => {
   res.json(orders);
 }));
 
-// ---- WISHLIST ----
 app.get('/api/wishlist', auth, wrap(async (req, res) => {
   res.json(await all(`SELECT w.id, p.* FROM wishlist w JOIN products p ON w.product_id = p.id WHERE w.user_id = ?`, [req.user.id]));
 }));
@@ -250,14 +275,12 @@ app.post('/api/wishlist', auth, wrap(async (req, res) => {
   res.json({ message: 'Updated' });
 }));
 
-// ---- REVIEWS ----
 app.post('/api/review', auth, wrap(async (req, res) => {
   const { product_id, rating, comment } = req.body;
   await run(`INSERT INTO reviews (user_id, product_id, rating, comment) VALUES (?,?,?,?)`, [req.user.id, product_id, rating || 5, comment || '']);
   res.json({ message: 'Review added' });
 }));
 
-// ---- NOTIFICATIONS ----
 app.get('/api/notifications', auth, wrap(async (req, res) => {
   res.json(await all(`SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 20`, [req.user.id]));
 }));
@@ -266,7 +289,6 @@ app.post('/api/notifications/read', auth, wrap(async (req, res) => {
   res.json({ message: 'Marked read' });
 }));
 
-// ---- SUPPORT ----
 app.post('/api/support', auth, wrap(async (req, res) => {
   const { subject, message } = req.body;
   if (!subject || !message) return res.status(400).json({ error: 'Subject & message required' });
@@ -277,7 +299,7 @@ app.get('/api/my-tickets', auth, wrap(async (req, res) => {
   res.json(await all(`SELECT * FROM tickets WHERE user_id = ? ORDER BY id DESC`, [req.user.id]));
 }));
 
-// ---- ADMIN ----
+// ---- ADMIN ROUTES ----
 app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
   const users = await get(`SELECT COUNT(*) as c FROM users WHERE role='user'`);
   const orders = await get(`SELECT COUNT(*) as c FROM orders`);
@@ -366,10 +388,11 @@ app.post('/api/admin/settings', auth, isAdmin, wrap(async (req, res) => {
   res.json({ message: 'Saved' });
 }));
 
-// ---- Fallback for SPA routes ----
+// ---- API 404 + fallback ----
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
 app.get('*', (req, res) => {
-  if (req.path.startsWith('/api')) return res.status(404).json({ error: 'Not found' });
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(ROOT, 'index.html'));
 });
 
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
