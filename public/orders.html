@@ -1,1 +1,31 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders | ALIFSTORE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
+  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
+  <div class="flex gap-2"><a href="/profile.html" class="btn-ghost text-xs">Profile</a><a href="/cart.html" class="btn-ghost text-xs">Cart</a></div>
+</header>
+<div class="page-container">
+  <h2 class="page-title">Order History</h2>
+  <div id="list" class="flex flex-col gap-3"><p class="text-gray-500 text-sm">Loading...</p></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+if (!requireAuth()) throw new Error('auth');
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const orders = await apiFetch('/api/my-orders');
+    document.getElementById('list').innerHTML = orders.length ? orders.map(o=>`<div class="glass p-4 rounded-2xl"><div class="flex justify-between mb-2"><div><p class="text-xs font-bold">Order #${o.id}</p><p class="text-[10px] text-gray-500">${esc((o.created_at||'').slice(0,16))}</p></div><span class="text-green-400 font-bold">${money(o.total_amount)}</span></div><div class="flex gap-2 mb-3"><span class="badge badge-green">${esc(o.payment_status)}</span><span class="badge ${o.delivery_status==='Delivered'?'badge-green':'badge-yellow'}">${esc(o.delivery_status)}</span></div>${(o.items||[]).map(i=>`<div class="mb-2"><p class="text-xs font-bold">${esc(i.product_name)} (${esc(i.plan_name)})</p><div class="key-box mt-1 flex justify-between items-center"><span class="truncate">${esc(i.delivered_key)}</span><button onclick="navigator.clipboard.writeText('${esc(i.delivered_key)}').then(()=>toast('Copied'))"><i class="fa-regular fa-copy"></i></button></div></div>`).join('')}</div>`).join('') : '<div class="glass p-6 rounded-2xl text-center text-sm text-gray-500">No orders yet.</div>';
+  } catch(e){ toast(e.message,'err'); }
+});
+</script>
+</body>
+</html>
