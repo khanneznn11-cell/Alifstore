@@ -32,14 +32,38 @@
   </div>
 </header>
 
-<div class="px-4 pt-6">
-  <div class="text-center mb-6">
+<div class="px-4 pt-5">
+  <!-- LIVE STATS + DRAG STRIP -->
+  <div class="glass rounded-2xl p-3 mb-5">
+    <div class="flex items-center justify-between text-xs font-bold mb-2">
+      <span class="flex items-center gap-2"><span class="live-dot"></span> LIVE STORE</span>
+      <span class="text-purple-400"><span id="statGames">0</span> Games · <span id="statProducts">0</span> Products</span>
+    </div>
+    <div class="drag-strip hide-scrollbar" id="dragStrip">
+      <div class="drag-pill"><span class="live-dot"></span> Instant Delivery</div>
+      <div class="drag-pill"><i class="fa-solid fa-fire text-orange-400"></i> Trending Cheats</div>
+      <div class="drag-pill"><i class="fa-solid fa-bolt text-yellow-400"></i> Auto Key System</div>
+      <div class="drag-pill"><i class="fa-solid fa-shield text-green-400"></i> Undetected</div>
+    </div>
+    <p class="text-[10px] text-gray-500 mt-1">Drag / swipe pills →</p>
+  </div>
+
+  <div class="text-center mb-5">
     <h2 class="text-3xl font-black mb-2 tracking-tight">Premium Cheats</h2>
     <p class="text-xs text-gray-400 mb-4">Instant delivery. Undetected. Best prices.</p>
     <button class="btn-primary px-6 py-2 text-xs" onclick="document.getElementById('productsAnchor').scrollIntoView({behavior:'smooth'})">Explore Products</button>
   </div>
 
   <div class="swiper mySwiper -mx-4"><div class="swiper-wrapper" id="gameSlides"></div></div>
+
+  <!-- UPDATES SECTION -->
+  <div class="mt-6 mb-4">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-lg font-bold flex items-center gap-2"><span class="live-dot"></span> Game Updates</h3>
+      <span class="text-[10px] text-gray-400">Live status</span>
+    </div>
+    <div id="updatesList" class="flex flex-col gap-2"></div>
+  </div>
 
   <div class="flex justify-between items-center mt-6 mb-4">
     <h3 class="text-lg font-bold">Products</h3>
@@ -92,16 +116,40 @@
 <script src="/js/app.js"></script>
 <script>
 var products = [], activeGame = 'All', currentProduct = null;
+
 async function loadProducts(){
   try {
     const res = await fetch('/api/products');
     if (res.status === 503) { document.body.innerHTML = '<div class="flex h-screen items-center justify-center text-center px-6"><div><h1 class="text-2xl font-black mb-2">🛠️ Under Maintenance</h1><p class="text-sm text-gray-400">We are updating ALIF STORE.</p></div></div>'; return; }
     products = await res.json();
+    const games = [...new Set(products.map(p=>p.category))];
+    document.getElementById('statGames').textContent = games.length;
+    document.getElementById('statProducts').textContent = products.length;
+    document.getElementById('dragStrip').innerHTML += games.map(g => `<div class="drag-pill"><i class="fa-solid fa-gamepad text-purple-400"></i> ${esc(g)}</div>`).join('');
     renderCarousel(); renderProducts();
     const qp = new URLSearchParams(location.search).get('product');
     if (qp) openProduct(qp);
   } catch(e){ toast('Failed to load products','err'); }
 }
+
+async function loadUpdates(){
+  try {
+    const res = await fetch('/api/updates');
+    const list = await res.json();
+    document.getElementById('updatesList').innerHTML = list.length ? list.map(u => {
+      const st = u.status === 'Updated' ? 'badge-green' : u.status === 'Maintenance' ? 'badge-yellow' : 'badge-blue';
+      return `<div class="upd-card">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-xs font-bold text-white">${esc(u.game)}</span>
+          <span class="badge ${st}">${esc(u.status)}</span>
+        </div>
+        <p class="text-[11px] text-gray-300">${esc(u.note)}</p>
+        <p class="text-[9px] text-gray-500 mt-1">${esc((u.created_at||'').slice(0,16))}</p>
+      </div>`;
+    }).join('') : '<p class="text-xs text-gray-500">No updates yet.</p>';
+  } catch(e){}
+}
+
 function renderCarousel(){
   const games = [...new Set(products.map(p=>p.category))];
   document.getElementById('gameSlides').innerHTML = games.map(g => {
@@ -110,6 +158,7 @@ function renderCarousel(){
   }).join('');
   if (games.length) new Swiper('.mySwiper', { slidesPerView:'auto', centeredSlides:true, spaceBetween:12, loop: games.length>2 });
 }
+
 function renderProducts(){
   const search = (document.getElementById('searchInput').value||'').toLowerCase();
   const games = [...new Set(products.map(p=>p.category))];
@@ -125,10 +174,11 @@ function renderProducts(){
       <h4 class="text-sm font-bold truncate">${esc(p.name)}</h4>
       <p class="text-[10px] text-purple-400 font-bold mb-2">${esc(p.category)}</p>
       <p class="text-xs font-bold text-gray-300 mb-3 mt-auto">From ${money(min)}</p>
-      <button class="btn-primary w-full py-2 text-xs" onclick="openProduct('${p.id}')">View Plans</button>
+      <button class="btn-primary w-full py-2 text-xs" onclick="openProduct('${p.id}')">Buy Now</button>
     </div>`;
   }).join('') || '<p class="text-sm text-gray-500 col-span-2">No products found.</p>';
 }
+
 async function openProduct(id){
   try {
     const p = await apiFetch('/api/product/'+id);
@@ -139,29 +189,47 @@ async function openProduct(id){
     const vw = document.getElementById('pmVideoWrap');
     if (p.video) { vw.classList.remove('hidden'); document.getElementById('pmVideo').src = p.video; } else vw.classList.add('hidden');
     document.getElementById('pmPlans').innerHTML = p.plans.map(pl => `
-      <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700 flex justify-between items-center">
-        <div><p class="text-sm font-bold">${esc(pl.name)}</p><p class="text-xs text-purple-400 font-black">${money(pl.price)}</p></div>
-        <button class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2 rounded-lg" onclick="addToCart('${pl.id}')">Add to Cart</button>
+      <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold">${esc(pl.name)}</span>
+          <span class="text-xs text-purple-400 font-black">${money(pl.price)}</span>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn-primary flex-1 py-2 text-xs" onclick="buyNow('${pl.id}')">Buy Now → Payment</button>
+          <button class="btn-ghost text-xs px-3" onclick="addToCart('${pl.id}')">+ Cart</button>
+        </div>
       </div>`).join('');
     document.getElementById('pmReviews').innerHTML = (p.reviews||[]).map(r => `<div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700"><p class="text-[10px] text-gray-400">${esc(r.email)} · ${'★'.repeat(r.rating||5)}</p><p class="text-xs text-gray-200">${esc(r.comment)}</p></div>`).join('') || '<p class="text-xs text-gray-500">No reviews yet.</p>';
     openModal('productModal');
   } catch(e){ toast(e.message,'err'); }
 }
+
+async function buyNow(planId){
+  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
+  try {
+    await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) });
+    location.href = '/cart.html?plan=' + planId + '&buy=1';
+  } catch(e){ toast(e.message,'err'); }
+}
+
 async function submitReview(){
   if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
   const comment = document.getElementById('pmReviewText').value.trim();
   if (!comment) return toast('Write a review','err');
   try { await apiFetch('/api/review', { method:'POST', body: JSON.stringify({ product_id: currentProduct.id, rating:5, comment }) }); toast('Review posted'); document.getElementById('pmReviewText').value=''; openProduct(currentProduct.id); } catch(e){ toast(e.message,'err'); }
 }
+
 async function addToCart(planId){
   if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
   try { await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) }); toast('Added to cart'); loadCartBadge(); } catch(e){ toast(e.message,'err'); }
 }
+
 async function toggleWishlist(id){
   if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
   try { await apiFetch('/api/wishlist', { method:'POST', body: JSON.stringify({ product_id: id }) }); toast('Wishlist updated'); } catch(e){ toast(e.message,'err'); }
 }
-document.addEventListener('DOMContentLoaded', loadProducts);
+
+document.addEventListener('DOMContentLoaded', () => { loadProducts(); loadUpdates(); });
 </script>
 </body>
 </html>
