@@ -68,6 +68,38 @@ const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => e ? no
 const wrap = fn => (req, res, next) => fn(req, res, next).catch(next);
 const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 
+// ---- BINANCE DEPOSIT VERIFY (personal account, read-only API) ----
+async function binanceDepositHistory(coin = 'USDT', startTime) {
+  const apiKey = process.env.BINANCE_API_KEY;
+  const secret = process.env.BINANCE_SECRET_KEY;
+  if (!apiKey || !secret) throw new Error('Binance API keys not configured');
+  const timestamp = Date.now();
+  const q = `coin=${coin}&startTime=${startTime || (timestamp - 86400000)}&timestamp=${timestamp}`;
+  const signature = crypto.createHmac('sha256', secret).update(q).digest('hex');
+  const r = await fetch(`https://api.binance.com/sapi/v1/capital/deposit/hisrec?${q}&signature=${signature}`, {
+    headers: { 'X-MBX-APIKEY': apiKey }, signal: AbortSignal.timeout(12000)
+  });
+  const data = await r.json();
+  if (!Array.isArray(data)) throw new Error(data.msg || 'Binance deposit history error');
+  return data;
+}
+
+async function verifyBinanceDeposit(txid, requiredAmount) {
+  try {
+    const deposits = await binanceDepositHistory('USDT', Date.now() - 86400000);
+    const t = String(txid || '').toLowerCase();
+    const match = deposits.find(d =>
+      String(d.txId || '').toLowerCase() === t &&
+      d.status === 1 &&
+      Number(d.amount) >= Number(requiredAmount)
+    );
+    return match || null;
+  } catch (e) {
+    console.error('Binance verify error:', e.message);
+    return null;
+  }
+}
+
 async function ensureCol(table, col, def) {
   const cols = await all(`PRAGMA table_info(${table})`);
   if (!cols.some(c => c.name === col)) await run(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
@@ -89,6 +121,7 @@ async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)`);
   await run(`CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user_id INTEGER, user_agent TEXT, ip TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, last_seen DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   await run(`CREATE TABLE IF NOT EXISTS email_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, token_hash TEXT, type TEXT, expires_at INTEGER, used INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  await run(`CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT, status TEXT DEFAULT 'Updated', note TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
 
   await ensureCol('users','username','TEXT');
   await ensureCol('users','full_name','TEXT');
@@ -113,6 +146,13 @@ async function initDb() {
     await run(`INSERT INTO plans (product_id, name, price) VALUES (?,?,?),(?,?,?)`, [p2.id,'Day',5.0,p2.id,'Week',15.0]);
     await run(`INSERT INTO keys (plan_id, key_string) VALUES (1,'ALIF-KEY-0001'),(1,'ALIF-KEY-0002'),(2,'ALIF-KEY-0003'),(3,'ALIF-KEY-0004'),(4,'ALIF-KEY-0005'),(5,'ALIF-KEY-0006')`);
     await run(`INSERT INTO coupons (code, type, value, min_order, max_uses) VALUES ('ALIF10','percent',10,5,100)`);
+  }
+
+  const uc = await get(`SELECT COUNT(*) as c FROM updates`);
+  if (uc.c === 0) {
+    await run(`INSERT INTO updates (game, status, note) VALUES ('Oxide: Survival Island','Updated','ULTIMA & TRACEX patched for latest 4.8 update')`);
+    await run(`INSERT INTO updates (game, status, note) VALUES ('8 Ball Pool','Patched','Wizard iOS 8Ball bypass updated — undetected')`);
+    await run(`INSERT INTO updates (game, status, note) VALUES ('Last Day Rules','Maintenance','Ryzo Core updating for new season')`);
   }
 }
 const auth = wrap(async (req, res, next) => {
@@ -319,31 +359,37 @@ app.post('/api/coupon', auth, wrap(async (req, res) => {
   const disc = c.type === 'percent' ? total * (c.value / 100) : c.value;
   res.json({ discount: disc, new_total: Math.max(0, total - disc) });
 }));
-// CHECKOUT + TRONSCAN + AUTO DELIVERY
+// CHECKOUT — BINANCE DEPOSIT VERIFY (primary) + TRONSCAN fallback + AUTO DELIVERY
 app.post('/api/checkout', auth, wrap(async (req, res) => {
   const txid = String(req.body.txid||'').trim().toLowerCase();
   const total = Number(req.body.total_amount||0);
   const coupon_code = req.body.coupon_code || null;
+
   if (!/^[0-9a-f]{64}$/.test(txid)) return res.status(400).json({ error: 'Invalid TXID (64 hex)' });
   if (await get(`SELECT id FROM orders WHERE lower(txid) = ?`, [txid])) return res.status(400).json({ error: 'TXID already used' });
 
-  let data;
-  try {
-    const r = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${txid}`, { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) throw new Error('HTTP '+r.status);
-    data = await r.json();
-  } catch(e) { return res.status(502).json({ error: 'Blockchain check failed. Try again.' }); }
-
-  if (!data || !data.hash) return res.status(400).json({ error: 'TX not found' });
-  if (data.contractRet !== 'SUCCESS' || data.revert === true) return res.status(400).json({ error: 'Failed TX' });
-  if (data.confirmed !== true) return res.status(400).json({ error: 'Not confirmed yet' });
-  if (!data.timestamp || Date.now() - Number(data.timestamp) > 86400000) return res.status(400).json({ error: 'TX older than 24h' });
-
-  const pays = (data.trc20TransferInfo||[]).filter(t => t.contract_address === USDT_CONTRACT && t.to_address === TRC20_ADDRESS && /^\d+$/.test(String(t.amount_str)));
-  if (!pays.length) return res.status(400).json({ error: 'No USDT payment to ALIF address' });
-  const received = pays.reduce((s,t) => s + BigInt(t.amount_str), 0n);
-  const required = BigInt(Math.round(total * 10 ** USDT_DECIMALS));
-  if (received < required) return res.status(400).json({ error: 'Insufficient amount' });
+  // 1. Binance personal API — deposited to our Binance account
+  let verifiedBy = null;
+  const bnMatch = await verifyBinanceDeposit(txid, total);
+  if (bnMatch) {
+    verifiedBy = 'binance';
+  } else {
+    // 2. Fallback: TronScan (external wallet)
+    try {
+      const r = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${txid}`, { signal: AbortSignal.timeout(10000) });
+      if (r.ok) {
+        const data = await r.json();
+        if (data && data.hash && data.contractRet === 'SUCCESS' && data.confirmed === true &&
+            data.timestamp && Date.now() - Number(data.timestamp) <= 86400000) {
+          const pays = (data.trc20TransferInfo||[]).filter(t => t.contract_address === USDT_CONTRACT && t.to_address === TRC20_ADDRESS && /^\d+$/.test(String(t.amount_str)));
+          const received = pays.reduce((s,t) => s + BigInt(t.amount_str), 0n);
+          const required = BigInt(Math.round(total * 10 ** USDT_DECIMALS));
+          if (received >= required) verifiedBy = 'tronscan';
+        }
+      }
+    } catch(e) {}
+  }
+  if (!verifiedBy) return res.status(400).json({ error: 'Payment not verified — TXID not found, not credited, or insufficient amount' });
 
   const cart = await all(`SELECT c.plan_id, c.quantity, p.price, pr.name as prod FROM cart c JOIN plans p ON c.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE c.user_id = ?`, [req.user.id]);
   if (!cart.length) return res.status(400).json({ error: 'Cart empty' });
@@ -361,7 +407,17 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   await run(`DELETE FROM cart WHERE user_id = ?`, [req.user.id]);
   if (coupon_code) await run(`UPDATE coupons SET used_count = used_count + 1 WHERE code = ?`, [coupon_code]);
   await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Order #${orderId} paid — keys delivered`]);
-  res.json({ message: 'Verified & delivered', orderId });
+  res.json({ message: 'Verified & delivered', orderId, verifiedBy });
+}));
+
+// TEST route (admin) — Binance deposits fetch
+app.get('/api/test-binance-deposits', auth, isAdmin, wrap(async (req, res) => {
+  try {
+    const deposits = await binanceDepositHistory('USDT', Date.now() - 86400000);
+    res.json({ ok: true, count: deposits.length, deposits });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
 }));
 
 // ORDERS / WISHLIST / REVIEWS / NOTIFICATIONS / SUPPORT
@@ -420,7 +476,12 @@ app.get('/api/my-tickets', auth, wrap(async (req, res) => {
   res.json(await all(`SELECT * FROM tickets WHERE user_id = ? ORDER BY id DESC`, [req.user.id]));
 }));
 
-// ADMIN ROUTES
+// PUBLIC UPDATES
+app.get('/api/updates', wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM updates ORDER BY id DESC LIMIT 20`));
+}));
+
+// ADMIN
 app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
   const users = await get(`SELECT COUNT(*) as c FROM users WHERE role='user'`);
   const orders = await get(`SELECT COUNT(*) as c FROM orders`);
@@ -504,6 +565,23 @@ app.post('/api/admin/settings', auth, isAdmin, wrap(async (req, res) => {
     await run(`INSERT INTO settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [k, String(v)]);
   }
   res.json({ message: 'Saved' });
+}));
+
+// ADMIN — UPDATES
+app.get('/api/admin/updates', auth, isAdmin, wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM updates ORDER BY id DESC`));
+}));
+
+app.post('/api/admin/updates', auth, isAdmin, wrap(async (req, res) => {
+  const { game, status, note } = req.body || {};
+  if (!game || !note) return res.status(400).json({ error: 'Game & note required' });
+  await run(`INSERT INTO updates (game, status, note) VALUES (?,?,?)`, [game, status || 'Updated', note]);
+  res.json({ message: 'Update posted' });
+}));
+
+app.delete('/api/admin/updates/:id', auth, isAdmin, wrap(async (req, res) => {
+  await run(`DELETE FROM updates WHERE id = ?`, [req.params.id]);
+  res.json({ message: 'Deleted' });
 }));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
