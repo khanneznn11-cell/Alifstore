@@ -1,186 +1,63 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Cart | ALIFSTORE</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
-  <div class="flex items-center gap-3">
-    <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button>
-    <a id="navLoginBtn" href="/login.html" class="hidden bg-white text-black px-5 py-2 rounded-xl font-bold text-sm">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="relative"><img id="navAvatar" src="" class="w-10 h-10 rounded-xl border-2 border-purple-500"></a>
-  </div>
-</header>
-
-<div class="px-4 pt-6 pb-24">
-  <h2 class="page-title">Checkout</h2>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Checkout | ALIFSTORE</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/css/style.css"></head><body>
+<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center"><h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1><div class="flex items-center gap-3"><button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button><a id="navLoginBtn" href="/login.html" class="hidden bg-white text-black px-5 py-2 rounded-xl font-bold text-sm">Log in</a><a id="navProfileBtn" href="/profile.html" class="relative"><img id="navAvatar" src="" class="w-10 h-10 rounded-xl border-2 border-purple-500"></a></div></header>
+<div class="px-4 pt-5 pb-24">
+  <div class="steps"><div class="step done"><div class="step-dot"><i class="fa-solid fa-check"></i></div>Order</div><div class="step-line done"></div><div class="step now"><div class="step-dot">2</div>Payment</div><div class="step-line"></div><div class="step"><div class="step-dot">3</div>Key</div></div>
   <div id="cartList" class="space-y-3 mb-5"></div>
-
   <div class="glass p-4 rounded-2xl mb-4">
-    <div class="flex gap-2 mb-3">
-      <input type="text" id="couponInput" class="input-box mb-0 flex-1 uppercase" placeholder="Coupon code (ALIF10)">
-      <button class="btn-ghost" onclick="applyCoupon()">Apply</button>
-    </div>
+    <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wide mb-3">Payment Method</h3>
+    <div id="pmGrid" class="pm-grid mb-4"></div>
+    <div id="pmDetails"></div>
+  </div>
+  <div class="glass p-4 rounded-2xl mb-4">
+    <div class="flex gap-2 mb-3"><input id="couponInput" class="input-box mb-0 flex-1 uppercase" placeholder="Have a promo code? (ALIF10)"><button class="btn-ghost" onclick="applyCoupon()">Apply</button></div>
     <div class="flex justify-between text-sm mb-1"><span class="text-gray-400">Subtotal</span><span id="subEl">$0.00</span></div>
     <div class="flex justify-between text-sm text-green-400 mb-2"><span>Discount</span><span id="discEl">-$0.00</span></div>
-    <div class="flex justify-between font-bold text-lg"><span>Total</span><span id="totalEl" class="text-purple-400">$0.00</span></div>
-  </div>
-
-  <div class="glass p-4 rounded-2xl" id="paymentSection">
-    <h3 class="text-sm font-bold mb-3">Payment Method</h3>
-    <div class="flex gap-2 mb-4">
-      <button id="payTabUsdt" class="flex-1 py-2 rounded-xl text-xs font-bold" onclick="setPayMethod('usdt')">USDT (TRC20)</button>
-      <button id="payTabUpi" class="flex-1 py-2 rounded-xl text-xs font-bold" onclick="setPayMethod('upi')">UPI</button>
-    </div>
-
-    <!-- USDT PANEL -->
-    <div id="payPanelUsdt">
-      <p class="text-[11px] text-gray-400 mb-2">Send exact total to this address:</p>
-      <div class="key-box flex justify-between items-center gap-2 mb-3">
-        <span class="truncate">TEGK3Q1Wk9gaaynCaBVVnuj9vTwXpkWLPQ</span>
-        <button onclick="copyText('TEGK3Q1Wk9gaaynCaBVVnuj9vTwXpkWLPQ','Address copied')" class="text-gray-400"><i class="fa-regular fa-copy"></i></button>
-      </div>
-      <input type="text" id="txidInput" class="input-box font-mono text-xs" placeholder="Paste 64-character TXID after sending">
-      <button class="btn-primary w-full py-3 text-sm" id="payBtn" onclick="payUSDT()">Verify Payment & Deliver Keys</button>
-      <p class="text-[10px] text-gray-500 mt-3">Auto-verified via Binance / TronScan. Fake or reused TXIDs rejected.</p>
-    </div>
-
-    <!-- UPI PANEL -->
-    <div id="payPanelUpi" class="hidden">
-      <p class="text-[11px] text-gray-400 mb-2">Send exact amount to this UPI ID:</p>
-      <div class="key-box flex justify-between items-center gap-2 mb-3">
-        <span class="truncate">4reebkhan-2@okhdfcbank</span>
-        <button onclick="copyText('4reebkhan-2@okhdfcbank','UPI ID copied')" class="text-gray-400"><i class="fa-regular fa-copy"></i></button>
-      </div>
-      <div class="bg-gray-800/50 border border-gray-700 rounded-xl p-3 mb-3">
-        <div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Amount (USD)</span><span id="upiUsd">$0.00</span></div>
-        <div class="flex justify-between text-sm font-bold"><span>Amount (INR approx)</span><span id="upiInr" class="text-purple-400">₹0</span></div>
-      </div>
-      <div class="text-center mb-3">
-        <img id="upiQr" src="" alt="UPI QR" class="mx-auto rounded-xl bg-white p-2" style="width:190px;height:190px">
-      </div>
-      <a id="upiOpen" href="#" class="btn-primary w-full py-2 text-xs mb-3">Open UPI App</a>
-      <input type="text" id="utrInput" class="input-box font-mono text-xs" placeholder="Enter 12-digit UTR after paying" maxlength="24">
-      <button class="btn-primary w-full py-3 text-sm" id="upiPayBtn" onclick="payUPI()">I've Paid — Submit for Approval</button>
-      <p class="text-[10px] text-gray-500 mt-3">Admin verifies UPI payments manually and delivers your keys. Submit only after successful payment.</p>
-    </div>
+    <div class="flex justify-between items-end"><span class="text-sm text-gray-400">Total</span><span id="totalEl" class="text-2xl font-black text-purple-400">$0.00</span></div>
   </div>
 </div>
-
-<nav class="bottom-nav flex justify-around items-center h-[70px]">
-  <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></a>
-  <a href="/cart.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div><span class="text-[10px] font-bold">Cart</span><span id="cartBadge" class="cart-badge hidden">0</span></a>
-  <a href="/orders.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></a>
-  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
-</nav>
-
-<script src="/js/app.js"></script>
-<script>
-if (!requireAuth()) throw new Error('auth');
-var cartItems = [], discount = 0, couponCode = '', payMethod = 'usdt';
-const INR_RATE = 85;
-const UPI_ID = '4reebkhan-2@okhdfcbank';
-const orderRef = 'ALIF' + Date.now().toString().slice(-6);
-
-document.addEventListener('DOMContentLoaded', init);
-
+<nav class="bottom-nav flex justify-around items-center h-[70px]"><a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></a><a href="/cart.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div><span class="text-[10px] font-bold">Cart</span><span id="cartBadge" class="cart-badge hidden">0</span></a><a href="/orders.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></a><a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a></nav>
+<script src="/js/app.js"></script><script>
+if(!requireAuth())throw new Error('auth');
+let cartItems=[],methods=[],selected=null,discount=0,couponCode='';
+const INR=85;
+document.addEventListener('DOMContentLoaded',init);
 async function init(){
-  const qp = new URLSearchParams(location.search);
-  const plan = qp.get('plan');
-  if (plan) { try { await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: plan }) }); } catch(e){} }
-  setPayMethod('usdt');
-  await loadCart();
-  if (qp.get('buy') === '1') {
-    setTimeout(()=>{ document.getElementById('paymentSection').scrollIntoView({ behavior:'smooth', block:'center' }); toast('Ready for payment'); }, 250);
-  }
+  const qp=new URLSearchParams(location.search); const plan=qp.get('plan');
+  if(plan){try{await apiFetch('/api/cart',{method:'POST',body:JSON.stringify({plan_id:plan})});}catch(e){}}
+  methods=await (await fetch('/api/payment-methods')).json();
+  selected=methods.length?methods[0].code:null;
+  await loadCart(); if(qp.get('buy')==='1')setTimeout(()=>document.getElementById('pmGrid').scrollIntoView({behavior:'smooth',block:'center'}),200);
 }
-
-function setPayMethod(m){
-  payMethod = m;
-  const usdt = m === 'usdt';
-  document.getElementById('payTabUsdt').className = 'flex-1 py-2 rounded-xl text-xs font-bold ' + (usdt ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-400');
-  document.getElementById('payTabUpi').className = 'flex-1 py-2 rounded-xl text-xs font-bold ' + (!usdt ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-400');
-  document.getElementById('payPanelUsdt').classList.toggle('hidden', !usdt);
-  document.getElementById('payPanelUpi').classList.toggle('hidden', usdt);
-  updateUpi();
+async function loadCart(){try{cartItems=await apiFetch('/api/cart');renderCart();renderMethods();loadCartBadge();}catch(e){toast(e.message,'err');}}
+function renderMethods(){
+  document.getElementById('pmGrid').innerHTML=methods.map(m=>`<div class="pm-card ${selected===m.code?'active':''}" onclick="pick('${m.code}')"><div class="pm-ic"><i class="${esc(m.icon||'fa-solid fa-coins')}"></i></div><div class="flex-1">${esc(m.name)}</div>${selected===m.code?'<i class="fa-solid fa-circle-check text-purple-400"></i>':''}</div>`).join('')||'<p class="text-xs text-gray-500">No payment methods available</p>';
+  renderDetails();
 }
-
-async function loadCart(){ try { cartItems = await apiFetch('/api/cart'); renderCart(); loadCartBadge(); } catch(e){ toast(e.message,'err'); } }
-
+function pick(code){selected=code;renderMethods();}
+function renderDetails(){
+  const m=methods.find(x=>x.code===selected); const box=document.getElementById('pmDetails');
+  if(!m){box.innerHTML='';return;}
+  const isAuto=m.type==='auto'; const ph=m.code==='usdt_trc20'?'Paste 64-character TXID':'Enter reference / UTR / order ID';
+  box.innerHTML=`<div class="bg-gray-800/50 border border-gray-700 rounded-xl p-3 mb-3"><div class="flex justify-between items-center gap-2 mb-2"><span class="text-[10px] text-gray-400 uppercase">${m.code==='upi'?'UPI ID':'Pay ID / Address'}</span><button class="text-[10px] text-purple-400 font-bold" onclick="copyT('${esc(m.address)}')">Copy</button></div><p class="text-xs font-mono break-all text-purple-300">${esc(m.address)}</p></div><p class="text-[11px] text-gray-400 mb-3">${esc(m.instructions||'')}</p><div class="flex justify-between items-center text-xs mb-1"><span class="text-gray-400">Pay exactly</span><span class="font-black text-purple-400" id="payAmt">${money(getTotal())}</span></div><p class="text-[10px] text-yellow-500/90 mb-3">Exact amount — ${m.code==='upi'?'UPI INR approx ₹'+Math.round(getTotal()*INR):'send exact value'}</p><input id="refInput" class="input-box font-mono text-xs" placeholder="${ph}"><button class="btn-primary w-full py-3 text-sm" id="payBtn" onclick="submitPay()">${isAuto?'Verify Payment & Deliver Keys':'I Have Paid — Submit for Approval'}</button>${isAuto?'<p class="text-[10px] text-gray-500 mt-2">Auto verified via Binance / TronScan.</p>':'<p class="text-[10px] text-gray-500 mt-2">Admin verifies '+esc(m.name)+' and delivers your keys.</p>'}`;
+}
+function getTotal(){const sub=cartItems.reduce((s,c)=>s+c.price*c.quantity,0);return Math.max(0,sub-discount);}
 function renderCart(){
-  const list = document.getElementById('cartList');
-  if (!cartItems.length){ list.innerHTML = '<div class="glass p-6 rounded-2xl text-center"><p class="text-sm text-gray-400 mb-3">Your cart is empty.</p><a href="/index.html" class="btn-primary px-5 py-2 text-xs">Browse Products</a></div>'; updateTotals(); return; }
-  list.innerHTML = cartItems.map(c => `<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex justify-between items-center"><div class="min-w-0"><p class="text-sm font-bold truncate">${esc(c.product_name)}</p><p class="text-[10px] text-gray-400">${esc(c.plan_name)} × ${c.quantity}</p></div><div class="flex items-center gap-3"><span class="text-sm font-bold text-purple-400">${money(c.price*c.quantity)}</span><button class="text-red-500" onclick="removeItem('${c.id}')"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
+  const list=document.getElementById('cartList');
+  if(!cartItems.length){list.innerHTML='<div class="glass p-6 rounded-2xl text-center"><p class="text-sm text-gray-400 mb-3">Your cart is empty.</p><a href="/index.html" class="btn-primary px-5 py-2 text-xs">Browse Products</a></div>';updateTotals();return;}
+  list.innerHTML=cartItems.map(c=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex items-center gap-3"><img src="${esc(c.img||'')}" class="w-12 h-12 rounded-xl object-cover bg-gray-800" onerror="this.style.display='none'"><div class="flex-1 min-w-0"><p class="text-sm font-bold truncate">${esc(c.product_name)}</p><p class="text-[10px] text-gray-400">${esc(c.plan_name)} · ${money(c.price)}</p></div><div class="flex items-center gap-1"><button class="qty-btn" onclick="qty('${c.id}',${c.quantity-1})">−</button><span class="w-7 text-center text-xs font-bold">${c.quantity}</span><button class="qty-btn" onclick="qty('${c.id}',${c.quantity+1})">+</button></div><button class="text-red-500 ml-1" onclick="removeItem('${c.id}')"><i class="fa-solid fa-trash"></i></button></div>`).join('');
   updateTotals();
 }
-
-function getTotal(){ const sub = cartItems.reduce((s,c)=>s+c.price*c.quantity,0); return Math.max(0, sub - discount); }
-
-function updateTotals(){
-  const sub = cartItems.reduce((s,c)=>s+c.price*c.quantity,0);
-  const total = Math.max(0, sub - discount);
-  document.getElementById('subEl').textContent = money(sub);
-  document.getElementById('discEl').textContent = '-'+money(discount);
-  document.getElementById('totalEl').textContent = money(total);
-  updateUpi();
+function updateTotals(){const sub=cartItems.reduce((s,c)=>s+c.price*c.quantity,0),t=Math.max(0,sub-discount);document.getElementById('subEl').textContent=money(sub);document.getElementById('discEl').textContent='-'+money(discount);document.getElementById('totalEl').textContent=money(t);const pa=document.getElementById('payAmt');if(pa)pa.textContent=money(t);}
+async function qty(id,q){if(q<1)return;try{await apiFetch('/api/cart/'+id,{method:'PATCH',body:JSON.stringify({quantity:q})});loadCart();}catch(e){toast(e.message,'err');}}
+async function removeItem(id){try{await apiFetch('/api/cart/'+id,{method:'DELETE'});loadCart();}catch(e){toast(e.message,'err');}}
+function copyT(t){navigator.clipboard.writeText(t).then(()=>toast('Copied'));}
+async function applyCoupon(){const code=document.getElementById('couponInput').value.trim().toUpperCase();if(!code)return;const sub=cartItems.reduce((s,c)=>s+c.price*c.quantity,0);if(!sub)return toast('Cart is empty','err');try{const d=await apiFetch('/api/coupon',{method:'POST',body:JSON.stringify({code,total:sub})});discount=d.discount;couponCode=code;updateTotals();toast('Coupon applied: -'+money(d.discount));}catch(e){toast(e.message,'err');}}
+async function submitPay(){
+  if(!cartItems.length)return toast('Cart is empty','err'); if(!selected)return toast('Select payment method','err');
+  const m=methods.find(x=>x.code===selected); const ref=document.getElementById('refInput').value.trim();
+  if(!ref)return toast('Enter payment reference','err'); if(m.type==='auto'&&m.code==='usdt_trc20'&&!/^[0-9a-fA-F]{64}$/.test(ref))return toast('TXID must be 64 hex characters','err');
+  const btn=document.getElementById('payBtn'); btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+  try{const r=await apiFetch('/api/checkout',{method:'POST',body:JSON.stringify({method:selected,reference:ref,total_amount:getTotal(),coupon_code:couponCode||null})});toast(r.message);setTimeout(()=>location.href='/orders.html',900);}
+  catch(e){toast(e.message,'err');btn.disabled=false;btn.innerHTML=m.type==='auto'?'Verify Payment & Deliver Keys':'I Have Paid — Submit for Approval';}
 }
-
-function updateUpi(){
-  const total = getTotal();
-  const inr = Math.round(total * INR_RATE);
-  const usdEl = document.getElementById('upiUsd'); const inrEl = document.getElementById('upiInr');
-  if (usdEl) usdEl.textContent = money(total);
-  if (inrEl) inrEl.textContent = '₹' + inr;
-  const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent('ALIFSTORE')}&am=${inr}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
-  const qr = document.getElementById('upiQr'); if (qr) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUrl);
-  const open = document.getElementById('upiOpen'); if (open) open.href = upiUrl;
-}
-
-function copyText(t, msg){ navigator.clipboard.writeText(t).then(()=>toast(msg)); }
-
-async function removeItem(id){ try { await apiFetch('/api/cart/'+id,{method:'DELETE'}); loadCart(); } catch(e){ toast(e.message,'err'); } }
-
-async function applyCoupon(){
-  const code = document.getElementById('couponInput').value.trim().toUpperCase();
-  if (!code) return;
-  const sub = cartItems.reduce((s,c)=>s+c.price*c.quantity,0);
-  if (!sub) return toast('Cart is empty','err');
-  try { const d = await apiFetch('/api/coupon',{method:'POST',body:JSON.stringify({code,total:sub})}); discount = d.discount; couponCode = code; updateTotals(); toast('Coupon applied: -'+money(discount)); } catch(e){ toast(e.message,'err'); }
-}
-
-async function payUSDT(){
-  if (!cartItems.length) return toast('Cart is empty','err');
-  const txid = document.getElementById('txidInput').value.trim().toLowerCase();
-  if (!/^[0-9a-f]{64}$/.test(txid)) return toast('TXID must be 64 hex characters','err');
-  const btn = document.getElementById('payBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
-  const total = getTotal();
-  try {
-    await apiFetch('/api/checkout', { method:'POST', body: JSON.stringify({ method:'usdt', txid, total_amount: total, coupon_code: couponCode||null }) });
-    toast('Payment verified — keys delivered');
-    setTimeout(()=>{ location.href = '/orders.html'; }, 700);
-  } catch(e){ toast(e.message,'err'); }
-  finally { btn.disabled = false; btn.innerHTML = 'Verify Payment & Deliver Keys'; }
-}
-
-async function payUPI(){
-  if (!cartItems.length) return toast('Cart is empty','err');
-  const utr = document.getElementById('utrInput').value.trim();
-  if (!/^[0-9A-Za-z]{10,24}$/.test(utr)) return toast('Enter valid UTR (10-24 alphanumeric)','err');
-  const btn = document.getElementById('upiPayBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
-  const total = getTotal();
-  try {
-    await apiFetch('/api/checkout', { method:'POST', body: JSON.stringify({ method:'upi', utr, total_amount: total, coupon_code: couponCode||null }) });
-    toast('Order submitted — awaiting admin approval');
-    setTimeout(()=>{ location.href = '/orders.html'; }, 800);
-  } catch(e){ toast(e.message,'err'); }
-  finally { btn.disabled = false; btn.innerHTML = "I've Paid — Submit for Approval"; }
-}
-</script>
-</body>
-</html>
+</script></body></html>
