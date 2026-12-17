@@ -17,6 +17,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Areeb@76767676';
 const TRC20_ADDRESS = process.env.TRC20_ADDRESS || 'TEGK3Q1Wk9gaaynCaBVVnuj9vTwXpkWLPQ';
 const USDT_CONTRACT = process.env.USDT_CONTRACT || 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 const USDT_DECIMALS = 6;
+const UPI_ID = process.env.UPI_ID || '4reebkhan-2@okhdfcbank';
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('hex');
 
 app.use(cors());
@@ -110,7 +111,7 @@ async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, name TEXT, description TEXT, img TEXT, video TEXT, status TEXT DEFAULT 'active', featured INTEGER DEFAULT 0, trending INTEGER DEFAULT 0)`);
   await run(`CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER, name TEXT, price REAL, discount_price REAL)`);
   await run(`CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY AUTOINCREMENT, plan_id INTEGER, key_string TEXT, status TEXT DEFAULT 'available', order_id INTEGER)`);
-  await run(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, total_amount REAL, txid TEXT, status TEXT DEFAULT 'Paid', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  await run(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, total_amount REAL, txid TEXT, status TEXT DEFAULT 'Paid', payment_method TEXT DEFAULT 'usdt', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   await run(`CREATE TABLE IF NOT EXISTS order_items (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, plan_id INTEGER, price REAL, delivered_key TEXT)`);
   await run(`CREATE TABLE IF NOT EXISTS cart (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, plan_id INTEGER, quantity INTEGER DEFAULT 1)`);
   await run(`CREATE TABLE IF NOT EXISTS wishlist (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, product_id INTEGER)`);
@@ -128,6 +129,7 @@ async function initDb() {
   await ensureCol('users','avatar','TEXT');
   await ensureCol('users','email_verified','INTEGER DEFAULT 0');
   await ensureCol('users','token_version','INTEGER DEFAULT 0');
+  await ensureCol('orders','payment_method',"TEXT DEFAULT 'usdt'");
 
   const adm = await get(`SELECT id FROM users WHERE email = ?`, [ADMIN_EMAIL]);
   if (!adm) {
@@ -359,22 +361,44 @@ app.post('/api/coupon', auth, wrap(async (req, res) => {
   const disc = c.type === 'percent' ? total * (c.value / 100) : c.value;
   res.json({ discount: disc, new_total: Math.max(0, total - disc) });
 }));
-// CHECKOUT — BINANCE DEPOSIT VERIFY (primary) + TRONSCAN fallback + AUTO DELIVERY
+// CHECKOUT — UPI (pending approval) + USDT/Binance (auto) + AUTO DELIVERY
 app.post('/api/checkout', auth, wrap(async (req, res) => {
-  const txid = String(req.body.txid||'').trim().toLowerCase();
-  const total = Number(req.body.total_amount||0);
+  const method = String(req.body.method || 'usdt').toLowerCase();
+  const total = Number(req.body.total_amount || 0);
   const coupon_code = req.body.coupon_code || null;
 
+  const cart = await all(`SELECT c.plan_id, c.quantity, p.price, pr.name as prod FROM cart c JOIN plans p ON c.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE c.user_id = ?`, [req.user.id]);
+  if (!cart.length) return res.status(400).json({ error: 'Cart empty' });
+
+  // ---- UPI: pending admin approval ----
+  if (method === 'upi') {
+    const utr = String(req.body.utr || '').trim();
+    if (!/^[0-9A-Za-z]{10,24}$/.test(utr)) return res.status(400).json({ error: 'Invalid UTR (10-24 alphanumeric)' });
+    if (await get(`SELECT id FROM orders WHERE lower(txid) = ?`, [utr.toLowerCase()])) return res.status(400).json({ error: 'UTR already submitted' });
+
+    const o = await run(`INSERT INTO orders (user_id, total_amount, txid, status, payment_method) VALUES (?,?,?,?,?)`, [req.user.id, total, utr, 'Pending', 'upi']);
+    const orderId = o.lastID;
+    for (const item of cart) {
+      for (let i = 0; i < item.quantity; i++) {
+        await run(`INSERT INTO order_items (order_id, plan_id, price, delivered_key) VALUES (?,?,?,NULL)`, [orderId, item.plan_id, item.price]);
+      }
+    }
+    await run(`DELETE FROM cart WHERE user_id = ?`, [req.user.id]);
+    if (coupon_code) await run(`UPDATE coupons SET used_count = used_count + 1 WHERE code = ?`, [coupon_code]);
+    await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Order #${orderId} submitted — awaiting UPI approval`]);
+    return res.json({ message: 'Order submitted — pending admin approval', orderId, status: 'Pending' });
+  }
+
+  // ---- USDT/BINANCE: auto verify ----
+  const txid = String(req.body.txid || '').trim().toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(txid)) return res.status(400).json({ error: 'Invalid TXID (64 hex)' });
   if (await get(`SELECT id FROM orders WHERE lower(txid) = ?`, [txid])) return res.status(400).json({ error: 'TXID already used' });
 
-  // 1. Binance personal API — deposited to our Binance account
   let verifiedBy = null;
   const bnMatch = await verifyBinanceDeposit(txid, total);
   if (bnMatch) {
     verifiedBy = 'binance';
   } else {
-    // 2. Fallback: TronScan (external wallet)
     try {
       const r = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${txid}`, { signal: AbortSignal.timeout(10000) });
       if (r.ok) {
@@ -391,10 +415,7 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   }
   if (!verifiedBy) return res.status(400).json({ error: 'Payment not verified — TXID not found, not credited, or insufficient amount' });
 
-  const cart = await all(`SELECT c.plan_id, c.quantity, p.price, pr.name as prod FROM cart c JOIN plans p ON c.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE c.user_id = ?`, [req.user.id]);
-  if (!cart.length) return res.status(400).json({ error: 'Cart empty' });
-
-  const o = await run(`INSERT INTO orders (user_id, total_amount, txid, status) VALUES (?,?,?,?)`, [req.user.id, total, txid, 'Paid']);
+  const o = await run(`INSERT INTO orders (user_id, total_amount, txid, status, payment_method) VALUES (?,?,?,?,?)`, [req.user.id, total, txid, 'Paid', 'usdt']);
   const orderId = o.lastID;
   for (const item of cart) {
     for (let i=0; i<item.quantity; i++) {
@@ -420,18 +441,21 @@ app.get('/api/test-binance-deposits', auth, isAdmin, wrap(async (req, res) => {
   }
 }));
 
-// ORDERS / WISHLIST / REVIEWS / NOTIFICATIONS / SUPPORT
+// MY ORDERS
 app.get('/api/my-orders', auth, wrap(async (req, res) => {
   const orders = await all(`SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC`, [req.user.id]);
   for (const o of orders) {
-    o.items = await all(`SELECT oi.price, oi.delivered_key, p.name as plan_name, pr.name as product_name FROM order_items oi JOIN plans p ON oi.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE oi.order_id = ?`, [o.id]);
+    o.items = await all(`SELECT oi.price, COALESCE(oi.delivered_key,'PENDING-APPROVAL') as delivered_key, p.name as plan_name, pr.name as product_name FROM order_items oi JOIN plans p ON oi.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE oi.order_id = ?`, [o.id]);
     const out = (o.items||[]).some(i => i.delivered_key === 'OUT-OF-STOCK-CONTACT-ADMIN');
     o.payment_status = o.status;
-    o.delivery_status = o.status === 'Paid' ? (out ? 'Processing' : 'Delivered') : o.status;
+    if (o.status === 'Paid') o.delivery_status = out ? 'Processing' : 'Delivered';
+    else if (o.status === 'Cancelled') o.delivery_status = 'Cancelled';
+    else o.delivery_status = 'Pending';
   }
   res.json(orders);
 }));
 
+// WISHLIST / REVIEWS / NOTIFICATIONS / SUPPORT
 app.get('/api/wishlist', auth, wrap(async (req, res) => {
   res.json(await all(`SELECT w.id as wishlist_id, p.* FROM wishlist w JOIN products p ON w.product_id = p.id WHERE w.user_id = ?`, [req.user.id]));
 }));
@@ -487,13 +511,43 @@ app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
   const orders = await get(`SELECT COUNT(*) as c FROM orders`);
   const revenue = await get(`SELECT SUM(total_amount) as c FROM orders WHERE status='Paid'`);
   const tickets = await get(`SELECT COUNT(*) as c FROM tickets WHERE status='Open'`);
-  res.json({ users: users.c, orders: orders.c, revenue: revenue.c||0, tickets: tickets.c });
+  const pending = await get(`SELECT COUNT(*) as c FROM orders WHERE status='Pending'`);
+  res.json({ users: users.c, orders: orders.c, revenue: revenue.c||0, tickets: tickets.c, pending: pending.c });
 }));
 
 app.get('/api/admin/orders', auth, isAdmin, wrap(async (req, res) => {
   const orders = await all(`SELECT o.*, u.email FROM orders o LEFT JOIN users u ON o.user_id = u.id ORDER BY o.id DESC`);
   for (const o of orders) o.items = await all(`SELECT oi.delivered_key, p.name as plan_name, pr.name as product_name FROM order_items oi JOIN plans p ON oi.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE oi.order_id = ?`, [o.id]);
   res.json(orders);
+}));
+
+// Approve / Reject pending (UPI) orders
+app.post('/api/admin/approve-order', auth, isAdmin, wrap(async (req, res) => {
+  const orderId = req.body.orderId;
+  const o = await get(`SELECT * FROM orders WHERE id = ?`, [orderId]);
+  if (!o) return res.status(404).json({ error: 'Order not found' });
+  if (o.status !== 'Pending') return res.status(400).json({ error: 'Order already processed' });
+  const items = await all(`SELECT * FROM order_items WHERE order_id = ?`, [orderId]);
+  for (const item of items) {
+    if (item.delivered_key) continue;
+    const k = await get(`SELECT id, key_string FROM keys WHERE plan_id = ? AND status = 'available' LIMIT 1`, [item.plan_id]);
+    const delivered = k ? k.key_string : 'OUT-OF-STOCK-CONTACT-ADMIN';
+    if (k) await run(`UPDATE keys SET status = 'sold', order_id = ? WHERE id = ?`, [orderId, k.id]);
+    await run(`UPDATE order_items SET delivered_key = ? WHERE id = ?`, [delivered, item.id]);
+  }
+  await run(`UPDATE orders SET status = 'Paid' WHERE id = ?`, [orderId]);
+  await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [o.user_id, `Order #${orderId} approved — keys delivered`]);
+  res.json({ message: 'Order approved & keys delivered' });
+}));
+
+app.post('/api/admin/reject-order', auth, isAdmin, wrap(async (req, res) => {
+  const orderId = req.body.orderId;
+  const o = await get(`SELECT * FROM orders WHERE id = ?`, [orderId]);
+  if (!o) return res.status(404).json({ error: 'Not found' });
+  if (o.status !== 'Pending') return res.status(400).json({ error: 'Already processed' });
+  await run(`UPDATE orders SET status = 'Cancelled' WHERE id = ?`, [orderId]);
+  await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [o.user_id, `Order #${orderId} cancelled — payment not confirmed`]);
+  res.json({ message: 'Order rejected' });
 }));
 
 app.get('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
