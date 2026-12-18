@@ -1,54 +1,292 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin | ALIFSTORE</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/css/style.css"></head><body>
-<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center"><h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE <span class="text-[10px] bg-red-600 px-1.5 py-0.5 rounded text-white">ADMIN</span></h1><div class="flex gap-2"><a href="/index.html" class="btn-ghost text-xs">Store</a><button onclick="ALIF.logout()" class="btn-danger text-xs">Logout</button></div></header>
-<div class="px-4 pt-5 pb-24">
-  <div class="grid grid-cols-2 gap-3 mb-5"><div class="glass p-4 rounded-2xl"><p class="text-2xl font-black text-green-400" id="stRevenue">$0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Revenue</p></div><div class="glass p-4 rounded-2xl"><p class="text-2xl font-black text-blue-400" id="stOrders">0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Orders</p></div><div class="glass p-4 rounded-2xl"><p class="text-2xl font-black text-yellow-400" id="stUsers">0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Users</p></div><div class="glass p-4 rounded-2xl"><p class="text-2xl font-black text-purple-400" id="stTickets">0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Open Tickets</p></div></div>
-  <div class="flex overflow-x-auto gap-2 pb-4 hide-scrollbar">
-    <button onclick="showTab('orders')" id="tabBtn-orders" class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Orders</button>
-    <button onclick="showTab('products')" id="tabBtn-products" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Products & Keys</button>
-    <button onclick="showTab('payments')" id="tabBtn-payments" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Payments</button>
-    <button onclick="showTab('users')" id="tabBtn-users" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Users</button>
-    <button onclick="showTab('tickets')" id="tabBtn-tickets" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Tickets</button>
-    <button onclick="showTab('settings')" id="tabBtn-settings" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Settings</button>
-    <button onclick="showTab('updates')" id="tabBtn-updates" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Updates</button>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALIFSTORE | Premium Cheats</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="marquee-container text-white">
+  <div class="animate-marquee">
+    <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+    <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
+    <span class="mx-4"><i class="fa-solid fa-tags"></i> Use code ALIF10 for 10% off</span>
+    <span class="mx-4"><i class="fa-solid fa-fire"></i> New drops weekly</span>
+    <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
   </div>
-  <div id="adminTab-orders" class="admin-tab active"><div id="adminOrders" class="flex flex-col gap-3"></div></div>
-  <div id="adminTab-products" class="admin-tab">
-    <div class="glass p-4 rounded-2xl mb-5"><h3 class="text-sm font-bold mb-3">Add Product</h3><input id="npCategory" class="input-box" placeholder="Category / Game"><input id="npName" class="input-box" placeholder="Product name"><input id="npDesc" class="input-box" placeholder="Description"><input id="npImg" class="input-box" placeholder="Image URL (auto from upload)"><input type="file" id="npImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'npImg')"><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('npImgFile').click()"><i class="fa-solid fa-upload"></i> Choose Photo from Phone</button><input id="npVideo" class="input-box" placeholder="Video URL (optional)"><input type="file" id="npVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'npVideo')"><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('npVideoFile').click()"><i class="fa-solid fa-video"></i> Choose Video from Phone</button><button class="btn-primary w-full py-2 text-sm" onclick="addProduct()">Create Product</button></div>
-    <div id="adminProducts" class="flex flex-col gap-3"></div>
-  </div>
-  <div id="adminTab-payments" class="admin-tab">
-    <button class="btn-primary w-full py-2 text-sm mb-4" onclick="openPM()">+ Add Payment Method</button>
-    <div id="pmList" class="flex flex-col gap-3"></div>
-  </div>
-  <div id="adminTab-users" class="admin-tab"><div id="adminUsers" class="flex flex-col gap-3"></div></div>
-  <div id="adminTab-tickets" class="admin-tab"><div id="adminTickets" class="flex flex-col gap-3"></div></div>
-  <div id="adminTab-settings" class="admin-tab"><div class="glass p-4 rounded-2xl"><label class="text-xs font-bold mb-1 block">Announcement</label><input id="setAnnouncement" class="input-box"><label class="text-xs font-bold mb-1 block">Maintenance Mode</label><select id="setMaintenance" class="input-box"><option value="false">Disabled</option><option value="true">Enabled</option></select><button class="btn-primary w-full py-2 text-sm" onclick="saveSettings()">Save Settings</button></div></div>
-  <div id="adminTab-updates" class="admin-tab"><div class="glass p-4 rounded-2xl mb-4"><h3 class="text-sm font-bold mb-3">Post Game Update</h3><input id="updGame" class="input-box" placeholder="Game"><select id="updStatus" class="input-box"><option value="Updated">Updated</option><option value="Patched">Patched</option><option value="Maintenance">Maintenance</option></select><input id="updNote" class="input-box" placeholder="Note"><button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button></div><div id="adminUpdates" class="flex flex-col gap-2"></div></div>
 </div>
-<!-- Product edit modal -->
-<div class="modal-overlay" id="prodModal"><div class="modal-box"><button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('prodModal')">✕</button><h3 class="text-xl font-bold mb-4">Edit Product</h3><input type="hidden" id="epId"><input id="epCategory" class="input-box" placeholder="Category"><input id="epName" class="input-box" placeholder="Name"><input id="epDesc" class="input-box" placeholder="Description"><input id="epImg" class="input-box" placeholder="Image URL"><input type="file" id="epImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'epImg')"><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epImgFile').click()">Choose Photo</button><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epImg').value='';toast('Image cleared')">Remove Photo</button><input id="epVideo" class="input-box" placeholder="Video URL (optional)"><input type="file" id="epVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'epVideo')"><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epVideoFile').click()">Choose Video</button><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epVideo').value='';toast('Video cleared')">Remove Video</button><button class="btn-primary w-full py-3 text-sm" onclick="saveProduct()">Save Changes</button></div></div>
-<!-- Payment method modal -->
-<div class="modal-overlay" id="pmModal"><div class="modal-box"><button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('pmModal')">✕</button><h3 class="text-xl font-bold mb-4" id="pmTitle">Payment Method</h3><input type="hidden" id="pmId"><input id="pmCode" class="input-box" placeholder="code (e.g. binance_pay)"><input id="pmName" class="input-box" placeholder="Name (e.g. Binance Pay)"><input id="pmIcon" class="input-box" placeholder="Icon class (fa-solid fa-coins)"><select id="pmType" class="input-box"><option value="manual">Manual (admin approval)</option><option value="auto">Auto (USDT TRC20 only)</option></select><input id="pmAddress" class="input-box" placeholder="Pay ID / Address / UPI ID"><textarea id="pmInstructions" class="input-box h-20" placeholder="Instructions shown to user"></textarea><select id="pmEnabled" class="input-box"><option value="1">Enabled</option><option value="0">Disabled</option></select><input id="pmSort" class="input-box" type="number" placeholder="Sort order"><button class="btn-primary w-full py-3 text-sm" onclick="savePM()">Save</button></div></div>
-<script src="/js/app.js"></script><script>
-if(!requireAdmin())throw new Error('admin');
-document.addEventListener('DOMContentLoaded',()=>{loadStats();loadOrders();loadProducts();loadPM();loadUsers();loadTickets();loadSettings();loadUpdates();});
-function showTab(t){document.querySelectorAll('.admin-tab').forEach(e=>e.classList.remove('active'));document.getElementById('adminTab-'+t).classList.add('active');document.querySelectorAll('[id^="tabBtn-"]').forEach(b=>{b.classList.remove('bg-purple-600','text-white');b.classList.add('bg-gray-800','text-gray-400');});const b=document.getElementById('tabBtn-'+t);b.classList.remove('bg-gray-800','text-gray-400');b.classList.add('bg-purple-600','text-white');}
-async function uploadTo(inputEl,targetId){const f=inputEl.files&&inputEl.files[0];if(!f)return;const target=document.getElementById(targetId),old=target.value;target.value='Uploading...';try{const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('Read failed'));r.readAsDataURL(f);});const res=await apiFetch('/api/upload',{method:'POST',body:JSON.stringify({filename:f.name,type:f.type,data})});target.value=res.url;toast('Uploaded');}catch(e){target.value=old;toast(e.message,'err');}finally{inputEl.value='';}}
-async function loadStats(){try{const s=await apiFetch('/api/admin/stats');document.getElementById('stRevenue').textContent=money(s.revenue);document.getElementById('stOrders').textContent=s.orders;document.getElementById('stUsers').textContent=s.users;document.getElementById('stTickets').textContent=s.tickets;}catch(e){}}
-async function loadOrders(){try{const o=await apiFetch('/api/admin/orders');document.getElementById('adminOrders').innerHTML=o.map(x=>{const stCls=x.status==='Paid'?'badge-green':x.status==='Pending'?'badge-yellow':'badge-red';return `<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between items-start mb-1"><div><p class="text-xs font-bold">#${x.id} — ${esc(x.email||'deleted')}</p><p class="text-[10px] text-gray-500">${esc((x.created_at||'').slice(0,16))} · ${esc((x.payment_method||'').toUpperCase())}</p></div><span class="text-green-400 font-bold">${money(x.total_amount)}</span></div><div class="flex gap-2 flex-wrap mb-2"><span class="badge ${stCls}">${esc(x.status)}</span>${x.txid?`<span class="badge badge-gray font-mono">${esc(String(x.txid).slice(0,18))}</span>`:''}</div>${(x.items||[]).map(i=>`<p class="text-[11px] text-gray-300">• ${esc(i.product_name)} (${esc(i.plan_name)}) — <span class="text-purple-300">${esc(i.delivered_key||'Pending')}</span></p>`).join('')}${x.status==='Pending'?`<div class="flex gap-2 mt-3"><button class="btn-ok flex-1 text-xs" onclick="approveOrder('${x.id}')">Approve & Deliver Keys</button><button class="btn-danger text-xs" onclick="rejectOrder('${x.id}')">Reject</button></div>`:''}</div>`;}).join('')||'<p class="text-sm text-gray-500">No orders.</p>';}catch(e){}}
-async function approveOrder(id){if(!confirm('Confirm payment received and deliver keys?'))return;try{await apiFetch('/api/admin/approve-order',{method:'POST',body:JSON.stringify({orderId:id})});toast('Approved');loadOrders();loadStats();loadProducts();}catch(e){toast(e.message,'err');}}
-async function rejectOrder(id){if(!confirm('Reject order?'))return;try{await apiFetch('/api/admin/reject-order',{method:'POST',body:JSON.stringify({orderId:id})});toast('Rejected');loadOrders();loadStats();}catch(e){toast(e.message,'err');}}
-async function loadProducts(){try{const p=await apiFetch('/api/admin/products');document.getElementById('adminProducts').innerHTML=p.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-2"><div><p class="text-sm font-bold">${esc(x.name)}</p><p class="text-[10px] text-purple-400">${esc(x.category)}</p></div><div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="openProd('${x.id}')">Edit</button><button class="btn-danger text-[10px]" onclick="delProduct('${x.id}')">Delete</button></div></div>${(x.plans||[]).map(pl=>`<div class="bg-black p-3 rounded-xl mb-2 border border-gray-800"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-purple-400">${esc(pl.name)} — ${money(pl.price)}</span><span class="badge badge-green">Stock: ${pl.stock}</span></div><div class="flex gap-2"><textarea id="keys_${pl.id}" class="bg-gray-800 border border-gray-700 text-[10px] p-2 rounded-lg flex-1 text-white outline-none h-12" placeholder="Paste keys, one per line..."></textarea><button class="bg-purple-600 px-3 rounded-lg text-xs font-bold text-white" onclick="uploadKeys('${pl.id}')">Upload</button></div></div>`).join('')}<button class="btn-ghost text-[10px] mt-1" onclick="addPlan('${x.id}')">+ Add Plan</button></div>`).join('')||'<p class="text-sm text-gray-500">No products.</p>';}catch(e){}}
-async function addProduct(){const category=document.getElementById('npCategory').value.trim(),name=document.getElementById('npName').value.trim(),description=document.getElementById('npDesc').value.trim(),img=document.getElementById('npImg').value.trim(),video=document.getElementById('npVideo').value.trim()||null;if(!category||!name)return toast('Category & name required','err');try{await apiFetch('/api/admin/products',{method:'POST',body:JSON.stringify({category,name,description,img,video})});toast('Created');['npCategory','npName','npDesc','npImg','npVideo'].forEach(id=>document.getElementById(id).value='');loadProducts();}catch(e){toast(e.message,'err');}}
-async function openProd(id){try{const list=await apiFetch('/api/admin/products');const p=list.find(x=>String(x.id)===String(id));if(!p)return;document.getElementById('epId').value=p.id;document.getElementById('epCategory').value=p.category||'';document.getElementById('epName').value=p.name||'';document.getElementById('epDesc').value=p.description||'';document.getElementById('epImg').value=p.img||'';document.getElementById('epVideo').value=p.video||'';openModal('prodModal');}catch(e){}}
-async function saveProduct(){const id=document.getElementById('epId').value;try{await apiFetch('/api/admin/products/'+id,{method:'PATCH',body:JSON.stringify({category:document.getElementById('epCategory').value.trim(),name:document.getElementById('epName').value.trim(),description:document.getElementById('epDesc').value.trim(),img:document.getElementById('epImg').value.trim(),video:document.getElementById('epVideo').value.trim()})});toast('Updated');closeModal('prodModal');loadProducts();}catch(e){toast(e.message,'err');}}
-async function delProduct(id){if(!confirm('Delete?'))return;try{await apiFetch('/api/admin/products/'+id,{method:'DELETE'});loadProducts();}catch(e){}}
-async function addPlan(pid){const name=prompt('Plan name (Day/Week/Month)');if(!name)return;const price=prompt('Price USD');if(!price||isNaN(price))return;try{await apiFetch('/api/admin/plans',{method:'POST',body:JSON.stringify({product_id:pid,name,price:Number(price)})});loadProducts();}catch(e){toast(e.message,'err');}}
-async function uploadKeys(planId){const keys=document.getElementById('keys_'+planId).value;if(!keys.trim())return;try{const r=await apiFetch('/api/admin/keys',{method:'POST',body:JSON.stringify({plan_id:planId,keys})});toast(r.message);loadProducts();}catch(e){toast(e.message,'err');}}
-async function loadPM(){try{const m=await apiFetch('/api/admin/payment-methods');document.getElementById('pmList').innerHTML=m.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between items-start mb-2"><div><p class="text-sm font-bold"><i class="${esc(x.icon||'fa-solid fa-coins')} mr-1 text-purple-400"></i>${esc(x.name)}</p><p class="text-[10px] text-gray-500">${esc(x.code)} · ${esc(x.type)} · sort ${x.sort||0}</p></div><span class="badge ${x.enabled?'badge-green':'badge-red'}">${x.enabled?'Enabled':'Disabled'}</span></div><p class="key-box text-[10px] mb-2">${esc(x.address||'')}</p><p class="text-[11px] text-gray-400 mb-2">${esc(x.instructions||'')}</p><div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="openPM('${x.id}')">Edit</button><button class="btn-ghost text-[10px]" onclick="togglePM('${x.id}',${x.enabled?0:1})">${x.enabled?'Disable':'Enable'}</button><button class="btn-danger text-[10px]" onclick="delPM('${x.id}')">Delete</button></div></div>`).join('')||'<p class="text-sm text-gray-500">No payment methods.</p>';}catch(e){}}
-let pmCache=[];
-async function openPM(id){pmCache=await apiFetch('/api/admin/payment-methods');if(id){const m=pmCache.find(x=>String(x.id)===String(id));document.getElementById('pmTitle').textContent='Edit Payment Method';document.getElementById('pmId').value=m.id;document.getElementById('pmCode').value=m.code;document.getElementById('pmCode').disabled=true;document.getElementById('pmName').value=m.name;document.getElementById('pmIcon').value=m.icon||'';document.getElementById('pmType').value=m.type;document.getElementById('pmAddress').value=m.address||'';document.getElementById('pmInstructions').value=m.instructions||'';document.getElementById('pmEnabled').value=m.enabled?'1':'0';document.getElementById('pmSort').value=m.sort||0;}else{document.getElementById('pmTitle').textContent='Add Payment Method';['pmId','pmCode','pmName','pmIcon','pmAddress','pmInstructions'].forEach(i=>document.getElementById(i).value='');document.getElementById('pmCode').disabled=false;document.getElementById('pmType').value='manual';document.getElementById('pmEnabled').value='1';document.getElementById('pmSort').value=0;}openModal('pmModal');}
-async function savePM(){const id=document.getElementById('pmId').value;const body={name:document.getElementById('pmName').value.trim(),icon:document.getElementById('pmIcon').value.trim(),type:document.getElementById('pmType').value,address:document.getElementById('pmAddress').value.trim(),instructions:document.getElementById('pmInstructions').value.trim(),enabled:document.getElementById('pmEnabled').value==='1',sort:Number(document.getElementById('pmSort').value||0)};try{if(id){await apiFetch('/api/admin/payment-methods/'+id,{method:'PATCH',body:JSON.stringify(body)});}else{body.code=document.getElementById('pmCode').value.trim();await apiFetch('/api/admin/payment-methods',{method:'POST',body:JSON.stringify(body)});}toast('Saved');closeModal('pmModal');loadPM();}catch(e){toast(e.message,'err');}}
-async function togglePM(id,en){try{await apiFetch('/api/admin/payment-methods/'+id,{method:'PATCH',body:JSON.stringify({enabled:!!en})});loadPM();}catch(e){toast(e.message,'err');}}
-async function delPM(id){if(!confirm('Delete payment method?'))return;try{await apiFetch('/api/admin/payment-methods/'+id,{method:'DELETE'});loadPM();}catch(e){}}
-async function loadUsers(){try{const u=await apiFetch('/api/admin/users');document.getElementById('adminUsers').innerHTML=u.map(x=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex justify-between items-center"><div><p class="text-xs font-bold">${esc(x.email)}</p><p class="text-[10px] text-gray-500">${esc(x.role)} · ${esc(x.status)}</p></div><div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="resetPass('${x.id}')">Reset Pass</button><button class="${x.status==='active'?'btn-danger':'btn-ok'} text-[10px]" onclick="toggleUser('${x.id}','${x.status==='active'?'blocked'
+
+<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
+  <h1 class="text-xl font-black grad-text cursor-pointer tracking-tight" onclick="location.href='/index.html'">ALIFSTORE</h1>
+  <div class="flex items-center gap-2">
+    <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button>
+    <a id="navLoginBtn" href="/login.html" class="bg-white text-black px-5 py-2 rounded-xl font-bold text-sm">Log in</a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden relative">
+      <img id="navAvatar" src="" alt="profile" class="w-10 h-10 rounded-xl border-2 border-purple-500">
+      <span class="absolute -top-1 -right-1 bg-green-500 w-3 h-3 rounded-full border-2 border-[#050505]"></span>
+    </a>
+  </div>
+</header>
+
+<div class="px-4 pt-6">
+  <!-- HERO -->
+  <div class="text-center mb-6" data-aos="fade-up">
+    <div class="inline-flex items-center gap-2 bg-purple-600/15 border border-purple-500/30 px-3 py-1 rounded-full text-[10px] font-bold text-purple-300 mb-3">
+      <span class="live-dot"></span> LIVE — INSTANT DELIVERY
+    </div>
+    <h2 class="text-3xl sm:text-4xl font-black mb-2 tracking-tight leading-tight">Premium Cheats<br><span class="grad-text">for Pro Players</span></h2>
+    <p class="text-xs text-gray-400 mb-5 max-w-md mx-auto">Undetected iOS &amp; Android cheats. Pay via Binance, USDT or UPI. Auto-delivery in seconds.</p>
+    <div class="flex gap-2 justify-center">
+      <button class="btn-primary px-6 py-2.5 text-xs" onclick="document.getElementById('productsAnchor').scrollIntoView({behavior:'smooth'})">
+        <i class="fa-solid fa-rocket"></i> Explore Products
+      </button>
+      <a href="/support.html" class="btn-ghost px-5 py-2.5 text-xs">
+        <i class="fa-solid fa-headset"></i> Support
+      </a>
+    </div>
+  </div>
+
+  <!-- LIVE STATS -->
+  <div class="glass rounded-2xl p-3 mb-6" data-aos="fade-up" data-aos-delay="100">
+    <div class="flex items-center justify-between text-xs font-bold mb-2">
+      <span class="flex items-center gap-2"><span class="live-dot"></span> LIVE STORE</span>
+      <span class="text-purple-400"><span id="statGames">0</span> Games · <span id="statProducts">0</span> Products</span>
+    </div>
+    <div class="drag-strip hide-scrollbar" id="dragStrip">
+      <div class="drag-pill"><span class="live-dot"></span> Instant Delivery</div>
+      <div class="drag-pill"><i class="fa-solid fa-fire text-orange-400"></i> Trending Cheats</div>
+      <div class="drag-pill"><i class="fa-solid fa-bolt text-yellow-400"></i> Auto Key System</div>
+      <div class="drag-pill"><i class="fa-solid fa-shield text-green-400"></i> Undetected</div>
+    </div>
+  </div>
+
+  <!-- TRUST BADGES -->
+  <div class="grid grid-cols-3 gap-2 mb-6">
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="50">
+      <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+      <p class="text-[11px] font-bold mb-1">Instant</p>
+      <p class="text-[9px] text-gray-500">Auto delivery</p>
+    </div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+      <div class="feature-icon"><i class="fa-solid fa-shield"></i></div>
+      <p class="text-[11px] font-bold mb-1">Secure</p>
+      <p class="text-[9px] text-gray-500">Encrypted pay</p>
+    </div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="150">
+      <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
+      <p class="text-[11px] font-bold mb-1">Support</p>
+      <p class="text-[9px] text-gray-500">24/7 help</p>
+    </div>
+  </div>
+
+  <!-- FEATURED GAMES CAROUSEL -->
+  <div data-aos="fade-up">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="text-lg font-bold flex items-center gap-2">
+        <span class="live-dot"></span> Featured Games
+      </h3>
+    </div>
+    <div class="swiper mySwiper -mx-4">
+      <div class="swiper-wrapper" id="gameSlides"></div>
+    </div>
+  </div>
+
+  <!-- UPDATES -->
+  <div class="mt-6 mb-4" data-aos="fade-up">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-lg font-bold flex items-center gap-2">
+        <i class="fa-solid fa-bullhorn text-purple-400"></i> Game Updates
+      </h3>
+      <span class="text-[10px] text-gray-400">Live status</span>
+    </div>
+    <div id="updatesList" class="flex flex-col gap-2"></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="flex justify-between items-center mt-6 mb-4" data-aos="fade-up">
+    <h3 class="text-lg font-bold flex items-center gap-2">
+      <i class="fa-solid fa-fire text-orange-500"></i> Products
+    </h3>
+    <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Search..." class="bg-gray-800 text-xs px-3 py-2 rounded-xl border border-gray-700 outline-none w-28 focus:w-36 transition-all text-white">
+  </div>
+  <div id="productsAnchor"></div>
+  <div class="flex overflow-x-auto gap-2 pb-4 hide-scrollbar" id="gameFilter"></div>
+  <div class="grid grid-cols-2 gap-3 pb-10" id="productList"></div>
+
+  <!-- FOOTER -->
+  <div class="glass rounded-2xl p-4 mb-8 text-center" data-aos="fade-up">
+    <p class="text-xs text-gray-400 mb-2">Need help? <a href="/support.html" class="text-purple-400 font-bold">Support Center</a> · <a href="https://t.me/alifstore" target="_blank" class="text-blue-400 font-bold">Telegram</a></p>
+    <div class="flex justify-center gap-4 mt-2 text-[11px] text-gray-500 flex-wrap">
+      <a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refund</a>
+    </div>
+    <p class="text-[10px] text-gray-600 mt-3">© 2025 ALIF STORE. All rights reserved.</p>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('productModal')">✕</button>
+    <h3 class="text-xl font-bold mb-1" id="pmName">Product</h3>
+    <div class="text-xs text-yellow-400 mb-3" id="pmRating"></div>
+    <div id="pmVideoWrap" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700">
+      <video id="pmVideo" class="w-full h-40 object-cover" controls playsinline></video>
+    </div>
+    <div id="pmPlans" class="space-y-2 mb-5"></div>
+    <div class="border-t border-gray-800 pt-3">
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-bold text-gray-300">Reviews</span>
+        <button class="text-xs text-purple-400 font-bold" onclick="document.getElementById('pmReviewForm').classList.toggle('hidden')">+ Write review</button>
+      </div>
+      <div id="pmReviewForm" class="hidden mb-3">
+        <textarea id="pmReviewText" class="input-box h-20" placeholder="Your review..."></textarea>
+        <button class="btn-primary w-full py-2 text-xs" onclick="submitReview()">Post Review</button>
+      </div>
+      <div id="pmReviews" class="space-y-2 max-h-48 overflow-y-auto hide-scrollbar"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav flex justify-around items-center h-[70px]">
+  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></a>
+  <a href="/cart.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div><span class="text-[10px] font-bold">Cart</span><span id="cartBadge" class="cart-badge hidden">0</span></a>
+  <a href="/orders.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></a>
+  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="/js/app.js"></script>
+<script>
+var products = [], activeGame = 'All', currentProduct = null;
+
+async function loadProducts(){
+  try {
+    const res = await fetch('/api/products');
+    if (res.status === 503) { document.body.innerHTML = '<div class="flex h-screen items-center justify-center text-center px-6"><div><h1 class="text-2xl font-black mb-2">🛠️ Under Maintenance</h1><p class="text-sm text-gray-400">We are updating ALIF STORE.</p></div></div>'; return; }
+    products = await res.json();
+    const games = [...new Set(products.map(p=>p.category))];
+    document.getElementById('statGames').textContent = games.length;
+    document.getElementById('statProducts').textContent = products.length;
+    document.getElementById('dragStrip').innerHTML += games.map(g => `<div class="drag-pill"><i class="fa-solid fa-gamepad text-purple-400"></i> ${esc(g)}</div>`).join('');
+    renderCarousel(); renderProducts();
+    const qp = new URLSearchParams(location.search).get('product');
+    if (qp) openProduct(qp);
+  } catch(e){ toast('Failed to load products','err'); }
+}
+
+async function loadUpdates(){
+  try {
+    const res = await fetch('/api/updates');
+    const list = await res.json();
+    document.getElementById('updatesList').innerHTML = list.length ? list.map(u => {
+      const st = u.status === 'Updated' ? 'badge-green' : u.status === 'Maintenance' ? 'badge-yellow' : 'badge-blue';
+      return `<div class="upd-card" data-aos="fade-up">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-xs font-bold text-white">${esc(u.game)}</span>
+          <span class="badge ${st}">${esc(u.status)}</span>
+        </div>
+        <p class="text-[11px] text-gray-300">${esc(u.note)}</p>
+        <p class="text-[9px] text-gray-500 mt-1">${esc((u.created_at||'').slice(0,16))}</p>
+      </div>`;
+    }).join('') : '<p class="text-xs text-gray-500">No updates yet.</p>';
+    if (window.AOS) AOS.refresh();
+  } catch(e){}
+}
+
+function renderCarousel(){
+  const games = [...new Set(products.map(p=>p.category))];
+  document.getElementById('gameSlides').innerHTML = games.map(g => {
+    const p = products.find(x=>x.category===g);
+    return `<div class="swiper-slide">${imgTag(p.img,g,'w-full h-full object-cover')}<div class="absolute bottom-0 w-full p-2 bg-gradient-to-t from-black to-transparent text-center pt-6"><p class="text-[10px] font-bold">${esc(g)}</p></div></div>`;
+  }).join('');
+  if (games.length) new Swiper('.mySwiper', { slidesPerView:'auto', centeredSlides:true, spaceBetween:12, loop: games.length>2, autoplay:{ delay:3500, disableOnInteraction:false } });
+}
+
+function renderProducts(){
+  const search = (document.getElementById('searchInput').value||'').toLowerCase();
+  const games = [...new Set(products.map(p=>p.category))];
+  document.getElementById('gameFilter').innerHTML = ['All',...games].map(g => `<button onclick="activeGame='${esc(g)}';renderProducts()" class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${activeGame===g?'bg-purple-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.5)]':'bg-gray-800 text-gray-400'}">${esc(g)}</button>`).join('');
+  const filtered = products.filter(p => (activeGame==='All'||p.category===activeGame) && p.name.toLowerCase().includes(search));
+  document.getElementById('productList').innerHTML = filtered.map((p, i) => {
+    const min = p.plans&&p.plans.length ? Math.min(...p.plans.map(pl=>pl.price)) : 0;
+    return `<div class="product-card p-3 flex flex-col" data-aos="fade-up" data-aos-delay="${Math.min(i*40,300)}">
+      <div class="relative w-full h-28 rounded-xl mb-3 overflow-hidden cursor-pointer" onclick="openProduct('${p.id}')">
+        ${imgTag(p.img,p.name,'w-full h-full object-cover transition duration-500 hover:scale-110')}
+        <button onclick="event.stopPropagation();toggleWishlist('${p.id}')" class="absolute top-2 right-2 bg-black/60 backdrop-blur p-2 rounded-full text-white hover:text-red-500 transition"><i class="fa-solid fa-heart"></i></button>
+      </div>
+      <h4 class="text-sm font-bold truncate">${esc(p.name)}</h4>
+      <p class="text-[10px] text-purple-400 font-bold mb-2">${esc(p.category)}</p>
+      <p class="text-xs font-bold text-gray-300 mb-3 mt-auto">From ${money(min)}</p>
+      <button class="btn-primary w-full py-2 text-xs" onclick="openProduct('${p.id}')">Buy Now</button>
+    </div>`;
+  }).join('') || '<p class="text-sm text-gray-500 col-span-2 text-center py-8">No products found.</p>';
+  if (window.AOS) AOS.refresh();
+}
+
+async function openProduct(id){
+  try {
+    const p = await apiFetch('/api/product/'+id);
+    currentProduct = p;
+    document.getElementById('pmName').textContent = p.name;
+    const avg = (p.reviews||[]).length ? (p.reviews.reduce((s,r)=>s+r.rating,0)/p.reviews.length).toFixed(1) : '0.0';
+    document.getElementById('pmRating').textContent = '⭐ '+avg+' / 5.0 ('+(p.reviews?.length||0)+' reviews)';
+    const vw = document.getElementById('pmVideoWrap');
+    if (p.video) { vw.classList.remove('hidden'); document.getElementById('pmVideo').src = p.video; } else vw.classList.add('hidden');
+    document.getElementById('pmPlans').innerHTML = p.plans.map(pl => `
+      <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold">${esc(pl.name)}</span>
+          <span class="text-xs text-purple-400 font-black">${money(pl.price)}</span>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn-primary flex-1 py-2 text-xs" onclick="buyNow('${pl.id}')">Buy Now → Payment</button>
+          <button class="btn-ghost text-xs px-3" onclick="addToCart('${pl.id}')">+ Cart</button>
+        </div>
+      </div>`).join('');
+    document.getElementById('pmReviews').innerHTML = (p.reviews||[]).map(r => `<div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700"><p class="text-[10px] text-gray-400">${esc(r.email)} · ${'★'.repeat(r.rating||5)}</p><p class="text-xs text-gray-200">${esc(r.comment)}</p></div>`).join('') || '<p class="text-xs text-gray-500">No reviews yet.</p>';
+    openModal('productModal');
+  } catch(e){ toast(e.message,'err'); }
+}
+
+async function buyNow(planId){
+  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
+  try {
+    await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) });
+    location.href = '/cart.html?plan=' + planId + '&buy=1';
+  } catch(e){ toast(e.message,'err'); }
+}
+
+async function submitReview(){
+  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
+  const comment = document.getElementById('pmReviewText').value.trim();
+  if (!comment) return toast('Write a review','err');
+  try { await apiFetch('/api/review', { method:'POST', body: JSON.stringify({ product_id: currentProduct.id, rating:5, comment }) }); toast('Review posted'); document.getElementById('pmReviewText').value=''; openProduct(currentProduct.id); } catch(e){ toast(e.message,'err'); }
+}
+
+async function addToCart(planId){
+  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
+  try { await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) }); toast('Added to cart'); loadCartBadge(); } catch(e){ toast(e.message,'err'); }
+}
+
+async function toggleWishlist(id){
+  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
+  try { await apiFetch('/api/wishlist', { method:'POST', body: JSON.stringify({ product_id: id }) }); toast('Wishlist updated'); } catch(e){ toast(e.message,'err'); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.AOS) AOS.init({ duration: 500, once: true, easing: 'ease-out-cubic' });
+  if (window.lucide) lucide.createIcons();
+  loadProducts();
+  loadUpdates();
+});
+</script>
+</body>
+</html>
