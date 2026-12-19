@@ -35,13 +35,12 @@ function toast(msg, type='ok'){
   el.className = 'toast ' + (type === 'err' ? 'err' : 'ok');
   el.textContent = msg;
   wrap.appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.25s'; setTimeout(()=>el.remove(), 260); }, 2600);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.25s'; setTimeout(()=>el.remove(), 260); }, 2800);
 }
 
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function money(n){ return '$' + Number(n || 0).toFixed(2); }
 const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e293b'/%3E%3Ctext x='50' y='50' font-size='11' text-anchor='middle' dominant-baseline='middle' fill='%2364748b'%3ENo Image%3C/text%3E%3C/svg%3E";
-
 function imgTag(src, alt='', cls='w-full h-full object-cover'){
   return `<img src="${esc(src || FALLBACK_IMG)}" alt="${esc(alt)}" class="${cls}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`;
 }
