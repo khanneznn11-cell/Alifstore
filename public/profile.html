@@ -1,95 +1,158 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>My Profile | ALIFSTORE</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/css/style.css"></head><body>
-<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center"><h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1><div class="flex items-center gap-2"><button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button><a href="/index.html" class="btn-ghost text-xs">Store</a></div></header>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Profile | ALIFSTORE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/style.css?v=5">
+</head>
+<body>
+<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
+  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
+  <a href="/index.html" class="btn-ghost text-xs">Store</a>
+</header>
 <div class="px-4 pt-5 pb-24">
-  <div class="glass rounded-3xl overflow-hidden mb-5">
-    <div class="banner" id="bannerBox"></div>
-    <div class="p-4">
-      <div class="flex justify-end gap-2 -mt-9 mb-3 relative z-10">
-        <button class="btn-ghost text-[10px]" onclick="document.getElementById('bannerFile').click()">Edit banner</button>
-        <button class="btn-ghost text-[10px]" onclick="openEdit()">Edit profile</button>
-        <input type="file" id="bannerFile" accept="image/*" class="hidden" onchange="uploadBanner(this)">
-      </div>
-      <div class="flex items-center gap-3">
-        <img id="meAvatar" class="avatar-lg" src="">
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 flex-wrap"><h3 id="meUsername" class="text-base font-bold truncate">Loading...</h3><span id="rankBadge" class="dealer-badge hidden">DEALER</span><span id="verifyBadge" class="badge badge-yellow">Unverified</span></div>
-          <p id="meEmail" class="text-[11px] text-gray-400 truncate"></p>
-          <p class="text-[11px] text-gray-300 mt-1"><span id="rankText">Rank: Bronze I</span> · Joined: <span id="joined">—</span></p>
-          <p class="text-[11px] text-green-400 mt-1"><span class="live-dot"></span> Online</p>
-        </div>
-      </div>
-      <div class="flex gap-2 mt-3 items-center"><input id="statusInput" class="input-box mb-0 text-xs py-2" placeholder="Update your status..." maxlength="120"><button class="btn-primary text-[10px] px-3 py-2" onclick="saveStatus()">Save</button></div>
-      <div class="grid grid-cols-4 gap-2 mt-3">
-        <div class="stat-box"><p class="text-lg font-black" id="stOrders">0</p><p class="text-[9px] text-gray-500 uppercase">Orders</p></div>
-        <div class="stat-box"><p class="text-lg font-black" id="stSpent">$0</p><p class="text-[9px] text-gray-500 uppercase">Spent</p></div>
-        <div class="stat-box"><p class="text-lg font-black" id="stWish">0</p><p class="text-[9px] text-gray-500 uppercase">Wishlist</p></div>
-        <div class="stat-box"><p class="text-lg font-black" id="stViews">0</p><p class="text-[9px] text-gray-500 uppercase">Views</p></div>
-      </div>
-      <div class="flex gap-2 mt-4"><button class="btn-danger flex-1 text-xs py-2" onclick="doLogout()">Logout</button><button class="btn-ghost flex-1 text-xs py-2" onclick="openModal('deleteModal')">Delete account</button></div>
+
+  <!-- Guest -->
+  <div id="guestView" class="hidden">
+    <div class="glass p-8 rounded-3xl text-center mb-4">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-2xl"><i class="fa-solid fa-user"></i></div>
+      <h2 class="text-xl font-black mb-1">Welcome to ALIFSTORE</h2>
+      <p class="text-xs text-gray-400 mb-4">Login to view orders, wallet balance & profile.</p>
+      <a href="/login.html" class="btn-primary w-full py-3 text-sm block mb-2">Login</a>
+      <a href="/login.html" class="btn-ghost w-full py-3 text-sm block">Create Account</a>
     </div>
   </div>
-  <div class="flex gap-2 pb-4 overflow-x-auto hide-scrollbar">
-    <button onclick="showSec('orders')" id="secBtn-orders" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Orders</button>
-    <button onclick="showSec('wishlist')" id="secBtn-wishlist" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Wishlist</button>
-    <button onclick="showSec('support')" id="secBtn-support" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Support</button>
-    <button onclick="showSec('alerts')" id="secBtn-alerts" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Alerts</button>
-    <button onclick="showSec('settings')" id="secBtn-settings" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Settings</button>
+
+  <!-- Logged in -->
+  <div id="appView" class="hidden">
+    <div class="glass p-5 rounded-3xl mb-4 text-center">
+      <img id="meAvatar" class="avatar-lg mx-auto mb-2" src="">
+      <h2 id="meUsername" class="text-lg font-black">—</h2>
+      <p id="meEmail" class="text-xs text-gray-400 mb-3"></p>
+      <div class="glass p-3 rounded-xl mb-3 flex justify-between items-center">
+        <div><p class="text-[10px] text-gray-400">Wallet Balance</p><p id="meBalance" class="text-xl font-black text-purple-400">$0.00</p></div>
+        <a href="/cart.html#wallet" class="btn-primary px-3 py-2 text-xs">Add Funds</a>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn-primary flex-1 py-2 text-xs" onclick="openEdit()">Edit Profile</button>
+        <button class="btn-danger flex-1 py-2 text-xs" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <h3 class="text-sm font-bold mb-2">My Orders</h3>
+    <div id="ordersList" class="flex flex-col gap-3 mb-5"></div>
+
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-2">Wallet History</h3>
+      <div id="walletTx" class="flex flex-col gap-2"></div>
+    </div>
   </div>
-  <section id="sec-orders" class="profile-sec active"><div id="ordersList" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading...</p></div></section>
-  <section id="sec-wishlist" class="profile-sec"><div id="wishlistList" class="grid grid-cols-2 gap-3"></div></section>
-  <section id="sec-support" class="profile-sec"><div class="glass p-4 rounded-2xl mb-4"><input id="ticketSubject" class="input-box" placeholder="Subject" maxlength="120"><textarea id="ticketMessage" class="input-box h-20" placeholder="Describe issue..." maxlength="2000"></textarea><button id="ticketBtn" class="btn-primary w-full py-2 text-sm" onclick="submitTicket()">Submit Ticket</button></div><div id="ticketsList" class="flex flex-col gap-3"></div></section>
-  <section id="sec-alerts" class="profile-sec"><div class="flex justify-between mb-2"><h3 class="text-sm font-bold">Notifications</h3><button class="text-xs text-purple-400 font-bold" onclick="markRead()">Mark all read</button></div><div id="notifList" class="flex flex-col gap-2"></div></section>
-  <section id="sec-settings" class="profile-sec">
-    <div class="glass p-4 rounded-2xl mb-4"><h3 class="text-sm font-bold mb-2">Change Password</h3><input type="password" id="oldPass" class="input-box" placeholder="Current password"><input type="password" id="newPass" class="input-box" placeholder="New password (min 6)"><button id="changePassBtn" class="btn-primary w-full py-2 text-sm" onclick="changePass()">Update Password</button></div>
-    <div class="glass p-4 rounded-2xl mb-4"><h3 class="text-sm font-bold mb-1">Email Verification</h3><p id="verifyStatus" class="text-xs text-gray-400 mb-2"></p><button id="verifyBtn" class="btn-ghost w-full py-2 text-xs" onclick="verifyEmail()">Verify Email</button></div>
-    <div class="glass p-4 rounded-2xl mb-4"><h3 class="text-sm font-bold mb-2">Active Sessions</h3><div id="sessionsList" class="flex flex-col gap-2 mb-3"></div><button class="btn-danger w-full py-2 text-xs" onclick="logoutAll()">Logout all devices</button></div>
-  </section>
 </div>
-<div class="modal-overlay" id="editModal"><div class="modal-box"><button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('editModal')">✕</button><h3 class="text-xl font-bold mb-4">Edit Profile</h3><div class="flex items-center gap-3 mb-3"><img id="avatarPreview" class="avatar-lg" src=""><div class="flex-1"><input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar(this)" class="text-[11px] text-gray-300 w-full"></div></div><input id="editUsername" class="input-box" placeholder="Username"><input id="editFullName" class="input-box" placeholder="Full name"><input id="editStatus" class="input-box" placeholder="Status text"><button id="saveProfileBtn" class="btn-primary w-full py-3 text-sm" onclick="saveProfile()">Save Changes</button></div></div>
-<div class="modal-overlay" id="deleteModal"><div class="modal-box"><button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('deleteModal')">✕</button><h3 class="text-lg font-bold text-red-400 mb-2">Delete Account</h3><input type="password" id="delPass" class="input-box" placeholder="Current password"><input type="text" id="delConfirm" class="input-box" placeholder="Type DELETE to confirm"><button id="delBtn" class="btn-danger w-full py-2 text-sm" onclick="deleteAccount()">Delete Forever</button></div></div>
-<nav class="bottom-nav flex justify-around items-center h-[70px]"><a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="text-[10px] font-bold">Home</span></a><a href="/cart.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-cart-shopping text-lg"></i></div><span class="text-[10px] font-bold">Cart</span><span id="cartBadge" class="cart-badge hidden">0</span></a><a href="/orders.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-box-open text-lg"></i></div><span class="text-[10px] font-bold">Orders</span></a><a href="/profile.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a></nav>
-<script src="/js/app.js"></script><script>
-if(!requireAuth())throw new Error('auth');
-let me=null,pendingAvatar=null,ordersCache={};
-function avatarUrl(u){if(u&&u.avatar)return u.avatar;const n=(u&&(u.username||u.email))||'U';return 'https://ui-avatars.com/api/?name='+encodeURIComponent(n[0].toUpperCase())+'&background=8b5cf6&color=fff';}
-document.addEventListener('DOMContentLoaded',init);
-async function init(){try{me=await apiFetch('/api/me');}catch(e){return;}renderHeader();loadOrders();loadWishlist();loadTickets();loadNotifs();loadSessions();}
-function showSec(n){document.querySelectorAll('.profile-sec').forEach(s=>s.classList.remove('active'));document.getElementById('sec-'+n).classList.add('active');document.querySelectorAll('.sec-btn').forEach(b=>{b.classList.remove('bg-purple-600','text-white');b.classList.add('bg-gray-800','text-gray-400');});const b=document.getElementById('secBtn-'+n);if(b){b.classList.remove('bg-gray-800','text-gray-400');b.classList.add('bg-purple-600','text-white');}}
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('editModal')">✕</button>
+    <h3 class="text-xl font-bold mb-4">Edit Profile</h3>
+    <div class="flex items-center gap-3 mb-3">
+      <img id="avatarPreview" class="avatar-lg" src="">
+      <div class="flex-1"><input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar(this)" class="text-[11px] text-gray-300 w-full"></div>
+    </div>
+    <input id="editUsername" class="input-box" placeholder="Name / Username">
+    <button id="saveProfileBtn" class="btn-primary w-full py-3 text-sm" onclick="saveProfile()">Save Changes</button>
+  </div>
+</div>
+<nav class="bottom-nav flex justify-around items-center h-[70px]">
+  <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
+  <a href="/index.html#cheatsSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
+  <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
+  <a href="/profile.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
+</nav>
+
+<script src="/js/app.js?v=5"></script>
+<script>
+var me = null, pendingAvatar = null, ordersCache = {};
+function uiAv(u){ const n=(u&&(u.username||u.email))||'U'; return 'https://ui-avatars.com/api/?name='+encodeURIComponent(String(n)[0].toUpperCase())+'&background=8b5cf6&color=fff'; }
+function avatarUrl(u){ return (u&&u.avatar) ? u.avatar : uiAv(u); }
+
+document.addEventListener('DOMContentLoaded', boot);
+
+async function boot(){
+  if (!ALIF.isLoggedIn()) { document.getElementById('guestView').classList.remove('hidden'); return; }
+  document.getElementById('appView').classList.remove('hidden');
+  try {
+    me = await apiFetch('/api/me');
+  } catch(e){ toast(e.message,'err'); return; }
+  renderHeader();
+  loadOrders();
+  loadWallet();
+}
 function renderHeader(){
-  const bn=document.getElementById('bannerBox'); if(me.banner){bn.innerHTML='<img src="'+esc(me.banner)+'">';}else{bn.innerHTML='';}
-  document.getElementById('meUsername').textContent=me.username||me.email.split('@')[0];
-  document.getElementById('meEmail').textContent=me.email;
-  document.getElementById('meAvatar').src=avatarUrl(me);
-  document.getElementById('joined').textContent=(me.created_at||'').slice(0,10);
-  document.getElementById('statusInput').value=me.status_text||'';
-  const rb=document.getElementById('rankBadge'); if(me.role==='admin'){rb.classList.remove('hidden');}
-  const vb=document.getElementById('verifyBadge'); vb.textContent=me.email_verified?'Verified':'Unverified'; vb.className='badge '+(me.email_verified?'badge-green':'badge-yellow');
-  document.getElementById('stViews').textContent=me.profile_views||0;
-  document.getElementById('verifyBtn').classList.toggle('hidden',!!me.email_verified);
-  document.getElementById('verifyStatus').textContent=me.email_verified?'Email verified.':'Not verified yet.';
+  document.getElementById('meUsername').textContent = me.username || me.email.split('@')[0];
+  document.getElementById('meEmail').textContent = me.email;
+  document.getElementById('meBalance').textContent = money(me.balance||0);
+  const av = document.getElementById('meAvatar');
+  av.onerror = ()=>{ av.onerror=null; av.src=uiAv(me); };
+  av.src = avatarUrl(me);
 }
 async function loadOrders(){
-  try{const orders=await apiFetch('/api/my-orders');ordersCache={};orders.forEach(o=>ordersCache[o.id]=o);
-    const paid=orders.filter(o=>o.status==='Paid');
-    document.getElementById('stOrders').textContent=orders.length;
-    document.getElementById('stSpent').textContent=money(paid.reduce((s,o)=>s+Number(o.total_amount||0),0));
-    document.getElementById('rankText').textContent='Rank: '+(me.role==='admin'?'Dealer':paid.length>=5?'Gold':paid.length>=2?'Silver':'Bronze I');
-    document.getElementById('ordersList').innerHTML=orders.length?orders.map(o=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-2"><div><p class="text-xs font-bold">Order #${o.id}</p><p class="text-[10px] text-gray-500">${esc((o.created_at||'').slice(0,16))} · ${esc((o.payment_method||'').toUpperCase())}</p></div><p class="text-green-400 font-bold text-sm">${money(o.total_amount)}</p></div><div class="flex gap-2 mb-2"><span class="badge ${o.payment_status==='Paid'?'badge-green':o.payment_status==='Cancelled'?'badge-red':'badge-yellow'}">${esc(o.payment_status)}</span><span class="badge ${o.delivery_status==='Delivered'?'badge-green':o.delivery_status==='Cancelled'?'badge-red':'badge-yellow'}">${esc(o.delivery_status)}</span></div>${(o.items||[]).map(i=>`<div class="mb-1"><p class="text-xs font-bold">${esc(i.product_name)} (${esc(i.plan_name)})</p><div class="key-box mt-1 flex justify-between items-center gap-2"><span class="truncate">${esc(i.delivered_key)}</span><button onclick="navigator.clipboard.writeText('${esc(i.delivered_key)}').then(()=>toast('Copied'))"><i class="fa-regular fa-copy"></i></button></div></div>`).join('')}<button class="btn-ghost text-[11px] mt-2" onclick="downloadInvoice(${o.id})"><i class="fa-solid fa-file-arrow-down"></i> Invoice</button></div>`).join(''):'<p class="text-sm text-gray-500">No orders yet.</p>';
-  }catch(e){}
+  try {
+    const orders = await apiFetch('/api/my-orders');
+    ordersCache = {}; orders.forEach(o=>ordersCache[o.id]=o);
+    document.getElementById('ordersList').innerHTML = orders.length ? orders.map(o=>`
+      <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
+        <div class="flex justify-between mb-1"><p class="text-xs font-bold">Order #${o.id}</p><p class="text-green-400 font-bold text-xs">${money(o.total_amount)}</p></div>
+        <div class="flex gap-2 mb-2"><span class="badge ${o.payment_status==='Paid'?'badge-green':'badge-yellow'}">${esc(o.payment_status)}</span><span class="badge ${o.delivery_status==='Delivered'?'badge-green':'badge-yellow'}">${esc(o.delivery_status)}</span></div>
+        ${(o.items||[]).map(i=>`<div class="mb-1"><p class="text-xs font-bold">${esc(i.product_name)} (${esc(i.plan_name)})</p><div class="key-box mt-1 flex justify-between items-center gap-2"><span class="truncate">${esc(i.delivered_key)}</span><button onclick="navigator.clipboard.writeText('${esc(i.delivered_key)}').then(()=>toast('Copied'))"><i class="fa-regular fa-copy"></i></button></div></div>`).join('')}
+      </div>`).join('') : '<p class="text-sm text-gray-500">No orders yet.</p>';
+  } catch(e){}
 }
-function downloadInvoice(id){const o=ordersCache[id];if(!o)return;const rows=(o.items||[]).map(i=>`<tr><td>${esc(i.product_name)}</td><td>${esc(i.plan_name)}</td><td>${esc(i.delivered_key)}</td><td>$${Number(i.price).toFixed(2)}</td></tr>`).join('');const html=`<!doctype html><html><head><meta charset="utf-8"><title>ALIF Invoice #${o.id}</title><style>body{font-family:Arial;padding:24px;max-width:720px;margin:auto}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #ddd;padding:8px;font-size:12px;text-align:left}th{background:#f4f4f5}</style></head><body><h1>ALIF STORE</h1><p>Invoice #${o.id} · ${esc((o.created_at||'').slice(0,16))}</p><p>Customer: ${esc(ALIF.email||'')}</p><p>Payment: ${esc(o.payment_status)} · Delivery: ${esc(o.delivery_status)}</p><p>Reference: ${esc(o.txid||'')}</p><table><thead><tr><th>Product</th><th>Plan</th><th>Key</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right;font-weight:bold">Total: $${Number(o.total_amount).toFixed(2)}</p></body></html>`;const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ALIFSTORE-invoice-${o.id}.html`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Invoice downloaded');}
-async function loadWishlist(){try{const items=await apiFetch('/api/wishlist');document.getElementById('stWish').textContent=items.length;document.getElementById('wishlistList').innerHTML=items.length?items.map(p=>`<div class="product-card p-3"><a href="/index.html?product=${p.id}">${imgTag(p.img,p.name,'w-full h-24 object-cover rounded-xl mb-2')}</a><h4 class="text-xs font-bold truncate">${esc(p.name)}</h4><button class="btn-primary w-full py-1.5 text-[10px] mt-2" onclick="wishAdd('${p.id}',this)">Add to cart</button><button class="btn-danger w-full py-1.5 text-[10px] mt-1" onclick="wishDel('${p.wishlist_id}')">Remove</button></div>`).join(''):'<p class="text-sm text-gray-500 col-span-2">Wishlist empty.</p>';}catch(e){}}
-async function wishAdd(pid,btn){btn.disabled=true;try{const p=await apiFetch('/api/product/'+pid),pl=p.plans.slice().sort((a,b)=>a.price-b.price)[0];await apiFetch('/api/cart',{method:'POST',body:JSON.stringify({plan_id:pl.id})});toast('Added');loadCartBadge();}catch(e){toast(e.message,'err');}finally{btn.disabled=false;}}
-async function wishDel(id){try{await apiFetch('/api/wishlist/'+id,{method:'DELETE'});loadWishlist();}catch(e){}}
-async function submitTicket(){const s=document.getElementById('ticketSubject').value.trim(),m=document.getElementById('ticketMessage').value.trim();if(!s||!m)return toast('Fill both fields','err');try{await apiFetch('/api/support',{method:'POST',body:JSON.stringify({subject:s,message:m})});toast('Ticket created');document.getElementById('ticketSubject').value='';document.getElementById('ticketMessage').value='';loadTickets();}catch(e){toast(e.message,'err');}}
-async function loadTickets(){try{const t=await apiFetch('/api/my-tickets');document.getElementById('ticketsList').innerHTML=t.length?t.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1"><p class="font-bold text-sm">${esc(x.subject)}</p><span class="badge ${x.status==='Open'?'badge-blue':'badge-gray'}">${esc(x.status)}</span></div><p class="text-xs text-gray-400">${esc(x.message)}</p>${x.reply?`<div class="bg-purple-900/20 p-2 rounded-lg mt-2 text-xs text-gray-200"><b>Admin:</b> ${esc(x.reply)}</div>`:''}</div>`).join(''):'<p class="text-sm text-gray-500">No tickets.</p>';}catch(e){}}
-async function loadNotifs(){try{const n=await apiFetch('/api/notifications');document.getElementById('notifList').innerHTML=n.length?n.map(x=>`<div class="p-3 rounded-xl border ${x.is_read?'border-gray-800 bg-gray-900/40':'border-purple-500/30 bg-purple-900/10'}"><p class="text-xs text-gray-200">${esc(x.message)}</p><p class="text-[10px] text-gray-500 mt-1">${esc((x.created_at||'').slice(0,16))}</p></div>`).join(''):'<p class="text-xs text-gray-500">No notifications.</p>';}catch(e){}}
-async function markRead(){try{await apiFetch('/api/notifications/read',{method:'POST'});loadNotifs();}catch(e){}}
-async function changePass(){const oldPass=document.getElementById('oldPass').value,newPass=document.getElementById('newPass').value;if(newPass.length<6)return toast('New password min 6','err');try{await apiFetch('/api/change-password',{method:'POST',body:JSON.stringify({oldPass,newPass})});toast('Password updated');document.getElementById('oldPass').value='';document.getElementById('newPass').value='';loadSessions();}catch(e){toast(e.message,'err');}}
-async function verifyEmail(){try{const r=await apiFetch('/api/auth/send-verification',{method:'POST'});if(r.devToken){await apiFetch('/api/auth/verify-email',{method:'POST',body:JSON.stringify({token:r.devToken})});toast('Verified');}else toast('Email sent');me=await apiFetch('/api/me');renderHeader();}catch(e){toast(e.message,'err');}}
-async function loadSessions(){try{const s=await apiFetch('/api/sessions');document.getElementById('sessionsList').innerHTML=s.map(x=>`<div class="bg-gray-900 p-2 rounded-xl border border-gray-800 flex justify-between items-center"><div class="min-w-0"><p class="text-[10px] font-bold truncate">${esc((x.user_agent||'Device').slice(0,42))}</p><p class="text-[9px] text-gray-500">${esc(x.ip||'')} · ${esc((x.last_seen||'').slice(0,16))}</p></div>${x.current?'<span class="badge badge-green">This device</span>':`<button class="btn-ghost text-[10px]" onclick="revoke('${x.id}')">Revoke</button>`}</div>`).join('')||'<p class="text-xs text-gray-500">No sessions.</p>';}catch(e){}}
-async function revoke(id){try{await apiFetch('/api/sessions/'+id,{method:'DELETE'});loadSessions();}catch(e){}}
-function openEdit(){pendingAvatar=me.avatar||null;document.getElementById('editUsername').value=me.username||'';document.getElementById('editFullName').value=me.full_name||'';document.getElementById('editStatus').value=me.status_text||'';document.getElementById('avatarPreview').src=avatarUrl(me);document.getElementById('avatarFile').value='';openModal('editModal');}
-function uploadAvatar(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const res=await apiFetch('/api/upload',{method:'POST',body:JSON.stringify({filename:f.name,type:f.type,data:r.result})});pendingAvatar=res.url;document.getElementById('avatarPreview').src=res.url;toast('Avatar uploaded');}catch(e){toast(e.message,'err');}};r.readAsDataURL(f);}
-async function uploadBanner(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const res=await apiFetch('/api/upload',{method:'POST',body:JSON.stringify({filename:f.name,type:f.type,data:r.result})});await apiFetch('/api/profile',{method:'PATCH',body:JSON.stringify({banner:res.url})});me=await apiFetch('/api/me');renderHeader();toast('Banner updated');}catch(e){toast(e.message,'err');}};r.readAsDataURL(f);el.value='';}
-async function saveStatus(){const status_text=document.getElementById('statusInput').value.trim();try{me=await apiFetch('/api/profile',{method:'PATCH',body:JSON.stringify({status_text})});toast('Status updated');renderHeader
+async function loadWallet(){
+  try {
+    const w = await apiFetch('/api/wallet');
+    document.getElementById('meBalance').textContent = money(w.balance||0);
+    document.getElementById('walletTx').innerHTML = (w.transactions||[]).length ? w.transactions.map(t=>`
+      <div class="flex justify-between items-center text-xs border-b border-gray-800 pb-1">
+        <span class="${t.amount>0?'text-green-400':'text-red-400'} font-bold">${t.amount>0?'+':''}${money(t.amount)}</span>
+        <span class="text-gray-500">${esc(t.method)} · ${esc(t.status)}</span>
+      </div>`).join('') : '<p class="text-xs text-gray-500">No transactions.</p>';
+  } catch(e){}
+}
+function openEdit(){
+  if (!me) return toast('Loading...','err');
+  pendingAvatar = me.avatar || null;
+  document.getElementById('editUsername').value = me.username || '';
+  document.getElementById('avatarPreview').src = avatarUrl(me);
+  document.getElementById('avatarFile').value = '';
+  openModal('editModal');
+}
+function uploadAvatar(el){
+  const f = el.files && el.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async ()=>{
+    try {
+      const res = await apiFetch('/api/upload', { method:'POST', body: JSON.stringify({ filename: f.name, type: f.type, data: r.result }) });
+      pendingAvatar = res.url;
+      document.getElementById('avatarPreview').src = res.url;
+      toast('Photo uploaded');
+    } catch(e){ toast(e.message,'err'); }
+  };
+  r.readAsDataURL(f);
+}
+async function saveProfile(){
+  const username = document.getElementById('editUsername').value.trim();
+  const btn = document.getElementById('saveProfileBtn'); btn.disabled=true; btn.textContent='Saving...';
+  try {
+    const body = { username };
+    if (pendingAvatar) body.avatar = pendingAvatar;
+    me = await apiFetch('/api/profile', { method:'PATCH', body: JSON.stringify(body) });
+    renderHeader(); closeModal('editModal'); toast('Profile updated');
+  } catch(e){ toast(e.message,'err'); }
+  finally { btn.disabled=false; btn.textContent='Save Changes'; }
+}
+function doLogout(){ apiFetch('/api/logout',{method:'POST'}).catch(()=>{}).finally(()=>ALIF.logout()); }
+</script>
+</body>
+</html>
