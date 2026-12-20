@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Updates | ALIFSTORE</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -10,42 +10,153 @@
 </head>
 <body>
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
-  <a href="/index.html" class="btn-ghost text-xs">Home</a>
+  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500" onclick="location.href='/index.html'">ALIFSTORE <span class="text-[10px] bg-red-600 px-1.5 py-0.5 rounded text-white">ADMIN</span></h1>
+  <div class="flex gap-2"><a href="/index.html" class="btn-ghost text-xs">Store</a><button onclick="ALIF.logout()" class="btn-danger text-xs">Logout</button></div>
 </header>
-<div class="px-4 pt-5 pb-24">
-  <h2 class="text-xl font-black mb-1 flex items-center gap-2"><span class="live-dot"></span> Updates</h2>
-  <p class="text-xs text-gray-400 mb-4">Latest game patches, new cheats & maintenance notices.</p>
-
-  <div id="adminUpdateForm" class="hidden glass p-4 rounded-2xl mb-4">
-    <h3 class="text-sm font-bold mb-2">Post Update (Admin)</h3>
-    <input id="updGame" class="input-box" placeholder="Game name">
-    <select id="updStatus" class="input-box"><option value="Updated">Updated</option><option value="Patched">Patched</option><option value="Maintenance">Maintenance</option><option value="New Game">New Game</option></select>
-    <input id="updNote" class="input-box" placeholder="Note">
-    <button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button>
+<div class="px-4 pt-4 pb-24">
+  <div class="grid grid-cols-3 gap-2 mb-4">
+    <div class="glass p-3 rounded-xl"><p class="text-lg font-black text-green-400" id="stRevenue">$0</p><p class="text-[9px] text-gray-500">REVENUE</p></div>
+    <div class="glass p-3 rounded-xl"><p class="text-lg font-black text-blue-400" id="stOrders">0</p><p class="text-[9px] text-gray-500">ORDERS</p></div>
+    <div class="glass p-3 rounded-xl"><p class="text-lg font-black text-yellow-400" id="stTopups">0</p><p class="text-[9px] text-gray-500">TOPUPS PENDING</p></div>
+  </div>
+  <div class="flex overflow-x-auto gap-2 pb-3 hide-scrollbar">
+    <button onclick="showTab('products')" id="tabBtn-products" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Products</button>
+    <button onclick="showTab('games')" id="tabBtn-games" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Games</button>
+    <button onclick="showTab('orders')" id="tabBtn-orders" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Orders</button>
+    <button onclick="showTab('wallet')" id="tabBtn-wallet" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Topups</button>
+    <button onclick="showTab('updates')" id="tabBtn-updates" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Updates</button>
+    <button onclick="showTab('payments')" id="tabBtn-payments" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Payments</button>
+    <button onclick="showTab('users')" id="tabBtn-users" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Users</button>
   </div>
 
-  <div id="updList" class="flex flex-col gap-3"></div>
+  <div id="adminTab-products" class="admin-tab active">
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-2">Add Cheat / Product</h3>
+      <input id="npCategory" class="input-box" placeholder="Game name (e.g. Oxide: Survival Island)">
+      <input id="npName" class="input-box" placeholder="Cheat name">
+      <input id="npDesc" class="input-box" placeholder="Description">
+      <input id="npImg" class="input-box" placeholder="Image URL (auto after upload)">
+      <input type="file" id="npImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'npImg')">
+      <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('npImgFile').click()"><i class="fa-solid fa-upload"></i> Choose Photo</button>
+      <input id="npVideo" class="input-box" placeholder="Video URL (optional)">
+      <input type="file" id="npVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'npVideo')">
+      <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('npVideoFile').click()"><i class="fa-solid fa-video"></i> Choose Video</button>
+      <button class="btn-primary w-full py-2 text-sm" onclick="addProduct()">Create Product</button>
+    </div>
+    <div id="adminProducts" class="flex flex-col gap-3"></div>
+  </div>
+
+  <div id="adminTab-games" class="admin-tab">
+    <div class="glass p-4 rounded-2xl mb-4">
+      <h3 class="text-sm font-bold mb-2">Add Game</h3>
+      <input id="ngName" class="input-box" placeholder="Game name">
+      <input id="ngIcon" class="input-box" placeholder="Icon URL">
+      <input type="file" id="ngIconFile" accept="image/*" class="hidden" onchange="uploadTo(this,'ngIcon')">
+      <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('ngIconFile').click()"><i class="fa-solid fa-upload"></i> Choose Icon</button>
+      <button class="btn-primary w-full py-2 text-sm" onclick="addGame()">Add Game</button>
+    </div>
+    <div id="adminGames" class="flex flex-col gap-2"></div>
+  </div>
+
+  <div id="adminTab-orders" class="admin-tab"><div id="adminOrders" class="flex flex-col gap-3"></div></div>
+
+  <div id="adminTab-wallet" class="admin-tab"><div id="adminTopups" class="flex flex-col gap-3"></div></div>
+
+  <div id="adminTab-updates" class="admin-tab">
+    <div class="glass p-4 rounded-2xl mb-4">
+      <input id="updGame" class="input-box" placeholder="Game">
+      <select id="updStatus" class="input-box"><option>Updated</option><option>Patched</option><option>Maintenance</option></select>
+      <input id="updNote" class="input-box" placeholder="Note">
+      <button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button>
+    </div>
+    <div id="adminUpdates" class="flex flex-col gap-2"></div>
+  </div>
+
+  <div id="adminTab-payments" class="admin-tab"><div id="adminPM" class="flex flex-col gap-2"></div></div>
+  <div id="adminTab-users" class="admin-tab"><div id="adminUsers" class="flex flex-col gap-2"></div></div>
 </div>
+
 <script src="/js/app.js?v=5"></script>
 <script>
-async function load(){
+if (!requireAdmin()) throw new Error('admin');
+document.addEventListener('DOMContentLoaded', ()=>{ loadStats(); loadProducts(); loadGames(); loadOrders(); loadTopups(); loadUpdates(); loadPM(); loadUsers(); });
+function showTab(t){
+  document.querySelectorAll('.admin-tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('adminTab-'+t).classList.add('active');
+  document.querySelectorAll('[id^="tabBtn-"]').forEach(b=>{ b.classList.remove('bg-purple-600','text-white'); b.classList.add('bg-gray-800','text-gray-400'); });
+  const b=document.getElementById('tabBtn-'+t); b.classList.remove('bg-gray-800','text-gray-400'); b.classList.add('bg-purple-600','text-white');
+}
+async function uploadTo(inputEl, targetId){
+  const f = inputEl.files && inputEl.files[0]; if (!f) return;
+  const target = document.getElementById(targetId); const old = target.value; target.value='Uploading...';
   try {
-    const list = await apiFetch('/api/updates');
-    document.getElementById('updList').innerHTML = list.length ? list.map(u=>{
-      const st = u.status==='Updated'?'badge-green':u.status==='Maintenance'?'badge-yellow':u.status==='New Game'?'badge-blue':'badge-blue';
-      return `<div class="upd-card"><div class="flex justify-between items-center mb-1"><span class="text-sm font-bold">${esc(u.game)}</span><span class="badge ${st}">${esc(u.status)}</span></div><p class="text-xs text-gray-300">${esc(u.note)}</p><p class="text-[10px] text-gray-500 mt-1">${esc((u.created_at||'').slice(0,16))}</p>${ALIF.isAdmin()?`<button class="btn-danger text-[10px] mt-2" onclick="delUpdate('${u.id}')">Delete</button>`:''}</div>`;
-    }).join('') : '<p class="text-sm text-gray-500">No updates yet.</p>';
+    const data = await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>no(new Error('read')); r.readAsDataURL(f); });
+    const res = await apiFetch('/api/upload',{method:'POST',body:JSON.stringify({filename:f.name,type:f.type,data})});
+    target.value = res.url; toast('Uploaded');
+  } catch(e){ target.value = old; toast(e.message,'err'); }
+  finally { inputEl.value=''; }
+}
+async function loadStats(){
+  try { const s=await apiFetch('/api/admin/stats'); document.getElementById('stRevenue').textContent=money(s.revenue); document.getElementById('stOrders').textContent=s.orders; document.getElementById('stTopups').textContent=s.pendingTopups; } catch(e){}
+}
+async function addProduct(){
+  const category=document.getElementById('npCategory').value.trim(), name=document.getElementById('npName').value.trim(), description=document.getElementById('npDesc').value.trim(), img=document.getElementById('npImg').value.trim(), video=document.getElementById('npVideo').value.trim()||null;
+  if (!category||!name) return toast('Category & name required','err');
+  try {
+    await apiFetch('/api/admin/products',{method:'POST',body:JSON.stringify({category,name,description,img,video})});
+    toast('Product created'); ['npCategory','npName','npDesc','npImg','npVideo'].forEach(id=>document.getElementById(id).value='');
+    loadProducts(); loadGames(); loadStats(); loadUpdates();
+  } catch(e){ toast(e.message,'err'); }
+}
+async function loadProducts(){
+  try {
+    const list=await apiFetch('/api/admin/products');
+    document.getElementById('adminProducts').innerHTML = list.map(p=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-2"><div><p class="text-sm font-bold">${esc(p.name)}</p><p class="text-[10px] text-purple-400">${esc(p.category)}</p></div><button class="btn-danger text-[10px]" onclick="delProduct('${p.id}')">Delete</button></div>${(p.plans||[]).map(pl=>`<div class="bg-black p-3 rounded-xl mb-2 border border-gray-800"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-purple-400">${esc(pl.name)} — ${money(pl.price)}</span><span class="badge badge-green">Stock: ${pl.stock}</span></div><div class="flex gap-2"><textarea id="keys_${pl.id}" class="bg-gray-800 border border-gray-700 text-[10px] p-2 rounded-lg flex-1 text-white outline-none h-12" placeholder="Keys (one per line)"></textarea><button class="bg-purple-600 px-3 rounded-lg text-xs font-bold text-white" onclick="uploadKeys('${pl.id}')">Upload</button></div></div>`).join('')}<button class="btn-ghost text-[10px] mt-1" onclick="addPlan('${p.id}')">+ Add Plan</button></div>`).join('') || '<p class="text-sm text-gray-500">No products.</p>';
   } catch(e){}
-  if (ALIF.isAdmin()) document.getElementById('adminUpdateForm').classList.remove('hidden');
 }
-async function postUpdate(){
-  const game=document.getElementById('updGame').value.trim(), status=document.getElementById('updStatus').value, note=document.getElementById('updNote').value.trim();
-  if (!game||!note) return toast('Game & note required','err');
-  try { await apiFetch('/api/admin/updates',{method:'POST',body:JSON.stringify({game,status,note})}); document.getElementById('updGame').value=''; document.getElementById('updNote').value=''; toast('Update posted'); load(); } catch(e){ toast(e.message,'err'); }
+async function delProduct(id){ if(!confirm('Delete?')) return; try { await apiFetch('/api/admin/products/'+id,{method:'DELETE'}); loadProducts(); } catch(e){} }
+async function addPlan(pid){ const name=prompt('Plan name'); if(!name) return; const price=prompt('Price USD'); if(!price||isNaN(price)) return; try { await apiFetch('/api/admin/plans',{method:'POST',body:JSON.stringify({product_id:pid,name,price:Number(price)})}); loadProducts(); } catch(e){} }
+async function uploadKeys(planId){ const keys=document.getElementById('keys_'+planId).value; if(!keys.trim()) return; try { const r=await apiFetch('/api/admin/keys',{method:'POST',body:JSON.stringify({plan_id:planId,keys})}); toast(r.message); loadProducts(); } catch(e){ toast(e.message,'err'); } }
+
+async function addGame(){
+  const name=document.getElementById('ngName').value.trim(), icon=document.getElementById('ngIcon').value.trim();
+  if (!name) return toast('Game name required','err');
+  try { await apiFetch('/api/admin/games',{method:'POST',body:JSON.stringify({name,icon,original:1})}); toast('Game added'); document.getElementById('ngName').value=''; document.getElementById('ngIcon').value=''; loadGames(); loadUpdates(); loadStats(); } catch(e){ toast(e.message,'err'); }
 }
-async function delUpdate(id){ if(!confirm('Delete update?')) return; try { await apiFetch('/api/admin/updates/'+id,{method:'DELETE'}); load(); } catch(e){} }
-document.addEventListener('DOMContentLoaded', load);
+async function loadGames(){
+  try {
+    const g=await apiFetch('/api/admin/games');
+    document.getElementById('adminGames').innerHTML = g.map(x=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex justify-between items-center"><div class="flex items-center gap-2"><img src="${esc(x.icon||'')}" class="w-9 h-9 rounded-full object-cover bg-gray-800" onerror="this.style.display='none'"><div><p class="text-xs font-bold">${esc(x.name)}</p><p class="text-[10px] text-gray-500">${x.cheat_count||0} cheats</p></div></div><button class="btn-danger text-[10px]" onclick="delGame('${x.id}')">Delete</button></div>`).join('');
+  } catch(e){}
+}
+async function delGame(id){ if(!confirm('Delete game?')) return; try { await apiFetch('/api/admin/games/'+id,{method:'DELETE'}); loadGames(); } catch(e){} }
+
+async function loadOrders(){
+  try {
+    const o=await apiFetch('/api/admin/orders');
+    document.getElementById('adminOrders').innerHTML = o.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1"><p class="text-xs font-bold">#${x.id} — ${esc(x.email||'')}</p><span class="text-green-400 font-bold">${money(x.total_amount)}</span></div><p class="text-[10px] text-gray-500 mb-2">${esc(x.status)} · ${esc(x.payment_method||'')}</p>${x.status==='Pending'?`<div class="flex gap-2"><button class="btn-ok flex-1 text-xs" onclick="approveOrder('${x.id}')">Approve & Deliver</button><button class="btn-danger text-xs" onclick="rejectOrder('${x.id}')">Reject</button></div>`:''}</div>`).join('');
+  } catch(e){}
+}
+async function approveOrder(id){ try { await apiFetch('/api/admin/approve-order',{method:'POST',body:JSON.stringify({orderId:id})}); toast('Approved'); loadOrders(); loadStats(); } catch(e){ toast(e.message,'err'); } }
+async function rejectOrder(id){ try { await apiFetch('/api/admin/reject-order',{method:'POST',body:JSON.stringify({orderId:id})}); toast('Rejected'); loadOrders(); loadStats(); } catch(e){} }
+
+async function loadTopups(){
+  try {
+    const t=await apiFetch('/api/admin/topups');
+    document.getElementById('adminTopups').innerHTML = t.map(x=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800"><div class="flex justify-between"><p class="text-xs font-bold">${esc(x.email)}</p><p class="text-green-400 font-bold">${money(x.amount)}</p></div><p class="text-[10px] text-gray-500 mb-2">${esc(x.method)} · ${esc(x.reference)} · ${esc(x.status)}</p>${x.status==='Pending'?`<div class="flex gap-2"><button class="btn-ok flex-1 text-xs" onclick="topupAction('${x.id}','approve')">Approve & Credit</button><button class="btn-danger text-xs" onclick="topupAction('${x.id}','reject')">Reject</button></div>`:''}</div>`).join('') || '<p class="text-sm text-gray-500">No topups.</p>';
+  } catch(e){}
+}
+async function topupAction(id, action){ try { const r=await apiFetch('/api/admin/topup-action',{method:'POST',body:JSON.stringify({id,action})}); toast(r.message); loadTopups(); loadStats(); loadUsers(); } catch(e){ toast(e.message,'err'); } }
+
+async function postUpdate(){ const game=document.getElementById('updGame').value.trim(), status=document.getElementById('updStatus').value, note=document.getElementById('updNote').value.trim(); if(!game||!note) return toast('Game & note required','err'); try { await apiFetch('/api/admin/updates',{method:'POST',body:JSON.stringify({game,status,note})}); document.getElementById('updGame').value=''; document.getElementById('updNote').value=''; toast('Posted'); loadUpdates(); } catch(e){ toast(e.message,'err'); } }
+async function loadUpdates(){ try { const u=await apiFetch('/api/admin/updates'); document.getElementById('adminUpdates').innerHTML = u.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between"><div><p class="text-xs font-bold">${esc(x.game)} · <span class="text-purple-400">${esc(x.status)}</span></p><p class="text-[11px] text-gray-400">${esc(x.note)}</p></div><button class="btn-danger text-[10px]" onclick="delUpdate('${x.id}')">Delete</button></div>`).join(''); } catch(e){} }
+async function delUpdate(id){ try { await apiFetch('/api/admin/updates/'+id,{method:'DELETE'}); loadUpdates(); } catch(e){} }
+
+async function loadPM(){ try { const m=await apiFetch('/api/admin/payment-methods'); document.getElementById('adminPM').innerHTML = m.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800"><div class="flex justify-between"><p class="text-xs font-bold">${esc(x.name)}</p><span class="badge ${x.enabled?'badge-green':'badge-red'}">${x.enabled?'ON':'OFF'}</span></div><p class="text-[10px] text-gray-500">${esc(x.code)} · ${esc(x.address)}</p></div>`).join(''); } catch(e){} }
+
+async function loadUsers(){ try { const u=await apiFetch('/api/admin/users'); document.getElementById('adminUsers').innerHTML = u.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center"><div><p class="text-xs font-bold">${esc(x.email)}</p><p class="text-[10px] text-gray-500">${esc(x.role)} · balance ${money(x.balance||0)}</p></div><div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="resetPass('${x.id}')">Reset Pass</button><button class="${x.status==='active'?'btn-danger':'btn-ok'} text-[10px]" onclick="toggleUser('${x.id}','${x.status==='active'?'blocked':'active'}')">${x.status==='active'?'Block':'Unblock'}</button></div></div>`).join(''); } catch(e){} }
+async function toggleUser(id,status){ try { await apiFetch('/api/admin/user-status',{method:'POST',body:JSON.stringify({userId:id,status})}); loadUsers(); } catch(e){} }
+async function resetPass(id){ const np=prompt('New password (min 6)'); if(!np||np.length<6) return; try { await apiFetch('/api/admin/reset-password',{method:'POST',body:JSON.stringify({userId:id,newPass:np})}); toast('Password reset'); } catch(e){ toast(e.message,'err'); } }
 </script>
 </body>
 </html>
