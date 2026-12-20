@@ -7,24 +7,28 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=5">
+<link rel="stylesheet" href="/css/style.css?v=6">
 </head>
 <body>
 
+<!-- Announcement ticker -->
 <div class="marquee-container text-white">
   <div class="animate-marquee">
-    <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
-    <span class="mx-4"><i class="fa-solid fa-tags"></i> Use code ALIF10 for 10% off</span>
-    <span class="mx-4"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span class="mx-4"><i class="fa-solid fa-shield"></i> 100% Safe</span>
+    <span class="mx-5"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+    <span class="mx-5"><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+    <span class="mx-5"><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
+    <span class="mx-5"><i class="fa-solid fa-headset"></i> 24/7 Support</span>
   </div>
 </div>
 
+<!-- Header -->
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
+  <div class="flex items-center gap-2 cursor-pointer" onclick="location.href='/index.html'">
+    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-sm">A</div>
+    <h1 class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE</h1>
+  </div>
   <div class="flex items-center gap-2">
-    <button class="btn-ghost text-xs px-2.5" onclick="toggleSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="btn-ghost text-xs px-2.5" onclick="openSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
     <a href="/cart.html" class="relative btn-ghost text-xs px-2.5"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">A</button>
     <a id="navLoginBtn" href="/login.html" class="bg-white text-black px-4 py-2 rounded-xl font-bold text-xs">Log in</a>
@@ -32,73 +36,96 @@
   </div>
 </header>
 
+<!-- Search overlay -->
+<div id="searchOverlay" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md p-4">
+  <div class="glass rounded-2xl p-3 max-w-lg mx-auto flex gap-2">
+    <input id="searchInput" oninput="renderCheats()" placeholder="Search games or cheats..." class="input-box mb-0 flex-1 text-sm">
+    <button class="btn-ghost text-xs px-3" onclick="closeSearch()">✕</button>
+  </div>
+  <div id="searchResults" class="max-w-lg mx-auto mt-3 flex flex-col gap-2"></div>
+</div>
+
 <div class="px-4 pt-4">
 
-  <div class="hero-top mb-1">
-    <p class="sub mb-1">Your fav games cheats</p>
-    <h2>Undetected <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Cheats</span></h2>
-    <div class="badge-row">
-      <span class="pill"><span class="live-dot"></span> Live</span>
-      <span class="pill"><i class="fa-solid fa-gamepad text-purple-400"></i> <span id="statGames">0</span> Games</span>
+  <!-- Hero -->
+  <section class="hero-anim relative overflow-hidden rounded-3xl mb-5 p-6 text-center" style="background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 45%,#172554 100%)">
+    <div class="absolute inset-0 opacity-40" style="background:radial-gradient(circle at 20% 20%,rgba(139,92,246,.45),transparent 45%),radial-gradient(circle at 80% 60%,rgba(59,130,246,.4),transparent 50%)"></div>
+    <div class="relative">
+      <p class="text-[10px] font-bold tracking-widest text-purple-300 uppercase mb-2">Trusted by 5,000+ gamers</p>
+      <h2 class="text-3xl font-black leading-tight mb-2">Undetected <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Cheats</span> For Pro Players</h2>
+      <p class="text-xs text-gray-300 mb-4 max-w-xs mx-auto">Instant delivery · Auto key system · 24/7 support</p>
+      <div class="flex justify-center gap-2">
+        <button class="btn-primary px-5 py-2.5 text-xs" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})">Browse Cheats</button>
+        <a href="/updates.html" class="btn-ghost px-5 py-2.5 text-xs">Live Updates</a>
+      </div>
     </div>
+  </section>
+
+  <!-- Live stat strip -->
+  <div class="grid grid-cols-3 gap-2 mb-5 reveal">
+    <div class="glass p-3 rounded-xl text-center"><p class="text-xl font-black text-purple-400" id="statGames">0</p><p class="text-[9px] text-gray-500 uppercase">Games</p></div>
+    <div class="glass p-3 rounded-xl text-center"><p class="text-xl font-black text-blue-400" id="statCheats">0</p><p class="text-[9px] text-gray-500 uppercase">Cheats</p></div>
+    <div class="glass p-3 rounded-xl text-center"><p class="text-xl font-black text-green-400">24/7</p><p class="text-[9px] text-gray-500 uppercase">Support</p></div>
   </div>
 
-  <div id="searchWrap" class="hidden mb-3">
-    <input type="text" id="searchInput" oninput="renderCheats()" placeholder="Search games & cheats..." class="input-box mb-0 text-xs">
-  </div>
+  <!-- Drag to spin games -->
+  <section class="reveal">
+    <h3 class="text-base font-black mb-3 flex items-center gap-2"><span class="live-dot"></span> Our Games</h3>
+    <div class="orbit-wrap" id="orbitWrap">
+      <div class="orbit-globe"></div>
+      <div class="orbit-stage"><div class="orbit-ring" id="orbitRing"></div></div>
+    </div>
+    <p class="spin-label">Drag to spin</p>
+  </section>
 
-  <!-- 3D DRAG TO SPIN -->
-  <div class="orbit-wrap" id="orbitWrap">
-    <div class="orbit-globe"></div>
-    <div class="orbit-stage"><div class="orbit-ring" id="orbitRing"></div></div>
-  </div>
-  <p class="spin-label">Drag to spin</p>
-
-  <!-- ORIGINAL GAMES -->
-  <div class="mt-4 reveal">
+  <!-- Original games row -->
+  <section class="mt-4 reveal">
     <div class="flex items-center justify-between mb-2">
       <h3 class="text-base font-black">Original Games</h3>
       <button class="text-[10px] text-purple-400 font-bold" onclick="clearGameFilter()">See all</button>
     </div>
     <div class="orig-grid" id="origGrid"></div>
-  </div>
+  </section>
 
-  <!-- GAME CHEATS -->
-  <div class="mt-6 reveal" id="cheatsSection">
+  <!-- Cheats grid -->
+  <section class="mt-6 reveal" id="cheatsSection">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="text-base font-black flex items-center gap-2"><span class="live-dot"></span> Game Cheats</h3>
-      <span class="text-[10px] text-gray-400" id="cheatsCount">0 cheats</span>
+      <h3 class="text-base font-black">Game Cheats</h3>
+      <span class="text-[10px] text-gray-400" id="cheatsCount">0</span>
     </div>
     <div class="swipe-row" id="cheatList"></div>
-  </div>
+  </section>
 
-  <!-- UPDATES PREVIEW -->
-  <div class="mt-2 mb-8 reveal">
+  <!-- Updates preview -->
+  <section class="mt-2 mb-8 reveal">
     <div class="flex items-center justify-between mb-2">
       <h3 class="text-base font-black">Latest Updates</h3>
       <a href="/updates.html" class="text-[10px] text-purple-400 font-bold">View all →</a>
     </div>
     <div id="updatesPreview" class="flex flex-col gap-2"></div>
-  </div>
+  </section>
 </div>
 
-<!-- PRODUCT MODAL -->
+<!-- Product modal -->
 <div class="modal-overlay" id="productModal">
   <div class="modal-box">
     <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('productModal')">✕</button>
+    <img id="pmImg" class="w-full h-44 object-cover rounded-xl mb-3" src="">
     <h3 class="text-xl font-bold mb-1" id="pmName">Product</h3>
+    <p class="text-[10px] text-purple-400 font-bold mb-2" id="pmGame"></p>
     <div class="text-xs text-yellow-400 mb-3" id="pmRating"></div>
     <div id="pmVideoWrap" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700">
       <video id="pmVideo" class="w-full h-40 object-cover" controls playsinline></video>
     </div>
+    <p class="text-xs text-gray-300 mb-4" id="pmDesc"></p>
     <div id="pmPlans" class="space-y-2 mb-5"></div>
     <div class="border-t border-gray-800 pt-3">
       <div class="flex justify-between items-center mb-2">
         <span class="text-xs font-bold text-gray-300">Reviews</span>
-        <button class="text-xs text-purple-400 font-bold" onclick="document.getElementById('pmReviewForm').classList.toggle('hidden')">+ Write review</button>
+        <button class="text-xs text-purple-400 font-bold" onclick="document.getElementById('pmReviewForm').classList.toggle('hidden')">+ Write</button>
       </div>
       <div id="pmReviewForm" class="hidden mb-3">
-        <textarea id="pmReviewText" class="input-box h-20" placeholder="Your review..."></textarea>
+        <textarea id="pmReviewText" class="input-box h-16" placeholder="Your review..."></textarea>
         <button class="btn-primary w-full py-2 text-xs" onclick="submitReview()">Post Review</button>
       </div>
       <div id="pmReviews" class="space-y-2 max-h-48 overflow-y-auto hide-scrollbar"></div>
@@ -106,54 +133,42 @@
   </div>
 </div>
 
+<!-- Professional Footer -->
+<footer class="px-4 py-8 border-t border-white/5">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center gap-2 mb-4 justify-center">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-xs">A</div>
+      <h4 class="text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE</h4>
+    </div>
+    <p class="text-[11px] text-gray-400 text-center mb-4">Premium undetected gaming cheats with instant delivery and 24/7 support.</p>
+    <div class="grid grid-cols-3 gap-3 text-center text-[11px] mb-4">
+      <div><h5 class="font-bold text-white mb-1">Shop</h5><a href="/index.html" class="block text-gray-400 mb-0.5">Home</a><a href="/updates.html" class="block text-gray-400 mb-0.5">Updates</a><a href="/cart.html" class="block text-gray-400">Cart</a></div>
+      <div><h5 class="font-bold text-white mb-1">Account</h5><a href="/login.html" class="block text-gray-400 mb-0.5">Login</a><a href="/profile.html" class="block text-gray-400 mb-0.5">Profile</a><a href="/support.html" class="block text-gray-400">Support</a></div>
+      <div><h5 class="font-bold text-white mb-1">Legal</h5><a href="/terms.html" class="block text-gray-400 mb-0.5">Terms</a><a href="/privacy.html" class="block text-gray-400 mb-0.5">Privacy</a><a href="/refund.html" class="block text-gray-400">Refund</a></div>
+    </div>
+    <div class="flex justify-center gap-3 mb-3">
+      <a href="https://t.me/alifstore" class="text-blue-400 text-lg"><i class="fa-brands fa-telegram"></i></a>
+      <a href="#" class="text-purple-400 text-lg"><i class="fa-brands fa-discord"></i></a>
+      <a href="#" class="text-green-400 text-lg"><i class="fa-brands fa-whatsapp"></i></a>
+    </div>
+    <p class="text-center text-[10px] text-gray-500">© 2026 ALIFSTORE. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Bottom Nav -->
 <nav class="bottom-nav flex justify-around items-center h-[70px]">
   <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
   <a href="/index.html#cheatsSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
   <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
   <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
 </nav>
-<script src="/js/app.js?v=5"></script>
+<script src="/js/app.js?v=6"></script>
 <script>
 var games = [], products = [], activeGame = 'All', currentProduct = null;
-var orbit = { rot: 0, vel: 0, dragging: false, lastX: 0, radius: 150, cards: [] };
+var orbit = { rot: 0, vel: 0, radius: 150, cards: [] };
 
-function toggleSearch(){ document.getElementById('searchWrap').classList.toggle('hidden'); }
-
-async function loadGames(){
-  try { games = await apiFetch('/api/games'); renderOriginalGames(); buildOrbit(); }
-  catch(e){ games = []; renderOriginalGames(); }
-}
-async function loadProducts(){
-  document.getElementById('cheatList').innerHTML = skeletonCards(4);
-  try {
-    const res = await fetch('/api/products');
-    if (res.status === 503) { document.body.innerHTML = '<div style="padding:60px 20px;text-align:center"><h2>🛠️ Under Maintenance</h2><p>We are updating ALIF STORE.</p></div>'; return; }
-    products = await res.json();
-    document.getElementById('statGames').textContent = games.length || [...new Set(products.map(p=>p.category))].length;
-    renderCheats();
-  } catch(e) {
-    document.getElementById('cheatList').innerHTML = '<div class="glass p-4 rounded-xl text-center w-full"><p class="text-xs text-red-400 mb-2">Could not load cheats</p><button class="btn-primary px-3 py-1.5 text-xs" onclick="loadProducts()">Retry</button></div>';
-  }
-}
-async function loadUpdates(){
-  try {
-    const list = await apiFetch('/api/updates');
-    document.getElementById('updatesPreview').innerHTML = (list||[]).slice(0,3).map(u => {
-      const st = u.status==='Updated' ? 'badge-green' : u.status==='Maintenance' ? 'badge-yellow' : 'badge-blue';
-      return `<div class="upd-card"><div class="flex justify-between items-center mb-1"><span class="text-xs font-bold text-white">${esc(u.game)}</span><span class="badge ${st}">${esc(u.status)}</span></div><p class="text-[11px] text-gray-300">${esc(u.note)}</p></div>`;
-    }).join('') || '<p class="text-xs text-gray-500">No updates yet.</p>';
-  } catch(e){}
-}
-
-function renderOriginalGames(){
-  const items = games.length ? games : [...new Set(products.map(p=>p.category))].map((c,i)=>({ name:c, icon:'', cheat_count: products.filter(p=>p.category===c).length }));
-  document.getElementById('origGrid').innerHTML = items.map(g => `
-    <div class="orig-item ${activeGame===g.name?'active':''}" onclick="selectGame('${esc(g.name).replace(/'/g,"\\'")}')">
-      <div class="orig-ic">${g.icon ? `<img src="${esc(g.icon)}" onerror="this.style.display='none'">` : '<i class="fa-solid fa-gamepad"></i>'}</div>
-      <p class="orig-name">${esc(g.name)}</p>
-      <p class="orig-count">${g.cheat_count||0} cheats</p>
-    </div>`).join('');
-}
+function openSearch(){ document.getElementById('searchOverlay').classList.remove('hidden'); document.getElementById('searchInput').focus(); }
+function closeSearch(){ document.getElementById('searchOverlay').classList.add('hidden'); }
 function clearGameFilter(){ activeGame='All'; renderOriginalGames(); renderCheats(); }
 function selectGame(name){
   activeGame = (activeGame === name ? 'All' : name);
@@ -161,75 +176,78 @@ function selectGame(name){
   document.getElementById('cheatsSection').scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
+async function loadGames(){
+  try { games = await apiFetch('/api/games'); renderOriginalGames(); buildOrbit(); }
+  catch(e){ games = []; }
+}
+async function loadProducts(){
+  document.getElementById('cheatList').innerHTML = skeletonCards(4);
+  try {
+    products = await (await fetch('/api/products')).json();
+    document.getElementById('statGames').textContent = games.length || [...new Set(products.map(p=>p.category))].length;
+    document.getElementById('statCheats').textContent = products.length;
+    renderCheats();
+  } catch(e) {
+    document.getElementById('cheatList').innerHTML = '<p class="text-xs text-red-400">Failed to load. <button class="text-purple-400" onclick="loadProducts()">Retry</button></p>';
+  }
+}
+async function loadUpdates(){
+  try {
+    const list = await apiFetch('/api/updates');
+    document.getElementById('updatesPreview').innerHTML = (list||[]).slice(0,3).map(u=>{
+      const st = u.status==='Updated'?'badge-green':u.status==='Maintenance'?'badge-yellow':'badge-blue';
+      return `<div class="upd-card"><div class="flex justify-between items-center mb-1"><span class="text-xs font-bold text-white">${esc(u.game)}</span><span class="badge ${st}">${esc(u.status)}</span></div><p class="text-[11px] text-gray-300">${esc(u.note)}</p></div>`;
+    }).join('') || '<p class="text-xs text-gray-500">No updates yet.</p>';
+  } catch(e){}
+}
+function renderOriginalGames(){
+  const items = games.length ? games : [...new Set(products.map(p=>p.category))].map(c=>({ name:c, icon:'', cheat_count: products.filter(p=>p.category===c).length }));
+  document.getElementById('origGrid').innerHTML = items.map(g=>`
+    <div class="orig-item ${activeGame===g.name?'active':''}" onclick="selectGame('${esc(g.name).replace(/'/g,"\\'")}')">
+      <div class="orig-ic">${g.icon ? `<img src="${esc(g.icon)}" onerror="this.style.display='none'">` : '<i class="fa-solid fa-gamepad"></i>'}</div>
+      <p class="orig-name">${esc(g.name)}</p>
+      <p class="orig-count">${g.cheat_count||0} cheats</p>
+    </div>`).join('');
+}
 function buildOrbit(){
-  const ring = document.getElementById('orbitRing');
-  const wrap = document.getElementById('orbitWrap');
-  const list = games.length ? games : [];
-  if (!list.length) { ring.innerHTML = ''; return; }
-  const n = list.length;
-  const r = Math.max(115, Math.min(165, wrap.clientWidth * 0.43));
-  orbit.radius = r;
+  const ring = document.getElementById('orbitRing'), wrap = document.getElementById('orbitWrap');
+  const list = games.length ? games : [...new Set(products.map(p=>p.category))].map(c=>({ name:c, cover: products.find(p=>p.category===c&&p.img)?.img||'' }));
+  if (!list.length){ ring.innerHTML=''; return; }
+  orbit.radius = Math.max(115, Math.min(165, wrap.clientWidth * 0.43));
   ring.innerHTML = list.map((g,i)=>`
-    <div class="orbit-card" data-index="${i}" onclick="selectGame('${esc(g.name).replace(/'/g,"\\'")}')">
+    <div class="orbit-card" onclick="selectGame('${esc(g.name).replace(/'/g,"\\'")}')">
       ${g.cover||g.icon ? `<img src="${esc(g.cover||g.icon)}" onerror="this.style.display='none'">` : ''}
       <div class="oc-name">${esc(g.name)}</div>
     </div>`).join('');
   orbit.cards = Array.from(ring.children);
-  positionOrbit();
+  orbit.cards.forEach((el,i)=>{ el.style.transform = `rotateY(${(360/list.length)*i}deg) translateZ(${orbit.radius}px)`; });
 }
+function renderOrbitTransform(){ const ring = document.getElementById('orbitRing'); if (ring) ring.style.transform = `rotateX(-10deg) rotateY(${orbit.rot}deg)`; }
 
-function positionOrbit(){
-  const n = orbit.cards.length; if (!n) return;
-  orbit.cards.forEach((el,i)=>{
-    const angle = (360 / n) * i;
-    el.style.transform = `rotateY(${angle}deg) translateZ(${orbit.radius}px)`;
-  });
-}
-function renderOrbitTransform(){
-  const ring = document.getElementById('orbitRing');
-  if (ring) ring.style.transform = `rotateX(-10deg) rotateY(${orbit.rot}deg)`;
-}
-
-(function initOrbitDrag(){
+(function initDrag(){
   let startX=0, startY=0, startRot=0, horiz=false, active=false;
   document.addEventListener('DOMContentLoaded', ()=>{
-    const wrap = document.getElementById('orbitWrap');
-    if (!wrap) return;
-    wrap.addEventListener('pointerdown', (e)=>{
-      active=true; horiz=false; startX=e.clientX; startY=e.clientY; startRot=orbit.rot; orbit.vel=0; orbit.dragging=true;
-      wrap.setPointerCapture && wrap.setPointerCapture(e.pointerId);
-    });
-    wrap.addEventListener('pointermove', (e)=>{
+    const wrap = document.getElementById('orbitWrap'); if (!wrap) return;
+    wrap.addEventListener('pointerdown', e=>{ active=true; horiz=false; startX=e.clientX; startY=e.clientY; startRot=orbit.rot; orbit.vel=0; });
+    wrap.addEventListener('pointermove', e=>{
       if (!active) return;
-      const dx = e.clientX - startX, dy = e.clientY - startY;
-      if (!horiz && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) horiz = true;
-      if (horiz) {
-        orbit.rot = startRot + dx * 0.45;
-        orbit.vel = dx * 0.45;
-        renderOrbitTransform();
-      }
+      const dx=e.clientX-startX, dy=e.clientY-startY;
+      if (!horiz && Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>6) horiz=true;
+      if (horiz){ orbit.rot = startRot + dx*0.45; orbit.vel = dx*0.45; renderOrbitTransform(); }
     });
-    const end = ()=>{ if (active) { active=false; orbit.dragging=false; inertia(); } };
-    wrap.addEventListener('pointerup', end);
-    wrap.addEventListener('pointercancel', end);
-    wrap.addEventListener('pointerleave', end);
+    const end = ()=>{ if(active){ active=false; inertia(); } };
+    wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end); wrap.addEventListener('pointerleave', end);
     window.addEventListener('resize', ()=>{ if (games.length) buildOrbit(); });
   });
-  function inertia(){
-    if (Math.abs(orbit.vel) < 0.05) return;
-    orbit.rot += orbit.vel;
-    orbit.vel *= 0.94;
-    renderOrbitTransform();
-    requestAnimationFrame(inertia);
-  }
+  function inertia(){ if (Math.abs(orbit.vel)<0.05) return; orbit.rot+=orbit.vel; orbit.vel*=0.94; renderOrbitTransform(); requestAnimationFrame(inertia); }
 })();
 
 function renderCheats(){
-  const search = (document.getElementById('searchInput').value || '').toLowerCase();
-  const filtered = products.filter(p => (activeGame==='All' || p.category===activeGame) && (p.name.toLowerCase().includes(search) || (p.category||'').toLowerCase().includes(search)));
+  const search = (document.getElementById('searchInput')?.value||'').toLowerCase();
+  const filtered = products.filter(p => (activeGame==='All'||p.category===activeGame) && (p.name.toLowerCase().includes(search) || (p.category||'').toLowerCase().includes(search)));
   document.getElementById('cheatsCount').textContent = filtered.length + ' cheats';
   document.getElementById('cheatList').innerHTML = filtered.map(p => {
-    const min = (p.plans && p.plans.length) ? Math.min(...p.plans.map(pl=>pl.price)) : 0;
+    const min = (p.plans&&p.plans.length) ? Math.min(...p.plans.map(pl=>pl.price)) : 0;
     return `<div class="cheat-card">
       <div class="relative cursor-pointer" onclick="openProduct('${p.id}')">
         ${imgTag(p.img, p.name, 'cc-img')}
@@ -241,43 +259,49 @@ function renderCheats(){
       <button class="btn-primary w-full py-2 text-xs mt-auto" onclick="openProduct('${p.id}')">Buy Now</button>
     </div>`;
   }).join('') || '<p class="text-sm text-gray-500">No cheats found.</p>';
+
+  const sr = document.getElementById('searchResults');
+  if (sr) sr.innerHTML = search ? filtered.slice(0,6).map(p=>`<div class="glass p-3 rounded-xl flex items-center gap-3 cursor-pointer" onclick="closeSearch();openProduct('${p.id}')">${imgTag(p.img,p.name,'w-10 h-10 rounded-lg object-cover')}<div class="flex-1"><p class="text-xs font-bold">${esc(p.name)}</p><p class="text-[10px] text-gray-500">${esc(p.category)}</p></div></div>`).join('') : '';
 }
 
 async function openProduct(id){
   try {
     const p = await apiFetch('/api/product/' + id);
     currentProduct = p;
+    document.getElementById('pmImg').src = p.img || FALLBACK_IMG;
     document.getElementById('pmName').textContent = p.name;
+    document.getElementById('pmGame').textContent = p.category || '';
+    document.getElementById('pmDesc').textContent = p.description || 'Premium undetected cheat with full features.';
     const avg = (p.reviews||[]).length ? (p.reviews.reduce((s,r)=>s+r.rating,0)/p.reviews.length).toFixed(1) : '0.0';
     document.getElementById('pmRating').textContent = '⭐ '+avg+' / 5.0 ('+(p.reviews?.length||0)+' reviews)';
     const vw = document.getElementById('pmVideoWrap');
-    if (p.video) { vw.classList.remove('hidden'); document.getElementById('pmVideo').src = p.video; } else vw.classList.add('hidden');
-    document.getElementById('pmPlans').innerHTML = p.plans.map(pl => `
+    if (p.video){ vw.classList.remove('hidden'); document.getElementById('pmVideo').src = p.video; } else vw.classList.add('hidden');
+    document.getElementById('pmPlans').innerHTML = p.plans.map(pl=>`
       <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700">
         <div class="flex justify-between items-center mb-2"><span class="text-sm font-bold">${esc(pl.name)}</span><span class="text-xs text-purple-400 font-black">${money(pl.price)}</span></div>
         <div class="flex gap-2"><button class="btn-primary flex-1 py-2 text-xs" onclick="buyNow('${pl.id}')">Buy Now → Payment</button><button class="btn-ghost text-xs px-3" onclick="addToCart('${pl.id}')">+ Cart</button></div>
       </div>`).join('');
-    document.getElementById('pmReviews').innerHTML = (p.reviews||[]).map(r => `<div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700"><p class="text-[10px] text-gray-400">${esc(r.email)} · ${'★'.repeat(r.rating||5)}</p><p class="text-xs text-gray-200">${esc(r.comment)}</p></div>`).join('') || '<p class="text-xs text-gray-500">No reviews yet.</p>';
+    document.getElementById('pmReviews').innerHTML = (p.reviews||[]).map(r=>`<div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700"><p class="text-[10px] text-gray-400">${esc(r.email)} · ${'★'.repeat(r.rating||5)}</p><p class="text-xs text-gray-200">${esc(r.comment)}</p></div>`).join('') || '<p class="text-xs text-gray-500">No reviews yet.</p>';
     openModal('productModal');
   } catch(e){ toast(e.message,'err'); }
 }
 async function buyNow(planId){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
-  try { await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) }); location.href='/cart.html?plan='+planId+'&buy=1'; } catch(e){ toast(e.message,'err'); }
+  if (!ALIF.isLoggedIn()){ location.href='/login.html'; return; }
+  try { await apiFetch('/api/cart',{method:'POST',body:JSON.stringify({plan_id:planId})}); location.href='/cart.html?plan='+planId+'&buy=1'; } catch(e){ toast(e.message,'err'); }
 }
 async function submitReview(){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
+  if (!ALIF.isLoggedIn()){ location.href='/login.html'; return; }
   const comment = document.getElementById('pmReviewText').value.trim();
   if (!comment) return toast('Write a review','err');
-  try { await apiFetch('/api/review', { method:'POST', body: JSON.stringify({ product_id: currentProduct.id, rating:5, comment }) }); toast('Review posted'); document.getElementById('pmReviewText').value=''; openProduct(currentProduct.id); } catch(e){ toast(e.message,'err'); }
+  try { await apiFetch('/api/review',{method:'POST',body:JSON.stringify({product_id:currentProduct.id,rating:5,comment})}); toast('Review posted'); document.getElementById('pmReviewText').value=''; openProduct(currentProduct.id); } catch(e){ toast(e.message,'err'); }
 }
 async function addToCart(planId){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
-  try { await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: planId }) }); toast('Added to cart'); loadCartBadge(); } catch(e){ toast(e.message,'err'); }
+  if (!ALIF.isLoggedIn()){ location.href='/login.html'; return; }
+  try { await apiFetch('/api/cart',{method:'POST',body:JSON.stringify({plan_id:planId})}); toast('Added to cart'); loadCartBadge(); } catch(e){ toast(e.message,'err'); }
 }
 async function toggleWishlist(id){
-  if (!ALIF.isLoggedIn()) { location.href='/login.html'; return; }
-  try { await apiFetch('/api/wishlist', { method:'POST', body: JSON.stringify({ product_id: id }) }); toast('Wishlist updated'); } catch(e){ toast(e.message,'err'); }
+  if (!ALIF.isLoggedIn()){ location.href='/login.html'; return; }
+  try { await apiFetch('/api/wishlist',{method:'POST',body:JSON.stringify({product_id:id})}); toast('Wishlist updated'); } catch(e){ toast(e.message,'err'); }
 }
 
 document.addEventListener('DOMContentLoaded', async ()=>{
