@@ -1,308 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin | ALIFSTORE</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Updates | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=5">
 </head>
 <body>
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black grad-text cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE <span class="text-[10px] bg-red-600 px-1.5 py-0.5 rounded text-white">ADMIN</span></h1>
-  <div class="flex gap-2"><a href="/index.html" class="btn-ghost text-xs">Store</a><button onclick="ALIF.logout()" class="btn-danger text-xs">Logout</button></div>
+  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
+  <a href="/index.html" class="btn-ghost text-xs">Home</a>
 </header>
+<div class="px-4 pt-5 pb-24">
+  <h2 class="text-xl font-black mb-1 flex items-center gap-2"><span class="live-dot"></span> Updates</h2>
+  <p class="text-xs text-gray-400 mb-4">Latest game patches, new cheats & maintenance notices.</p>
 
-<!-- NOT-ADMIN SCREEN -->
-<div id="notAdmin" class="hidden px-4 pt-12 text-center">
-  <div class="glass rounded-3xl p-8 max-w-md mx-auto">
-    <div class="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
-      <i class="fa-solid fa-lock text-red-400 text-2xl"></i>
-    </div>
-    <h2 class="text-xl font-black mb-2">Admin Access Required</h2>
-    <p class="text-xs text-gray-400 mb-4">You need to login with an admin account to access this panel.</p>
-    <p class="text-[11px] text-yellow-400 mb-6">Current account: <span id="currentEmail">—</span></p>
-    <button onclick="ALIF.logout()" class="btn-primary w-full py-3 text-sm mb-2">Login as Admin</button>
-    <a href="/index.html" class="btn-ghost w-full py-2 text-xs block">Back to Store</a>
+  <div id="adminUpdateForm" class="hidden glass p-4 rounded-2xl mb-4">
+    <h3 class="text-sm font-bold mb-2">Post Update (Admin)</h3>
+    <input id="updGame" class="input-box" placeholder="Game name">
+    <select id="updStatus" class="input-box"><option value="Updated">Updated</option><option value="Patched">Patched</option><option value="Maintenance">Maintenance</option><option value="New Game">New Game</option></select>
+    <input id="updNote" class="input-box" placeholder="Note">
+    <button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button>
   </div>
+
+  <div id="updList" class="flex flex-col gap-3"></div>
 </div>
-
-<!-- LOADING SCREEN -->
-<div id="loadingScreen" class="px-4 pt-12 text-center">
-  <div class="glass rounded-3xl p-8 max-w-md mx-auto">
-    <div class="spinner" style="width:32px;height:32px;border-width:3px"></div>
-    <p class="text-xs text-gray-400 mt-4">Loading admin panel...</p>
-  </div>
-</div>
-
-<!-- MAIN ADMIN -->
-<div id="adminMain" class="hidden px-4 pt-5 pb-24">
-  <div class="grid grid-cols-2 gap-3 mb-5">
-    <div class="glass p-4 rounded-2xl stat-hover"><p class="text-2xl font-black text-green-400" id="stRevenue">$0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Revenue</p></div>
-    <div class="glass p-4 rounded-2xl stat-hover"><p class="text-2xl font-black text-blue-400" id="stOrders">0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Orders</p></div>
-    <div class="glass p-4 rounded-2xl stat-hover"><p class="text-2xl font-black text-yellow-400" id="stUsers">0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Users</p></div>
-    <div class="glass p-4 rounded-2xl stat-hover"><p class="text-2xl font-black text-purple-400" id="stTickets">0</p><p class="text-[10px] text-gray-500 uppercase mt-1">Open Tickets</p></div>
-  </div>
-
-  <div class="flex overflow-x-auto gap-2 pb-4 hide-scrollbar">
-    <button onclick="showTab('orders')" id="tabBtn-orders" class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Orders</button>
-    <button onclick="showTab('products')" id="tabBtn-products" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Products &amp; Keys</button>
-    <button onclick="showTab('payments')" id="tabBtn-payments" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Payments</button>
-    <button onclick="showTab('users')" id="tabBtn-users" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Users</button>
-    <button onclick="showTab('tickets')" id="tabBtn-tickets" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Tickets</button>
-    <button onclick="showTab('settings')" id="tabBtn-settings" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Settings</button>
-    <button onclick="showTab('updates')" id="tabBtn-updates" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Updates</button>
-  </div>
-
-  <div id="adminTab-orders" class="admin-tab active"><div id="adminOrders" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading orders...</p></div></div>
-
-  <div id="adminTab-products" class="admin-tab">
-    <div class="glass p-4 rounded-2xl mb-5">
-      <h3 class="text-sm font-bold mb-3">Add Product</h3>
-      <input id="npCategory" class="input-box" placeholder="Category / Game">
-      <input id="npName" class="input-box" placeholder="Product name">
-      <input id="npDesc" class="input-box" placeholder="Description">
-      <input id="npImg" class="input-box" placeholder="Image URL (auto from upload)">
-      <input type="file" id="npImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'npImg')">
-      <button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('npImgFile').click()"><i class="fa-solid fa-upload"></i> Choose Photo from Phone</button>
-      <input id="npVideo" class="input-box" placeholder="Video URL (optional)">
-      <input type="file" id="npVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'npVideo')">
-      <button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('npVideoFile').click()"><i class="fa-solid fa-video"></i> Choose Video from Phone</button>
-      <button class="btn-primary w-full py-2 text-sm" onclick="addProduct()">Create Product</button>
-    </div>
-    <div id="adminProducts" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading products...</p></div>
-  </div>
-
-  <div id="adminTab-payments" class="admin-tab">
-    <button class="btn-primary w-full py-2 text-sm mb-4" onclick="openPM()">+ Add Payment Method</button>
-    <div id="pmList" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading payment methods...</p></div>
-  </div>
-
-  <div id="adminTab-users" class="admin-tab"><div id="adminUsers" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading users...</p></div></div>
-  <div id="adminTab-tickets" class="admin-tab"><div id="adminTickets" class="flex flex-col gap-3"><p class="text-sm text-gray-500">Loading tickets...</p></div></div>
-
-  <div id="adminTab-settings" class="admin-tab">
-    <div class="glass p-4 rounded-2xl">
-      <label class="text-xs font-bold mb-1 block">Announcement</label>
-      <input id="setAnnouncement" class="input-box">
-      <label class="text-xs font-bold mb-1 block">Maintenance Mode</label>
-      <select id="setMaintenance" class="input-box"><option value="false">Disabled</option><option value="true">Enabled</option></select>
-      <button class="btn-primary w-full py-2 text-sm" onclick="saveSettings()">Save Settings</button>
-    </div>
-  </div>
-
-  <div id="adminTab-updates" class="admin-tab">
-    <div class="glass p-4 rounded-2xl mb-4">
-      <h3 class="text-sm font-bold mb-3">Post Game Update</h3>
-      <input id="updGame" class="input-box" placeholder="Game">
-      <select id="updStatus" class="input-box"><option value="Updated">Updated</option><option value="Patched">Patched</option><option value="Maintenance">Maintenance</option></select>
-      <input id="updNote" class="input-box" placeholder="Note">
-      <button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button>
-    </div>
-    <div id="adminUpdates" class="flex flex-col gap-2"><p class="text-sm text-gray-500">Loading updates...</p></div>
-  </div>
-</div>
-
-<!-- Modals -->
-<div class="modal-overlay" id="prodModal"><div class="modal-box"><button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('prodModal')">✕</button><h3 class="text-xl font-bold mb-4">Edit Product</h3><input type="hidden" id="epId"><input id="epCategory" class="input-box" placeholder="Category"><input id="epName" class="input-box" placeholder="Name"><input id="epDesc" class="input-box" placeholder="Description"><input id="epImg" class="input-box" placeholder="Image URL"><input type="file" id="epImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'epImg')"><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epImgFile').click()">Choose Photo</button><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epImg').value='';toast('Image cleared')">Remove Photo</button><input id="epVideo" class="input-box" placeholder="Video URL"><input type="file" id="epVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'epVideo')"><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epVideoFile').click()">Choose Video</button><button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epVideo').value='';toast('Video cleared')">Remove Video</button><button class="btn-primary w-full py-3 text-sm" onclick="saveProduct()">Save Changes</button></div></div>
-<div class="modal-overlay" id="pmModal"><div class="modal-box"><button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('pmModal')">✕</button><h3 class="text-xl font-bold mb-4" id="pmTitle">Payment Method</h3><input type="hidden" id="pmId"><input id="pmCode" class="input-box" placeholder="code (e.g. binance_pay)"><input id="pmName" class="input-box" placeholder="Name"><input id="pmIcon" class="input-box" placeholder="Icon class"><select id="pmType" class="input-box"><option value="manual">Manual (admin approval)</option><option value="auto">Auto (USDT TRC20 only)</option></select><input id="pmAddress" class="input-box" placeholder="Pay ID / Address / UPI ID"><textarea id="pmInstructions" class="input-box h-20" placeholder="Instructions"></textarea><select id="pmEnabled" class="input-box"><option value="1">Enabled</option><option value="0">Disabled</option></select><input id="pmSort" class="input-box" type="number" placeholder="Sort"><button class="btn-primary w-full py-3 text-sm" onclick="savePM()">Save</button></div></div>
-<script src="/js/app.js"></script>
+<script src="/js/app.js?v=5"></script>
 <script>
-// Debug-friendly admin check
-function boot(){
-  const loading = document.getElementById('loadingScreen');
-  const main = document.getElementById('adminMain');
-  const notAdmin = document.getElementById('notAdmin');
-  loading.classList.add('hidden');
-  if (!ALIF.isLoggedIn()) {
-    document.getElementById('currentEmail').textContent = 'Not logged in';
-    notAdmin.classList.remove('hidden');
-    return;
-  }
-  if (!ALIF.isAdmin()) {
-    document.getElementById('currentEmail').textContent = ALIF.email || 'unknown';
-    notAdmin.classList.remove('hidden');
-    return;
-  }
-  main.classList.remove('hidden');
-  loadStats(); loadOrders(); loadProducts(); loadPM(); loadUsers(); loadTickets(); loadSettings(); loadUpdates();
-}
-function showTab(t){
-  document.querySelectorAll('.admin-tab').forEach(e=>e.classList.remove('active'));
-  document.getElementById('adminTab-'+t).classList.add('active');
-  document.querySelectorAll('[id^="tabBtn-"]').forEach(b=>{ b.classList.remove('bg-purple-600','text-white'); b.classList.add('bg-gray-800','text-gray-400'); });
-  const b = document.getElementById('tabBtn-'+t);
-  if (b) { b.classList.remove('bg-gray-800','text-gray-400'); b.classList.add('bg-purple-600','text-white'); }
-}
-async function uploadTo(el, tid){
-  const f = el.files && el.files[0]; if (!f) return;
-  const t = document.getElementById(tid), old = t.value;
-  t.value = 'Uploading...';
+async function load(){
   try {
-    const data = await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>no(new Error('read failed')); r.readAsDataURL(f); });
-    const res = await apiFetch('/api/upload', { method:'POST', body: JSON.stringify({ filename:f.name, type:f.type, data }) });
-    t.value = res.url; toast('Uploaded');
-  } catch(e){ t.value = old; toast(e.message,'err'); }
-  finally { el.value=''; }
+    const list = await apiFetch('/api/updates');
+    document.getElementById('updList').innerHTML = list.length ? list.map(u=>{
+      const st = u.status==='Updated'?'badge-green':u.status==='Maintenance'?'badge-yellow':u.status==='New Game'?'badge-blue':'badge-blue';
+      return `<div class="upd-card"><div class="flex justify-between items-center mb-1"><span class="text-sm font-bold">${esc(u.game)}</span><span class="badge ${st}">${esc(u.status)}</span></div><p class="text-xs text-gray-300">${esc(u.note)}</p><p class="text-[10px] text-gray-500 mt-1">${esc((u.created_at||'').slice(0,16))}</p>${ALIF.isAdmin()?`<button class="btn-danger text-[10px] mt-2" onclick="delUpdate('${u.id}')">Delete</button>`:''}</div>`;
+    }).join('') : '<p class="text-sm text-gray-500">No updates yet.</p>';
+  } catch(e){}
+  if (ALIF.isAdmin()) document.getElementById('adminUpdateForm').classList.remove('hidden');
 }
-async function loadStats(){
-  try {
-    const s = await apiFetch('/api/admin/stats');
-    document.getElementById('stRevenue').textContent = money(s.revenue);
-    document.getElementById('stOrders').textContent = s.orders;
-    document.getElementById('stUsers').textContent = s.users;
-    document.getElementById('stTickets').textContent = s.tickets;
-  } catch(e){ toast('Stats: '+e.message,'err'); }
+async function postUpdate(){
+  const game=document.getElementById('updGame').value.trim(), status=document.getElementById('updStatus').value, note=document.getElementById('updNote').value.trim();
+  if (!game||!note) return toast('Game & note required','err');
+  try { await apiFetch('/api/admin/updates',{method:'POST',body:JSON.stringify({game,status,note})}); document.getElementById('updGame').value=''; document.getElementById('updNote').value=''; toast('Update posted'); load(); } catch(e){ toast(e.message,'err'); }
 }
-async function loadOrders(){
-  try {
-    const o = await apiFetch('/api/admin/orders');
-    document.getElementById('adminOrders').innerHTML = o.length ? o.map(x => {
-      const stCls = x.status==='Paid'?'badge-green':x.status==='Pending'?'badge-yellow':'badge-red';
-      return `<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
-        <div class="flex justify-between items-start mb-1">
-          <div><p class="text-xs font-bold">#${x.id} — ${esc(x.email||'deleted')}</p><p class="text-[10px] text-gray-500">${esc((x.created_at||'').slice(0,16))} · ${esc((x.payment_method||'usdt').toUpperCase())}</p></div>
-          <span class="text-green-400 font-bold">${money(x.total_amount)}</span>
-        </div>
-        <div class="flex gap-2 flex-wrap mb-2">
-          <span class="badge ${stCls}">${esc(x.status)}</span>
-          ${x.txid?`<span class="badge badge-gray font-mono">${esc(String(x.txid).slice(0,18))}</span>`:''}
-        </div>
-        ${(x.items||[]).map(i=>`<p class="text-[11px] text-gray-300">• ${esc(i.product_name)} (${esc(i.plan_name)}) — <span class="text-purple-300">${esc(i.delivered_key||'Pending')}</span></p>`).join('')}
-        ${x.status==='Pending'?`<div class="flex gap-2 mt-3"><button class="btn-ok flex-1 text-xs" onclick="approveOrder('${x.id}')">Approve & Deliver Keys</button><button class="btn-danger text-xs" onclick="rejectOrder('${x.id}')">Reject</button></div>`:''}
-      </div>`;
-    }).join('') : '<p class="text-sm text-gray-500 text-center py-6">No orders yet.</p>';
-  } catch(e){ toast('Orders: '+e.message,'err'); }
-}
-async function approveOrder(id){ if(!confirm('Confirm payment received?')) return; try { await apiFetch('/api/admin/approve-order',{method:'POST',body:JSON.stringify({orderId:id})}); toast('Approved'); loadOrders(); loadStats(); loadProducts(); } catch(e){ toast(e.message,'err'); } }
-async function rejectOrder(id){ if(!confirm('Reject order?')) return; try { await apiFetch('/api/admin/reject-order',{method:'POST',body:JSON.stringify({orderId:id})}); toast('Rejected'); loadOrders(); loadStats(); } catch(e){ toast(e.message,'err'); } }
-async function loadProducts(){
-  try {
-    const p = await apiFetch('/api/admin/products');
-    document.getElementById('adminProducts').innerHTML = p.length ? p.map(x => `<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
-      <div class="flex justify-between mb-2">
-        <div><p class="text-sm font-bold">${esc(x.name)}</p><p class="text-[10px] text-purple-400">${esc(x.category)}</p></div>
-        <div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="openProd('${x.id}')">Edit</button><button class="btn-danger text-[10px]" onclick="delProduct('${x.id}')">Delete</button></div>
-      </div>
-      ${(x.plans||[]).map(pl=>`<div class="bg-black p-3 rounded-xl mb-2 border border-gray-800">
-        <div class="flex justify-between mb-1"><span class="text-xs font-bold text-purple-400">${esc(pl.name)} — ${money(pl.price)}</span><span class="badge badge-green">Stock: ${pl.stock}</span></div>
-        <div class="flex gap-2"><textarea id="keys_${pl.id}" class="bg-gray-800 border border-gray-700 text-[10px] p-2 rounded-lg flex-1 text-white outline-none h-12" placeholder="Paste keys, one per line..."></textarea><button class="bg-purple-600 px-3 rounded-lg text-xs font-bold text-white" onclick="uploadKeys('${pl.id}')">Upload</button></div>
-      </div>`).join('')}
-      <button class="btn-ghost text-[10px] mt-1" onclick="addPlan('${x.id}')">+ Add Plan</button>
-    </div>`).join('') : '<p class="text-sm text-gray-500 text-center py-6">No products. Add one above.</p>';
-  } catch(e){ toast('Products: '+e.message,'err'); }
-}
-async function addProduct(){
-  const c=document.getElementById('npCategory').value.trim(), n=document.getElementById('npName').value.trim(), d=document.getElementById('npDesc').value.trim(), i=document.getElementById('npImg').value.trim(), v=document.getElementById('npVideo').value.trim()||null;
-  if (!c||!n) return toast('Category & name required','err');
-  try { await apiFetch('/api/admin/products',{method:'POST',body:JSON.stringify({category:c,name:n,description:d,img:i,video:v})}); toast('Created'); ['npCategory','npName','npDesc','npImg','npVideo'].forEach(id=>document.getElementById(id).value=''); loadProducts(); }
-  catch(e){ toast(e.message,'err'); }
-}
-async function openProd(id){ try { const list=await apiFetch('/api/admin/products'); const p=list.find(x=>String(x.id)===String(id)); if(!p) return; document.getElementById('epId').value=p.id; document.getElementById('epCategory').value=p.category||''; document.getElementById('epName').value=p.name||''; document.getElementById('epDesc').value=p.description||''; document.getElementById('epImg').value=p.img||''; document.getElementById('epVideo').value=p.video||''; openModal('prodModal'); } catch(e){ toast(e.message,'err'); } }
-async function saveProduct(){
-  const id=document.getElementById('epId').value;
-  try { await apiFetch('/api/admin/products/'+id,{method:'PATCH',body:JSON.stringify({category:document.getElementById('epCategory').value.trim(),name:document.getElementById('epName').value.trim(),description:document.getElementById('epDesc').value.trim(),img:document.getElementById('epImg').value.trim(),video:document.getElementById('epVideo').value.trim()})}); toast('Updated'); closeModal('prodModal'); loadProducts(); }
-  catch(e){ toast(e.message,'err'); }
-}
-async function delProduct(id){ if(!confirm('Delete product?')) return; try { await apiFetch('/api/admin/products/'+id,{method:'DELETE'}); loadProducts(); } catch(e){ toast(e.message,'err'); } }
-async function addPlan(pid){ const name=prompt('Plan name (Day/Week/Month)'); if(!name) return; const price=prompt('Price USD'); if(!price||isNaN(price)) return; try { await apiFetch('/api/admin/plans',{method:'POST',body:JSON.stringify({product_id:pid,name,price:Number(price)})}); loadProducts(); } catch(e){ toast(e.message,'err'); } }
-async function uploadKeys(pid){ const keys=document.getElementById('keys_'+pid).value; if(!keys.trim()) return; try { const r=await apiFetch('/api/admin/keys',{method:'POST',body:JSON.stringify({plan_id:pid,keys})}); toast(r.message); loadProducts(); } catch(e){ toast(e.message,'err'); } }
-async function loadPM(){
-  try {
-    const m = await apiFetch('/api/admin/payment-methods');
-    document.getElementById('pmList').innerHTML = m.length ? m.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
-      <div class="flex justify-between items-start mb-2">
-        <div><p class="text-sm font-bold"><i class="${esc(x.icon||'fa-solid fa-coins')} mr-1 text-purple-400"></i>${esc(x.name)}</p><p class="text-[10px] text-gray-500">${esc(x.code)} · ${esc(x.type)} · sort ${x.sort||0}</p></div>
-        <span class="badge ${x.enabled?'badge-green':'badge-red'}">${x.enabled?'Enabled':'Disabled'}</span>
-      </div>
-      <p class="key-box text-[10px] mb-2">${esc(x.address||'')}</p>
-      <p class="text-[11px] text-gray-400 mb-2">${esc(x.instructions||'')}</p>
-      <div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="openPM('${x.id}')">Edit</button><button class="btn-ghost text-[10px]" onclick="togglePM('${x.id}',${x.enabled?0:1})">${x.enabled?'Disable':'Enable'}</button><button class="btn-danger text-[10px]" onclick="delPM('${x.id}')">Delete</button></div>
-    </div>`).join('') : '<p class="text-sm text-gray-500 text-center py-6">No payment methods.</p>';
-  } catch(e){ toast('Payments: '+e.message,'err'); }
-}
-let pmCache = [];
-async function openPM(id){
-  pmCache = await apiFetch('/api/admin/payment-methods');
-  if (id) {
-    const m = pmCache.find(x=>String(x.id)===String(id));
-    document.getElementById('pmTitle').textContent = 'Edit Payment Method';
-    document.getElementById('pmId').value = m.id;
-    document.getElementById('pmCode').value = m.code;
-    document.getElementById('pmCode').disabled = true;
-    document.getElementById('pmName').value = m.name;
-    document.getElementById('pmIcon').value = m.icon||'';
-    document.getElementById('pmType').value = m.type;
-    document.getElementById('pmAddress').value = m.address||'';
-    document.getElementById('pmInstructions').value = m.instructions||'';
-    document.getElementById('pmEnabled').value = m.enabled ? '1' : '0';
-    document.getElementById('pmSort').value = m.sort||0;
-  } else {
-    document.getElementById('pmTitle').textContent = 'Add Payment Method';
-    ['pmId','pmCode','pmName','pmIcon','pmAddress','pmInstructions'].forEach(i=>document.getElementById(i).value='');
-    document.getElementById('pmCode').disabled = false;
-    document.getElementById('pmType').value = 'manual';
-    document.getElementById('pmEnabled').value = '1';
-    document.getElementById('pmSort').value = 0;
-  }
-  openModal('pmModal');
-}
-async function savePM(){
-  const id = document.getElementById('pmId').value;
-  const body = { name:document.getElementById('pmName').value.trim(), icon:document.getElementById('pmIcon').value.trim(), type:document.getElementById('pmType').value, address:document.getElementById('pmAddress').value.trim(), instructions:document.getElementById('pmInstructions').value.trim(), enabled:document.getElementById('pmEnabled').value==='1', sort:Number(document.getElementById('pmSort').value||0) };
-  try {
-    if (id) await apiFetch('/api/admin/payment-methods/'+id,{method:'PATCH',body:JSON.stringify(body)});
-    else { body.code = document.getElementById('pmCode').value.trim(); await apiFetch('/api/admin/payment-methods',{method:'POST',body:JSON.stringify(body)}); }
-    toast('Saved'); closeModal('pmModal'); loadPM();
-  } catch(e){ toast(e.message,'err'); }
-}
-async function togglePM(id,en){ try { await apiFetch('/api/admin/payment-methods/'+id,{method:'PATCH',body:JSON.stringify({enabled:!!en})}); loadPM(); } catch(e){ toast(e.message,'err'); } }
-async function delPM(id){ if(!confirm('Delete payment method?')) return; try { await apiFetch('/api/admin/payment-methods/'+id,{method:'DELETE'}); loadPM(); } catch(e){ toast(e.message,'err'); } }
-async function loadUsers(){
-  try {
-    const u = await apiFetch('/api/admin/users');
-    document.getElementById('adminUsers').innerHTML = u.length ? u.map(x=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex justify-between items-center">
-      <div><p class="text-xs font-bold">${esc(x.email)}</p><p class="text-[10px] text-gray-500">${esc(x.role)} · ${esc(x.status)}</p></div>
-      <div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="resetPass('${x.id}')">Reset Pass</button><button class="${x.status==='active'?'btn-danger':'btn-ok'} text-[10px]" onclick="toggleUser('${x.id}','${x.status==='active'?'blocked':'active'}')">${x.status==='active'?'Block':'Unblock'}</button></div>
-    </div>`).join('') : '<p class="text-sm text-gray-500 text-center py-6">No users yet.</p>';
-  } catch(e){ toast('Users: '+e.message,'err'); }
-}
-async function toggleUser(id,s){ try { await apiFetch('/api/admin/user-status',{method:'POST',body:JSON.stringify({userId:id,status:s})}); loadUsers(); } catch(e){ toast(e.message,'err'); } }
-async function resetPass(id){ const np=prompt('New password (min 6)'); if(!np||np.length<6) return; try { await apiFetch('/api/admin/reset-password',{method:'POST',body:JSON.stringify({userId:id,newPass:np})}); toast('Password reset'); } catch(e){ toast(e.message,'err'); } }
-async function loadTickets(){
-  try {
-    const t = await apiFetch('/api/admin/tickets');
-    document.getElementById('adminTickets').innerHTML = t.length ? t.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
-      <div class="flex justify-between mb-1"><p class="text-sm font-bold">${esc(x.subject)}</p><span class="badge ${x.status==='Open'?'badge-blue':'badge-gray'}">${esc(x.status)}</span></div>
-      <p class="text-[10px] text-gray-500 mb-1">${esc(x.email)}</p>
-      <p class="text-xs text-gray-300 mb-2">${esc(x.message)}</p>
-      ${x.reply?`<p class="text-xs text-green-400">Reply: ${esc(x.reply)}</p>`:`<div class="flex gap-2"><input id="reply_${x.id}" class="bg-gray-800 border border-gray-700 text-xs p-2 rounded-lg flex-1 text-white outline-none" placeholder="Reply..."><button class="btn-ok text-[10px]" onclick="replyTicket('${x.id}')">Send</button></div>`}
-    </div>`).join('') : '<p class="text-sm text-gray-500 text-center py-6">No tickets yet.</p>';
-  } catch(e){ toast('Tickets: '+e.message,'err'); }
-}
-async function replyTicket(id){ const r=document.getElementById('reply_'+id).value.trim(); if(!r) return; try { await apiFetch('/api/admin/reply-ticket',{method:'POST',body:JSON.stringify({ticketId:id,reply:r})}); toast('Replied'); loadTickets(); loadStats(); } catch(e){ toast(e.message,'err'); } }
-async function loadSettings(){
-  try {
-    const s = await apiFetch('/api/admin/settings');
-    document.getElementById('setAnnouncement').value = (s.find(x=>x.key==='announcement')||{}).value||'';
-    document.getElementById('setMaintenance').value = (s.find(x=>x.key==='maintenance')||{}).value||'false';
-  } catch(e){ toast('Settings: '+e.message,'err'); }
-}
-async function saveSettings(){ try { await apiFetch('/api/admin/settings',{method:'POST',body:JSON.stringify({announcement:document.getElementById('setAnnouncement').value,maintenance:document.getElementById('setMaintenance').value})}); toast('Saved'); } catch(e){ toast(e.message,'err'); } }
-async function loadUpdates(){
-  try {
-    const u = await apiFetch('/api/admin/updates');
-    document.getElementById('adminUpdates').innerHTML = u.length ? u.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center">
-      <div><p class="text-xs font-bold">${esc(x.game)} · <span class="text-purple-400">${esc(x.status)}</span></p><p class="text-[11px] text-gray-400">${esc(x.note)}</p></div>
-      <button class="btn-danger text-[10px]" onclick="delUpdate('${x.id}')">Delete</button>
-    </div>`).join('') : '<p class="text-xs text-gray-500 text-center py-6">No updates.</p>';
-  } catch(e){ toast('Updates: '+e.message,'err'); }
-}
-async function postUpdate(){ const g=document.getElementById('updGame').value.trim(), s=document.getElementById('updStatus').value, n=document.getElementById('updNote').value.trim(); if(!g||!n) return toast('Game & note required','err'); try { await apiFetch('/api/admin/updates',{method:'POST',body:JSON.stringify({game:g,status:s,note:n})}); document.getElementById('updGame').value=''; document.getElementById('updNote').value=''; toast('Posted'); loadUpdates(); } catch(e){ toast(e.message,'err'); } }
-async function delUpdate(id){ if(!confirm('Delete?')) return; try { await apiFetch('/api/admin/updates/'+id,{method:'DELETE'}); loadUpdates(); } catch(e){ toast(e.message,'err'); } }
-document.addEventListener('DOMContentLoaded', boot);
+async function delUpdate(id){ if(!confirm('Delete update?')) return; try { await apiFetch('/api/admin/updates/'+id,{method:'DELETE'}); load(); } catch(e){} }
+document.addEventListener('DOMContentLoaded', load);
 </script>
 </body>
 </html>
