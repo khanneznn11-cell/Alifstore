@@ -6,7 +6,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=5">
 </head>
 <body class="min-h-screen flex flex-col">
 <header class="px-4 py-3 flex justify-between items-center">
@@ -15,22 +15,28 @@
 </header>
 <main class="flex-1 flex items-center justify-center px-4 pb-10">
   <div class="w-full max-w-md glass rounded-3xl p-6">
-    <div class="flex mb-6 bg-gray-900/60 rounded-xl p-1">
+    <div class="flex mb-5 bg-gray-900/60 rounded-xl p-1">
       <button id="tabLogin" class="flex-1 py-2 rounded-lg text-sm font-bold bg-purple-600 text-white" onclick="setMode('login')">Login</button>
       <button id="tabRegister" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-400" onclick="setMode('register')">Register</button>
     </div>
     <h2 class="text-2xl font-black mb-1" id="authTitle">Welcome back</h2>
-    <p class="text-xs text-gray-400 mb-5" id="authSub">Login to access your dashboard</p>
+    <p class="text-xs text-gray-400 mb-4" id="authSub">Login to access your dashboard</p>
+
+    <button id="googleBtn" onclick="googleLoginClick()" class="w-full py-3 mb-3 rounded-xl bg-white text-black font-bold text-sm flex items-center justify-center gap-2">
+      <i class="fa-brands fa-google text-red-500"></i> Continue with Google (Gmail)
+    </button>
+    <div id="googleReal" class="mb-3 hidden"></div>
+    <div class="flex items-center gap-2 mb-3"><div class="flex-1 h-px bg-gray-800"></div><span class="text-[10px] text-gray-500">OR EMAIL</span><div class="flex-1 h-px bg-gray-800"></div></div>
+
     <form id="authForm" onsubmit="submitAuth(event)">
       <input type="email" id="email" class="input-box" placeholder="Email address" required>
       <input type="password" id="password" class="input-box" placeholder="Password (min 6 chars)" required minlength="6">
       <div id="confirmWrap" class="hidden"><input type="password" id="confirm" class="input-box" placeholder="Confirm password"></div>
-      <div class="text-right mb-3"><a href="/forgot-password.html" class="text-xs text-purple-400 font-bold">Forgot password?</a></div>
-      <button class="btn-primary w-full py-3 text-sm mt-1" id="authBtn" type="submit">Login</button>
+      <button class="btn-primary w-full py-3 text-sm" id="authBtn" type="submit">Login</button>
     </form>
   </div>
 </main>
-<script src="/js/app.js"></script>
+<script src="/js/app.js?v=5"></script>
 <script>
 var mode = 'login';
 function setMode(m){
@@ -47,10 +53,7 @@ async function submitAuth(e){
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   const btn = document.getElementById('authBtn');
-  if (mode === 'register') {
-    const confirm = document.getElementById('confirm').value;
-    if (password !== confirm) return toast('Passwords do not match','err');
-  }
+  if (mode === 'register') { if (password !== document.getElementById('confirm').value) return toast('Passwords do not match','err'); }
   btn.disabled = true; btn.textContent = 'Please wait...';
   try {
     if (mode === 'register') {
@@ -58,13 +61,36 @@ async function submitAuth(e){
       toast('Registered! Now login'); setMode('login'); document.getElementById('password').value=''; document.getElementById('confirm').value='';
     } else {
       const data = await apiFetch('/api/login', { method:'POST', body: JSON.stringify({ email, password }) });
-      ALIF.setAuth(data.token, data.email, data.role);
-      toast('Logged in');
-      setTimeout(()=>{ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 300);
+      ALIF.setAuth(data.token, data.email, data.role); toast('Logged in');
+      setTimeout(()=>{ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 250);
     }
   } catch(err){ toast(err.message,'err'); }
   finally { btn.disabled = false; btn.textContent = mode === 'login' ? 'Login' : 'Create Account'; }
 }
+async function googleLoginClick(){
+  const cfg = await fetch('/api/config').then(r=>r.json()).catch(()=>({googleClientId:''}));
+  if (!cfg.googleClientId) return toast('Gmail login needs GOOGLE_CLIENT_ID in Render env. Use email login for now.', 'err');
+}
+async function handleGoogleCredential(resp){
+  try {
+    const data = await apiFetch('/api/auth/google', { method:'POST', body: JSON.stringify({ credential: resp.credential }) });
+    ALIF.setAuth(data.token, data.email, data.role); toast('Google login successful');
+    setTimeout(()=>{ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 250);
+  } catch(e){ toast(e.message,'err'); }
+}
+window.addEventListener('load', async ()=>{
+  const cfg = await fetch('/api/config').then(r=>r.json()).catch(()=>({googleClientId:''}));
+  if (cfg.googleClientId) {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = ()=>{
+      google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: handleGoogleCredential });
+      google.accounts.id.renderButton(document.getElementById('googleReal'), { theme:'outline', size:'large', width: 320 });
+      document.getElementById('googleReal').classList.remove('hidden');
+      document.getElementById('googleBtn').classList.add('hidden');
+    };
+    document.head.appendChild(s);
+  }
+});
 </script>
 </body>
 </html>
