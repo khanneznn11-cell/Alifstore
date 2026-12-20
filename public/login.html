@@ -6,7 +6,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=5">
+<link rel="stylesheet" href="/css/style.css?v=6">
 </head>
 <body class="min-h-screen flex flex-col">
 <header class="px-4 py-3 flex justify-between items-center">
@@ -20,13 +20,16 @@
       <button id="tabRegister" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-400" onclick="setMode('register')">Register</button>
     </div>
     <h2 class="text-2xl font-black mb-1" id="authTitle">Welcome back</h2>
-    <p class="text-xs text-gray-400 mb-4" id="authSub">Login to access your dashboard</p>
+    <p class="text-xs text-gray-400 mb-5" id="authSub">Login to access your dashboard</p>
 
-    <button id="googleBtn" onclick="googleLoginClick()" class="w-full py-3 mb-3 rounded-xl bg-white text-black font-bold text-sm flex items-center justify-center gap-2">
-      <i class="fa-brands fa-google text-red-500"></i> Continue with Google (Gmail)
-    </button>
-    <div id="googleReal" class="mb-3 hidden"></div>
-    <div class="flex items-center gap-2 mb-3"><div class="flex-1 h-px bg-gray-800"></div><span class="text-[10px] text-gray-500">OR EMAIL</span><div class="flex-1 h-px bg-gray-800"></div></div>
+    <div id="googleWrap" class="mb-3 hidden">
+      <button id="googleBtn" class="w-full py-3 rounded-xl bg-white text-black font-bold text-sm flex items-center justify-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.3 0 24 0 14.6 0 6.5 5.4 2.5 13.2l7.8 6C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.9 7.2l7.6 5.9c4.4-4.1 7.1-10.1 7.1-17.6z"/><path fill="#FBBC05" d="M10.3 28.8c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.8-6C.9 16.4 0 20.1 0 24s.9 7.6 2.5 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.7-3.9-13.7-9.7l-7.8 6C6.5 42.6 14.6 48 24 48z"/></svg>
+        Continue with Gmail
+      </button>
+      <div class="flex items-center gap-2 mt-3"><div class="flex-1 h-px bg-gray-800"></div><span class="text-[10px] text-gray-500">OR</span><div class="flex-1 h-px bg-gray-800"></div></div>
+    </div>
+    <div id="googleReal" class="mb-3"></div>
 
     <form id="authForm" onsubmit="submitAuth(event)">
       <input type="email" id="email" class="input-box" placeholder="Email address" required>
@@ -36,7 +39,7 @@
     </form>
   </div>
 </main>
-<script src="/js/app.js?v=5"></script>
+<script src="/js/app.js?v=6"></script>
 <script>
 var mode = 'login';
 function setMode(m){
@@ -67,10 +70,6 @@ async function submitAuth(e){
   } catch(err){ toast(err.message,'err'); }
   finally { btn.disabled = false; btn.textContent = mode === 'login' ? 'Login' : 'Create Account'; }
 }
-async function googleLoginClick(){
-  const cfg = await fetch('/api/config').then(r=>r.json()).catch(()=>({googleClientId:''}));
-  if (!cfg.googleClientId) return toast('Gmail login needs GOOGLE_CLIENT_ID in Render env. Use email login for now.', 'err');
-}
 async function handleGoogleCredential(resp){
   try {
     const data = await apiFetch('/api/auth/google', { method:'POST', body: JSON.stringify({ credential: resp.credential }) });
@@ -80,16 +79,15 @@ async function handleGoogleCredential(resp){
 }
 window.addEventListener('load', async ()=>{
   const cfg = await fetch('/api/config').then(r=>r.json()).catch(()=>({googleClientId:''}));
-  if (cfg.googleClientId) {
-    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-    s.onload = ()=>{
-      google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: handleGoogleCredential });
-      google.accounts.id.renderButton(document.getElementById('googleReal'), { theme:'outline', size:'large', width: 320 });
-      document.getElementById('googleReal').classList.remove('hidden');
-      document.getElementById('googleBtn').classList.add('hidden');
-    };
-    document.head.appendChild(s);
-  }
+  if (!cfg.googleClientId) return; // button hidden if not configured
+  document.getElementById('googleWrap').classList.remove('hidden');
+  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+  s.onload = ()=>{
+    google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: handleGoogleCredential });
+    google.accounts.id.renderButton(document.getElementById('googleReal'), { theme:'filled_black', size:'large', width: 320 });
+    document.getElementById('googleWrap').classList.add('hidden');
+  };
+  document.head.appendChild(s);
 });
 </script>
 </body>
