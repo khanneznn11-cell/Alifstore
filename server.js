@@ -84,6 +84,7 @@ async function binanceDepositHistory(coin = 'USDT', startTime) {
   if (!Array.isArray(d)) throw new Error(d.msg || 'Binance history error');
   return d;
 }
+
 async function verifyBinanceDeposit(txid, amount) {
   try {
     const list = await binanceDepositHistory('USDT', Date.now() - 86400000);
@@ -91,6 +92,7 @@ async function verifyBinanceDeposit(txid, amount) {
     return list.find(d => String(d.txId || '').toLowerCase() === t && Number(d.status) === 1 && Number(d.amount) >= Number(amount)) || null;
   } catch(e) { return null; }
 }
+
 async function verifyTronScan(txid, amount) {
   try {
     const r = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${txid}`, { signal: AbortSignal.timeout(10000) });
@@ -105,12 +107,14 @@ async function verifyTronScan(txid, amount) {
     return rec >= reqd ? { ok: true } : null;
   } catch(e) { return null; }
 }
+
 async function verifyUsdt(txid, amount) {
   if (!/^[0-9a-f]{64}$/i.test(String(txid || ''))) return false;
   if (await verifyBinanceDeposit(txid, amount)) return true;
   if (await verifyTronScan(txid, amount)) return true;
   return false;
 }
+
 async function ensureCol(table, col, def) {
   try {
     const cols = await all(`PRAGMA table_info(${table})`);
@@ -146,7 +150,7 @@ async function initDb() {
   if (!adm) {
     const h = await bcrypt.hash(ADMIN_PASSWORD, 10);
     await run(`INSERT INTO users (email, password, username, role, email_verified) VALUES (?,?,?,?,1)`, [ADMIN_EMAIL, h, 'Admin', 'admin']);
-    await run(`INSERT INTO settings (key, value) VALUES ('maintenance','false'), ('announcement','Welcome to ALIF STORE — Use ALIF10 for 10% off')`);
+    await run(`INSERT INTO settings (key, value) VALUES ('maintenance','false'), ('announcement','Welcome to ALIF STORE - Use ALIF10 for 10% off')`);
   }
 
   const gc = await get(`SELECT COUNT(*) as c FROM games`);
@@ -171,14 +175,14 @@ async function initDb() {
   const uc = await get(`SELECT COUNT(*) as c FROM updates`);
   if (uc.c === 0) {
     await run(`INSERT INTO updates (game, status, note) VALUES ('Oxide: Survival Island','Updated','ULTIMA & TRACEX patched for latest 4.8 update')`);
-    await run(`INSERT INTO updates (game, status, note) VALUES ('8 Ball Pool','Patched','Wizard iOS 8Ball bypass updated — undetected')`);
+    await run(`INSERT INTO updates (game, status, note) VALUES ('8 Ball Pool','Patched','Wizard iOS 8Ball bypass updated - undetected')`);
     await run(`INSERT INTO updates (game, status, note) VALUES ('Last Day Rules: Survival','Maintenance','Ryzo Core updating for new season')`);
   }
 
   const pmc = await get(`SELECT COUNT(*) as c FROM payment_methods`);
   if (pmc.c === 0) {
     await run(`INSERT INTO payment_methods (code, name, icon, type, address, instructions, enabled, sort) VALUES (?,?,?,?,?,?,1,1)`,
-      ['binance_pay', 'Binance Pay', 'https://cryptologos.cc/logos/bnb-bnb-logo.svg', 'manual', '1287203227', 'Open Binance → Pay → Send. Pay ID: 1287203227. Send exact USDT and paste your order ID.']);
+      ['binance_pay', 'Binance Pay', 'https://cryptologos.cc/logos/bnb-bnb-logo.svg', 'manual', '1287203227', 'Open Binance - Pay - Send. Pay ID: 1287203227. Send exact USDT and paste your order ID.']);
     await run(`INSERT INTO payment_methods (code, name, icon, type, address, instructions, enabled, sort) VALUES (?,?,?,?,?,?,1,2)`,
       ['usdt_trc20', 'USDT (TRC20)', 'https://cryptologos.cc/logos/tether-usdt-logo.svg', 'auto', TRC20_ADDRESS, 'Send exact USDT TRC20, then paste 64-char TXID. Auto-verified via Binance/TronScan.']);
     await run(`INSERT INTO payment_methods (code, name, icon, type, address, instructions, enabled, sort) VALUES (?,?,?,?,?,?,1,3)`,
@@ -203,6 +207,7 @@ const auth = wrap(async (req, res, next) => {
   req.user = { id: u.id, email: u.email, role: u.role, jti: p.jti };
   next();
 });
+
 const isAdmin = (req, res, next) => { if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' }); next(); };
 
 async function issueSession(u, req) {
@@ -251,7 +256,7 @@ app.post('/api/auth/google', wrap(async (req, res) => {
       const un = (info.name || email.split('@')[0]).replace(/[^a-zA-Z0-9_. -]/g, '').slice(0, 30) || 'user';
       await run(`INSERT INTO users (email, username, email_verified, auth_provider) VALUES (?,?,1,'google')`, [email, un]);
       u = await get(`SELECT * FROM users WHERE email = ?`, [email]);
-      await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [u.id, 'Welcome to ALIF STORE — Google login successful']);
+      await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [u.id, 'Welcome to ALIF STORE - Google login successful']);
     }
     if (u.status === 'blocked') return res.status(403).json({ error: 'Account blocked' });
     res.json(await issueSession(u, req));
@@ -262,6 +267,7 @@ app.post('/api/logout', auth, wrap(async (req, res) => {
   if (req.user.jti) await run(`DELETE FROM sessions WHERE id = ? AND user_id = ?`, [req.user.jti, req.user.id]);
   res.json({ message: 'Logged out' });
 }));
+
 app.post('/api/logout-all', auth, wrap(async (req, res) => {
   await run(`DELETE FROM sessions WHERE user_id = ?`, [req.user.id]);
   await run(`UPDATE users SET token_version = COALESCE(token_version,0)+1 WHERE id = ?`, [req.user.id]);
@@ -355,10 +361,10 @@ app.get('/api/product/:id', wrap(async (req, res) => {
 app.get('/api/payment-methods', wrap(async (req, res) => {
   res.json(await all(`SELECT * FROM payment_methods WHERE enabled = 1 ORDER BY sort ASC, id ASC`));
 }));
-
 app.get('/api/cart', auth, wrap(async (req, res) => {
   res.json(await all(`SELECT c.id, c.quantity, p.id as plan_id, p.name as plan_name, p.price, pr.name as product_name, pr.img FROM cart c JOIN plans p ON c.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE c.user_id = ?`, [req.user.id]));
 }));
+
 app.post('/api/cart', auth, wrap(async (req, res) => {
   const plan_id = req.body.plan_id;
   if (!plan_id) return res.status(400).json({ error: 'plan_id required' });
@@ -367,15 +373,18 @@ app.post('/api/cart', auth, wrap(async (req, res) => {
   else await run(`INSERT INTO cart (user_id, plan_id) VALUES (?,?)`, [req.user.id, plan_id]);
   res.json({ message: 'Added' });
 }));
+
 app.patch('/api/cart/:id', auth, wrap(async (req, res) => {
   const q = Math.max(1, Math.min(99, parseInt(req.body.quantity || 1, 10)));
   await run(`UPDATE cart SET quantity = ? WHERE id = ? AND user_id = ?`, [q, req.params.id, req.user.id]);
   res.json({ message: 'Updated' });
 }));
+
 app.delete('/api/cart/:id', auth, wrap(async (req, res) => {
   await run(`DELETE FROM cart WHERE id = ? AND user_id = ?`, [req.params.id, req.user.id]);
   res.json({ message: 'Removed' });
 }));
+
 app.post('/api/coupon', auth, wrap(async (req, res) => {
   const code = String(req.body.code || '').toUpperCase().trim();
   const total = Number(req.body.total || 0);
@@ -414,8 +423,8 @@ app.post('/api/wallet/topup', auth, wrap(async (req, res) => {
     await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Wallet credited +$${amount.toFixed(2)}`]);
     return res.json({ message: `Wallet credited +$${amount.toFixed(2)}`, status: 'Completed' });
   }
-  await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Top-up $${amount.toFixed(2)} submitted — awaiting approval`]);
-  res.json({ message: 'Top-up submitted — pending admin approval', status: 'Pending' });
+  await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Top-up $${amount.toFixed(2)} submitted - awaiting approval`]);
+  res.json({ message: 'Top-up submitted - pending admin approval', status: 'Pending' });
 }));
 
 app.post('/api/checkout', auth, wrap(async (req, res) => {
@@ -443,8 +452,8 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
     await run(`DELETE FROM cart WHERE user_id = ?`, [req.user.id]);
     if (coupon_code) await run(`UPDATE coupons SET used_count = used_count + 1 WHERE code = ?`, [coupon_code]);
     await run(`INSERT INTO wallet_transactions (user_id, amount, method, reference, status) VALUES (?,?,?,?,?)`, [req.user.id, -total, 'wallet', 'ORDER-' + orderId, 'Completed']);
-    await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Order #${orderId} paid from wallet — keys delivered`]);
-    return res.json({ message: 'Paid with wallet — keys delivered!', orderId, status: 'Paid' });
+    await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, `Order #${orderId} paid from wallet - keys delivered`]);
+    return res.json({ message: 'Paid with wallet - keys delivered!', orderId, status: 'Paid' });
   }
 
   const pm = await get(`SELECT * FROM payment_methods WHERE code = ? AND enabled = 1`, [methodCode]);
@@ -455,7 +464,7 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   if (pm.type === 'auto') {
     if (methodCode !== 'usdt_trc20') return res.status(400).json({ error: 'Auto verify not configured' });
     auto = await verifyUsdt(ref, total);
-    if (!auto) return res.status(400).json({ error: 'Payment not verified — TXID not found, not credited, or insufficient' });
+    if (!auto) return res.status(400).json({ error: 'Payment not verified - TXID not found, not credited, or insufficient' });
   } else if (ref.length < 6 || ref.length > 120) return res.status(400).json({ error: 'Reference 6-120 chars' });
 
   const status = auto ? 'Paid' : 'Pending';
@@ -475,8 +484,8 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   }
   await run(`DELETE FROM cart WHERE user_id = ?`, [req.user.id]);
   if (coupon_code) await run(`UPDATE coupons SET used_count = used_count + 1 WHERE code = ?`, [coupon_code]);
-  await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, auto ? `Order #${orderId} paid — keys delivered` : `Order #${orderId} submitted — awaiting ${pm.name} approval`]);
-  res.json({ message: auto ? 'Verified & delivered' : `Order submitted — pending ${pm.name} approval`, orderId, status });
+  await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, auto ? `Order #${orderId} paid - keys delivered` : `Order #${orderId} submitted - awaiting ${pm.name} approval`]);
+  res.json({ message: auto ? 'Verified & delivered' : `Order submitted - pending ${pm.name} approval`, orderId, status });
 }));
 
 app.get('/api/my-orders', auth, wrap(async (req, res) => {
@@ -489,14 +498,22 @@ app.get('/api/my-orders', auth, wrap(async (req, res) => {
   res.json(orders);
 }));
 
-app.get('/api/wishlist', auth, wrap(async (req, res) => { res.json(await all(`SELECT w.id as wishlist_id, p.* FROM wishlist w JOIN products p ON w.product_id = p.id WHERE w.user_id = ?`, [req.user.id])); }));
+app.get('/api/wishlist', auth, wrap(async (req, res) => {
+  res.json(await all(`SELECT w.id as wishlist_id, p.* FROM wishlist w JOIN products p ON w.product_id = p.id WHERE w.user_id = ?`, [req.user.id]));
+}));
+
 app.post('/api/wishlist', auth, wrap(async (req, res) => {
   const pid = req.body.product_id;
   const ex = await get(`SELECT id FROM wishlist WHERE user_id = ? AND product_id = ?`, [req.user.id, pid]);
-  if (ex) await run(`DELETE FROM wishlist WHERE id = ?`, [ex.id]); else await run(`INSERT INTO wishlist (user_id, product_id) VALUES (?,?)`, [req.user.id, pid]);
+  if (ex) await run(`DELETE FROM wishlist WHERE id = ?`, [ex.id]);
+  else await run(`INSERT INTO wishlist (user_id, product_id) VALUES (?,?)`, [req.user.id, pid]);
   res.json({ message: 'Updated' });
 }));
-app.delete('/api/wishlist/:id', auth, wrap(async (req, res) => { await run(`DELETE FROM wishlist WHERE id = ? AND user_id = ?`, [req.params.id, req.user.id]); res.json({ message: 'Removed' }); }));
+
+app.delete('/api/wishlist/:id', auth, wrap(async (req, res) => {
+  await run(`DELETE FROM wishlist WHERE id = ? AND user_id = ?`, [req.params.id, req.user.id]);
+  res.json({ message: 'Removed' });
+}));
 
 app.post('/api/review', auth, wrap(async (req, res) => {
   const { product_id, rating, comment } = req.body || {};
@@ -505,13 +522,30 @@ app.post('/api/review', auth, wrap(async (req, res) => {
   res.json({ message: 'Review added' });
 }));
 
-app.get('/api/notifications', auth, wrap(async (req, res) => { res.json(await all(`SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 30`, [req.user.id])); }));
-app.post('/api/notifications/read', auth, wrap(async (req, res) => { await run(`UPDATE notifications SET is_read = 1 WHERE user_id = ?`, [req.user.id]); res.json({ message: 'Read' }); }));
+app.get('/api/notifications', auth, wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 30`, [req.user.id]));
+}));
+
+app.post('/api/notifications/read', auth, wrap(async (req, res) => {
+  await run(`UPDATE notifications SET is_read = 1 WHERE user_id = ?`, [req.user.id]);
+  res.json({ message: 'Read' });
+}));
 
 app.post('/api/support', auth, wrap(async (req, res) => {
   const { subject, message } = req.body || {};
-  if (!subject || !message) return res.status(400).json
-  app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
+  if (!subject || !message) return res.status(400).json({ error: 'Subject & message required' });
+  await run(`INSERT INTO tickets (user_id, subject, message) VALUES (?,?,?)`, [req.user.id, String(subject).slice(0,120), String(message).slice(0,2000)]);
+  res.json({ message: 'Ticket created' });
+}));
+
+app.get('/api/my-tickets', auth, wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM tickets WHERE user_id = ? ORDER BY id DESC`, [req.user.id]));
+}));
+
+app.get('/api/updates', wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM updates ORDER BY id DESC LIMIT 50`));
+}));
+app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
   const users = await get(`SELECT COUNT(*) as c FROM users WHERE role='user'`);
   const orders = await get(`SELECT COUNT(*) as c FROM orders`);
   const revenue = await get(`SELECT SUM(total_amount) as c FROM orders WHERE status='Paid'`);
@@ -523,6 +557,7 @@ app.post('/api/support', auth, wrap(async (req, res) => {
 app.get('/api/admin/games', auth, isAdmin, wrap(async (req, res) => {
   res.json(await all(`SELECT g.*, (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(p.category)=lower(g.name))) as cheat_count FROM games g ORDER BY g.id ASC`));
 }));
+
 app.post('/api/admin/games', auth, isAdmin, wrap(async (req, res) => {
   const { name, icon, original } = req.body || {};
   if (!name) return res.status(400).json({ error: 'Game name required' });
@@ -533,12 +568,14 @@ app.post('/api/admin/games', auth, isAdmin, wrap(async (req, res) => {
     res.json({ message: 'Game added' });
   } catch(e) { res.status(400).json({ error: 'Game already exists' }); }
 }));
+
 app.patch('/api/admin/games/:id', auth, isAdmin, wrap(async (req, res) => {
   const { name, icon, original } = req.body || {};
   await run(`UPDATE games SET name = COALESCE(?,name), icon = COALESCE(?,icon), original = COALESCE(?,original) WHERE id = ?`, [name ?? null, icon ?? null, original === undefined ? null : (original ? 1 : 0), req.params.id]);
   if (name) await run(`UPDATE products SET category = ? WHERE game_id = ?`, [String(name).trim(), req.params.id]);
   res.json({ message: 'Game updated' });
 }));
+
 app.delete('/api/admin/games/:id', auth, isAdmin, wrap(async (req, res) => {
   await run(`DELETE FROM games WHERE id = ?`, [req.params.id]);
   res.json({ message: 'Game deleted' });
@@ -549,6 +586,7 @@ app.get('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
   for (const p of rows) p.plans = await all(`SELECT pl.*, (SELECT COUNT(*) FROM keys WHERE plan_id = pl.id AND status='available') as stock FROM plans pl WHERE product_id = ?`, [p.id]);
   res.json(rows);
 }));
+
 app.post('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
   const { category, name, description, img, video } = req.body || {};
   if (!category || !name) return res.status(400).json({ error: 'Category & name required' });
@@ -562,11 +600,13 @@ app.post('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
   await run(`INSERT INTO updates (game, status, note) VALUES (?,?,?)`, [String(category).trim(), 'Added', `${String(name).trim()} cheat now available`]);
   res.json({ message: 'Product created' });
 }));
+
 app.patch('/api/admin/products/:id', auth, isAdmin, wrap(async (req, res) => {
   const { category, name, description, img, video } = req.body || {};
   await run(`UPDATE products SET category = COALESCE(?,category), name = COALESCE(?,name), description = COALESCE(?,description), img = COALESCE(?,img), video = COALESCE(?,video) WHERE id = ?`, [category ?? null, name ?? null, description ?? null, img ?? null, video === undefined ? null : (video || null), req.params.id]);
   res.json({ message: 'Product updated' });
 }));
+
 app.delete('/api/admin/products/:id', auth, isAdmin, wrap(async (req, res) => {
   const plans = await all(`SELECT id FROM plans WHERE product_id = ?`, [req.params.id]);
   for (const pl of plans) await run(`DELETE FROM keys WHERE plan_id = ?`, [pl.id]);
@@ -574,12 +614,14 @@ app.delete('/api/admin/products/:id', auth, isAdmin, wrap(async (req, res) => {
   await run(`DELETE FROM products WHERE id = ?`, [req.params.id]);
   res.json({ message: 'Deleted' });
 }));
+
 app.post('/api/admin/plans', auth, isAdmin, wrap(async (req, res) => {
   const { product_id, name, price } = req.body || {};
   if (!product_id || !name || isNaN(Number(price))) return res.status(400).json({ error: 'Invalid plan' });
   await run(`INSERT INTO plans (product_id, name, price) VALUES (?,?,?)`, [product_id, String(name).trim(), Number(price)]);
   res.json({ message: 'Plan added' });
 }));
+
 app.post('/api/admin/keys', auth, isAdmin, wrap(async (req, res) => {
   const { plan_id, keys } = req.body || {};
   if (!plan_id) return res.status(400).json({ error: 'plan_id required' });
@@ -593,6 +635,7 @@ app.get('/api/admin/orders', auth, isAdmin, wrap(async (req, res) => {
   for (const o of orders) o.items = await all(`SELECT oi.delivered_key, p.name as plan_name, pr.name as product_name FROM order_items oi JOIN plans p ON oi.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE oi.order_id = ?`, [o.id]);
   res.json(orders);
 }));
+
 app.post('/api/admin/approve-order', auth, isAdmin, wrap(async (req, res) => {
   const o = await get(`SELECT * FROM orders WHERE id = ?`, [req.body.orderId]);
   if (!o) return res.status(404).json({ error: 'Not found' });
@@ -606,9 +649,10 @@ app.post('/api/admin/approve-order', auth, isAdmin, wrap(async (req, res) => {
     await run(`UPDATE order_items SET delivered_key = ? WHERE id = ?`, [dv, it.id]);
   }
   await run(`UPDATE orders SET status='Paid' WHERE id = ?`, [o.id]);
-  if (o.user_id) await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [o.user_id, `Order #${o.id} approved — keys delivered`]);
+  if (o.user_id) await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [o.user_id, `Order #${o.id} approved - keys delivered`]);
   res.json({ message: 'Approved' });
 }));
+
 app.post('/api/admin/reject-order', auth, isAdmin, wrap(async (req, res) => {
   const o = await get(`SELECT * FROM orders WHERE id = ?`, [req.body.orderId]);
   if (!o || o.status !== 'Pending') return res.status(400).json({ error: 'Not pending' });
@@ -620,6 +664,7 @@ app.post('/api/admin/reject-order', auth, isAdmin, wrap(async (req, res) => {
 app.get('/api/admin/topups', auth, isAdmin, wrap(async (req, res) => {
   res.json(await all(`SELECT t.*, u.email FROM wallet_transactions t JOIN users u ON t.user_id = u.id ORDER BY t.id DESC LIMIT 100`));
 }));
+
 app.post('/api/admin/topup-action', auth, isAdmin, wrap(async (req, res) => {
   const { id, action } = req.body || {};
   const t = await get(`SELECT * FROM wallet_transactions WHERE id = ?`, [id]);
@@ -636,8 +681,15 @@ app.post('/api/admin/topup-action', auth, isAdmin, wrap(async (req, res) => {
   res.json({ message: 'Top-up rejected' });
 }));
 
-app.get('/api/admin/users', auth, isAdmin, wrap(async (req, res) => { res.json(await all(`SELECT id, email, username, role, status, balance, email_verified, created_at FROM users ORDER BY id DESC`)); }));
-app.post('/api/admin/user-status', auth, isAdmin, wrap(async (req, res) => { await run(`UPDATE users SET status = ? WHERE id = ?`, [req.body.status, req.body.userId]); res.json({ message: 'Updated' }); }));
+app.get('/api/admin/users', auth, isAdmin, wrap(async (req, res) => {
+  res.json(await all(`SELECT id, email, username, role, status, balance, email_verified, created_at FROM users ORDER BY id DESC`));
+}));
+
+app.post('/api/admin/user-status', auth, isAdmin, wrap(async (req, res) => {
+  await run(`UPDATE users SET status = ? WHERE id = ?`, [req.body.status, req.body.userId]);
+  res.json({ message: 'Updated' });
+}));
+
 app.post('/api/admin/reset-password', auth, isAdmin, wrap(async (req, res) => {
   const { userId, newPass } = req.body || {};
   if (!newPass || String(newPass).length < 6) return res.status(400).json({ error: 'Password min 6' });
@@ -647,7 +699,10 @@ app.post('/api/admin/reset-password', auth, isAdmin, wrap(async (req, res) => {
   res.json({ message: 'Reset' });
 }));
 
-app.get('/api/admin/tickets', auth, isAdmin, wrap(async (req, res) => { res.json(await all(`SELECT t.*, u.email FROM tickets t JOIN users u ON t.user_id = u.id ORDER BY t.id DESC`)); }));
+app.get('/api/admin/tickets', auth, isAdmin, wrap(async (req, res) => {
+  res.json(await all(`SELECT t.*, u.email FROM tickets t JOIN users u ON t.user_id = u.id ORDER BY t.id DESC`));
+}));
+
 app.post('/api/admin/reply-ticket', auth, isAdmin, wrap(async (req, res) => {
   await run(`UPDATE tickets SET reply = ?, status='Closed' WHERE id = ?`, [req.body.reply, req.body.ticketId]);
   const t = await get(`SELECT user_id FROM tickets WHERE id = ?`, [req.body.ticketId]);
@@ -655,27 +710,41 @@ app.post('/api/admin/reply-ticket', auth, isAdmin, wrap(async (req, res) => {
   res.json({ message: 'Replied' });
 }));
 
-app.get('/api/admin/settings', auth, isAdmin, wrap(async (req, res) => { res.json(await all(`SELECT * FROM settings`)); }));
+app.get('/api/admin/settings', auth, isAdmin, wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM settings`));
+}));
+
 app.post('/api/admin/settings', auth, isAdmin, wrap(async (req, res) => {
   for (const [k,v] of Object.entries(req.body || {})) await run(`INSERT INTO settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [k, String(v)]);
   res.json({ message: 'Saved' });
 }));
 
-app.get('/api/admin/updates', auth, isAdmin, wrap(async (req, res) => { res.json(await all(`SELECT * FROM updates ORDER BY id DESC`)); }));
+app.get('/api/admin/updates', auth, isAdmin, wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM updates ORDER BY id DESC`));
+}));
+
 app.post('/api/admin/updates', auth, isAdmin, wrap(async (req, res) => {
   const { game, status, note } = req.body || {};
   if (!game || !note) return res.status(400).json({ error: 'Game & note required' });
   await run(`INSERT INTO updates (game, status, note) VALUES (?,?,?)`, [game, status || 'Updated', note]);
   res.json({ message: 'Posted' });
 }));
+
 app.patch('/api/admin/updates/:id', auth, isAdmin, wrap(async (req, res) => {
   const { game, status, note } = req.body || {};
   await run(`UPDATE updates SET game = COALESCE(?,game), status = COALESCE(?,status), note = COALESCE(?,note) WHERE id = ?`, [game ?? null, status ?? null, note ?? null, req.params.id]);
   res.json({ message: 'Updated' });
 }));
-app.delete('/api/admin/updates/:id', auth, isAdmin, wrap(async (req, res) => { await run(`DELETE FROM updates WHERE id = ?`, [req.params.id]); res.json({ message: 'Deleted' }); }));
 
-app.get('/api/admin/payment-methods', auth, isAdmin, wrap(async (req, res) => { res.json(await all(`SELECT * FROM payment_methods ORDER BY sort ASC, id ASC`)); }));
+app.delete('/api/admin/updates/:id', auth, isAdmin, wrap(async (req, res) => {
+  await run(`DELETE FROM updates WHERE id = ?`, [req.params.id]);
+  res.json({ message: 'Deleted' });
+}));
+
+app.get('/api/admin/payment-methods', auth, isAdmin, wrap(async (req, res) => {
+  res.json(await all(`SELECT * FROM payment_methods ORDER BY sort ASC, id ASC`));
+}));
+
 app.post('/api/admin/payment-methods', auth, isAdmin, wrap(async (req, res) => {
   const { code, name, icon, type, address, instructions, enabled, sort } = req.body || {};
   if (!code || !name) return res.status(400).json({ error: 'Code & name required' });
@@ -684,18 +753,28 @@ app.post('/api/admin/payment-methods', auth, isAdmin, wrap(async (req, res) => {
     res.json({ message: 'Added' });
   } catch(e) { res.status(400).json({ error: 'Code exists' }); }
 }));
+
 app.patch('/api/admin/payment-methods/:id', auth, isAdmin, wrap(async (req, res) => {
   const { name, icon, type, address, instructions, enabled, sort } = req.body || {};
   await run(`UPDATE payment_methods SET name=COALESCE(?,name), icon=COALESCE(?,icon), type=COALESCE(?,type), address=COALESCE(?,address), instructions=COALESCE(?,instructions), enabled=COALESCE(?,enabled), sort=COALESCE(?,sort) WHERE id=?`, [name ?? null, icon ?? null, type ?? null, address ?? null, instructions ?? null, enabled === undefined ? null : (enabled ? 1 : 0), sort === undefined ? null : Number(sort), req.params.id]);
   res.json({ message: 'Updated' });
 }));
-app.delete('/api/admin/payment-methods/:id', auth, isAdmin, wrap(async (req, res) => { await run(`DELETE FROM payment_methods WHERE id = ?`, [req.params.id]); res.json({ message: 'Deleted' }); }));
+
+app.delete('/api/admin/payment-methods/:id', auth, isAdmin, wrap(async (req, res) => {
+  await run(`DELETE FROM payment_methods WHERE id = ?`, [req.params.id]);
+  res.json({ message: 'Deleted' });
+}));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
 app.use((req, res) => {
   if (/\.(css|js|png|jpg|jpeg|webp|mp4|ico|svg)$/i.test(req.path)) return res.status(404).end();
   res.sendFile(path.join(PUB, 'index.html'));
 });
-app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Server error' });
+});
 
 initDb().then(() => app.listen(PORT, '0.0.0.0', () => console.log(`ALIF STORE on :${PORT}`)));
