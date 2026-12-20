@@ -18,7 +18,10 @@ const TRC20_ADDRESS = process.env.TRC20_ADDRESS || 'TEGK3Q1Wk9gaaynCaBVVnuj9vTwX
 const USDT_CONTRACT = process.env.USDT_CONTRACT || 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 const USDT_DECIMALS = 6;
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('hex');
-const UPLOAD_DIR = '/tmp/alif_uploads';
+
+const DATA_DIR = process.env.DATA_DIR || '/tmp';
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch(e) {}
+const UPLOAD_DIR = path.join(DATA_DIR, 'alif_uploads');
 try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); } catch(e) {}
 
 app.use(cors());
@@ -61,7 +64,7 @@ app.get('/', (req, res) => {
   res.sendFile(fs.existsSync(f1) ? f1 : f2);
 });
 
-const db = new sqlite3.Database('/tmp/alif_live.db');
+const db = new sqlite3.Database(path.join(DATA_DIR, 'alif_live.db'));
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function(e){ e ? no(e) : ok(this); }));
 const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => e ? no(e) : ok(r)));
 const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => e ? no(e) : ok(r)));
@@ -114,7 +117,6 @@ async function ensureCol(table, col, def) {
     if (cols.length && !cols.some(c => c.name === col)) await run(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
   } catch(e) {}
 }
-
 async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, password TEXT, username TEXT, full_name TEXT, avatar TEXT, email_verified INTEGER DEFAULT 0, role TEXT DEFAULT 'user', status TEXT DEFAULT 'active', balance REAL DEFAULT 0, auth_provider TEXT DEFAULT 'local', token_version INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   await run(`CREATE TABLE IF NOT EXISTS games (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, icon TEXT, original INTEGER DEFAULT 1, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
@@ -176,13 +178,14 @@ async function initDb() {
   const pmc = await get(`SELECT COUNT(*) as c FROM payment_methods`);
   if (pmc.c === 0) {
     await run(`INSERT INTO payment_methods (code, name, icon, type, address, instructions, enabled, sort) VALUES (?,?,?,?,?,?,1,1)`,
-      ['binance_pay', 'Binance Pay', 'fa-solid fa-coins', 'manual', '1287203227', 'Open Binance → Pay → Send. Pay ID: 1287203227. Send exact USDT amount and paste your Binance Pay order ID / reference below.']);
+      ['binance_pay', 'Binance Pay', 'https://cryptologos.cc/logos/bnb-bnb-logo.svg', 'manual', '1287203227', 'Open Binance → Pay → Send. Pay ID: 1287203227. Send exact USDT and paste your order ID.']);
     await run(`INSERT INTO payment_methods (code, name, icon, type, address, instructions, enabled, sort) VALUES (?,?,?,?,?,?,1,2)`,
-      ['usdt_trc20', 'USDT (TRC20)', 'fa-brands fa-bitcoin', 'auto', TRC20_ADDRESS, 'Send exact USDT TRC20 to this address, then paste the 64-character TXID. Auto-verified via Binance deposit history or TronScan.']);
+      ['usdt_trc20', 'USDT (TRC20)', 'https://cryptologos.cc/logos/tether-usdt-logo.svg', 'auto', TRC20_ADDRESS, 'Send exact USDT TRC20, then paste 64-char TXID. Auto-verified via Binance/TronScan.']);
     await run(`INSERT INTO payment_methods (code, name, icon, type, address, instructions, enabled, sort) VALUES (?,?,?,?,?,?,1,3)`,
-      ['upi', 'UPI', 'fa-solid fa-indian-rupee-sign', 'manual', '4reebkhan-2@okhdfcbank', 'Pay exact INR amount via any UPI app to 4reebkhan-2@okhdfcbank, then enter the 12-digit UTR number below.']);
+      ['upi', 'UPI', 'https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo.png', 'manual', '4reebkhan-2@okhdfcbank', 'Pay exact INR via UPI, then enter 12-digit UTR.']);
   }
 }
+
 const auth = wrap(async (req, res, next) => {
   const t = (req.headers.authorization || '').split(' ')[1];
   if (!t) return res.status(401).json({ error: 'Unauthorized' });
@@ -208,7 +211,6 @@ async function issueSession(u, req) {
   const token = jwt.sign({ id: u.id, email: u.email, role: u.role, tv: u.token_version || 0, jti }, JWT_SECRET, { expiresIn: '7d' });
   return { token, email: u.email, role: u.role };
 }
-
 app.get('/api/config', (req, res) => {
   res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
 });
@@ -284,8 +286,7 @@ app.patch('/api/profile', auth, wrap(async (req, res) => {
     if (av && !/^https?:\/\//.test(av) && !av.startsWith('/uploads/')) return res.status(400).json({ error: 'Invalid avatar' });
     await run(`UPDATE users SET avatar = ? WHERE id = ?`, [av, req.user.id]);
   }
-  const u = await get(`SELECT id, email, role, status, username, full_name, avatar, email_verified, balance, auth_provider, created_at FROM users WHERE id = ?`, [req.user.id]);
-  res.json(u);
+  res.json(await get(`SELECT id, email, role, status, username, full_name, avatar, email_verified, balance, auth_provider, created_at FROM users WHERE id = ?`, [req.user.id]));
 }));
 
 app.post('/api/change-password', auth, wrap(async (req, res) => {
@@ -397,7 +398,7 @@ app.post('/api/wallet/topup', auth, wrap(async (req, res) => {
   const method = String((req.body || {}).method || '').toLowerCase();
   const reference = String((req.body || {}).reference || '').trim();
   if (!(amount >= 1 && amount <= 10000)) return res.status(400).json({ error: 'Amount $1 - $10000' });
-  if (!reference || reference.length < 4) return res.status(400).json({ error: 'Reference required (min 4 chars)' });
+  if (!reference || reference.length < 4) return res.status(400).json({ error: 'Reference required' });
   if (await get(`SELECT id FROM wallet_transactions WHERE lower(reference) = ?`, [reference.toLowerCase()])) return res.status(400).json({ error: 'Reference already used' });
   const pm = await get(`SELECT * FROM payment_methods WHERE code = ? AND enabled = 1`, [method]);
   if (!pm) return res.status(400).json({ error: 'Payment method unavailable' });
@@ -422,7 +423,6 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   const total = Number((req.body || {}).total_amount || 0);
   const coupon_code = (req.body || {}).coupon_code || null;
   const ref = String((req.body || {}).reference || (req.body || {}).txid || '').trim();
-
   const cart = await all(`SELECT c.plan_id, c.quantity, p.price FROM cart c JOIN plans p ON c.plan_id = p.id WHERE c.user_id = ?`, [req.user.id]);
   if (!cart.length) return res.status(400).json({ error: 'Cart empty' });
 
@@ -451,7 +451,6 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   if (!pm) return res.status(400).json({ error: 'Payment method unavailable' });
   if (!ref) return res.status(400).json({ error: 'Payment reference required' });
   if (await get(`SELECT id FROM orders WHERE lower(txid) = ?`, [ref.toLowerCase()])) return res.status(400).json({ error: 'Reference already used' });
-
   let auto = false;
   if (pm.type === 'auto') {
     if (methodCode !== 'usdt_trc20') return res.status(400).json({ error: 'Auto verify not configured' });
@@ -479,6 +478,7 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   await run(`INSERT INTO notifications (user_id, message) VALUES (?,?)`, [req.user.id, auto ? `Order #${orderId} paid — keys delivered` : `Order #${orderId} submitted — awaiting ${pm.name} approval`]);
   res.json({ message: auto ? 'Verified & delivered' : `Order submitted — pending ${pm.name} approval`, orderId, status });
 }));
+
 app.get('/api/my-orders', auth, wrap(async (req, res) => {
   const orders = await all(`SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC`, [req.user.id]);
   for (const o of orders) {
@@ -510,14 +510,8 @@ app.post('/api/notifications/read', auth, wrap(async (req, res) => { await run(`
 
 app.post('/api/support', auth, wrap(async (req, res) => {
   const { subject, message } = req.body || {};
-  if (!subject || !message) return res.status(400).json({ error: 'Subject & message required' });
-  await run(`INSERT INTO tickets (user_id, subject, message) VALUES (?,?,?)`, [req.user.id, String(subject).slice(0,120), String(message).slice(0,2000)]);
-  res.json({ message: 'Ticket created' });
-}));
-app.get('/api/my-tickets', auth, wrap(async (req, res) => { res.json(await all(`SELECT * FROM tickets WHERE user_id = ? ORDER BY id DESC`, [req.user.id])); }));
-app.get('/api/updates', wrap(async (req, res) => { res.json(await all(`SELECT * FROM updates ORDER BY id DESC LIMIT 50`)); }));
-
-app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
+  if (!subject || !message) return res.status(400).json
+  app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
   const users = await get(`SELECT COUNT(*) as c FROM users WHERE role='user'`);
   const orders = await get(`SELECT COUNT(*) as c FROM orders`);
   const revenue = await get(`SELECT SUM(total_amount) as c FROM orders WHERE status='Paid'`);
