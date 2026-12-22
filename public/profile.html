@@ -1,57 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>My Profile | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=5">
+<link rel="stylesheet" href="/css/style.css?v=9">
 </head>
 <body>
+
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
   <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
-  <a href="/index.html" class="btn-ghost text-xs">Store</a>
+  <div class="flex items-center gap-2">
+    <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button>
+    <a href="/index.html" class="btn-ghost text-xs">Store</a>
+  </div>
 </header>
+
 <div class="px-4 pt-5 pb-24">
 
-  <!-- Guest -->
   <div id="guestView" class="hidden">
-    <div class="glass p-8 rounded-3xl text-center mb-4">
+    <div class="glass p-8 rounded-3xl text-center">
       <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-2xl"><i class="fa-solid fa-user"></i></div>
       <h2 class="text-xl font-black mb-1">Welcome to ALIFSTORE</h2>
-      <p class="text-xs text-gray-400 mb-4">Login to view orders, wallet balance & profile.</p>
+      <p class="text-xs text-gray-400 mb-4">Login to view your orders, license keys, wallet and profile.</p>
       <a href="/login.html" class="btn-primary w-full py-3 text-sm block mb-2">Login</a>
       <a href="/login.html" class="btn-ghost w-full py-3 text-sm block">Create Account</a>
     </div>
   </div>
 
-  <!-- Logged in -->
   <div id="appView" class="hidden">
-    <div class="glass p-5 rounded-3xl mb-4 text-center">
-      <img id="meAvatar" class="avatar-lg mx-auto mb-2" src="">
-      <h2 id="meUsername" class="text-lg font-black">—</h2>
-      <p id="meEmail" class="text-xs text-gray-400 mb-3"></p>
-      <div class="glass p-3 rounded-xl mb-3 flex justify-between items-center">
-        <div><p class="text-[10px] text-gray-400">Wallet Balance</p><p id="meBalance" class="text-xl font-black text-purple-400">$0.00</p></div>
-        <a href="/cart.html#wallet" class="btn-primary px-3 py-2 text-xs">Add Funds</a>
+    <div id="profileError" class="hidden glass p-5 rounded-2xl mb-4 text-center"></div>
+
+    <div class="glass p-5 rounded-3xl mb-4">
+      <div class="flex items-center gap-4">
+        <img id="meAvatar" class="avatar-lg" src="" alt="avatar">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="meUsername" class="text-base font-bold truncate">—</h2>
+            <span id="rankBadge" class="badge badge-blue">USER</span>
+            <span id="verifyBadge" class="badge badge-yellow">Unverified</span>
+          </div>
+          <p id="meEmail" class="text-[11px] text-gray-400 truncate"></p>
+          <p class="text-[10px] text-gray-500 mt-1">Joined: <span id="joined">—</span></p>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <button class="btn-primary flex-1 py-2 text-xs" onclick="openEdit()">Edit Profile</button>
-        <button class="btn-danger flex-1 py-2 text-xs" onclick="doLogout()">Logout</button>
+      <div class="flex gap-2 mt-4">
+        <button class="btn-primary flex-1 py-2.5 text-xs" onclick="openEdit()"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+        <button class="btn-danger text-xs px-4" onclick="openModal('logoutModal')"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
       </div>
     </div>
 
-    <h3 class="text-sm font-bold mb-2">My Orders</h3>
-    <div id="ordersList" class="flex flex-col gap-3 mb-5"></div>
-
-    <div class="glass p-4 rounded-2xl mb-4">
-      <h3 class="text-sm font-bold mb-2">Wallet History</h3>
-      <div id="walletTx" class="flex flex-col gap-2"></div>
+    <div class="grid grid-cols-3 gap-2 mb-4">
+      <div class="stat-box"><p class="text-lg font-black text-purple-400" id="stOrders">0</p><p class="text-[9px] text-gray-500 uppercase">Orders</p></div>
+      <div class="stat-box"><p class="text-lg font-black text-blue-400" id="stKeys">0</p><p class="text-[9px] text-gray-500 uppercase">Keys</p></div>
+      <div class="stat-box"><p class="text-lg font-black text-green-400" id="stWish">0</p><p class="text-[9px] text-gray-500 uppercase">Wishlist</p></div>
     </div>
+
+    <div class="glass p-4 rounded-2xl mb-4 flex justify-between items-center">
+      <div>
+        <p class="text-[10px] text-gray-400 uppercase">Wallet Balance</p>
+        <p class="text-xl font-black text-green-400">$<span id="meBalance">0.00</span></p>
+      </div>
+      <a href="/cart.html" class="btn-primary px-4 py-2 text-xs">Add Funds</a>
+    </div>
+
+    <div class="flex gap-2 pb-4 overflow-x-auto hide-scrollbar">
+      <button onclick="showSec('orders')" id="secBtn-orders" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Orders</button>
+      <button onclick="showSec('wishlist')" id="secBtn-wishlist" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Wishlist</button>
+      <button onclick="showSec('support')" id="secBtn-support" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Support</button>
+      <button onclick="showSec('alerts')" id="secBtn-alerts" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Alerts</button>
+      <button onclick="showSec('wallet')" id="secBtn-wallet" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Wallet</button>
+      <button onclick="showSec('settings')" id="secBtn-settings" class="sec-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Settings</button>
+    </div>
+
+    <section id="sec-orders" class="profile-sec active"><div id="ordersList" class="flex flex-col gap-3"></div></section>
+    <section id="sec-wishlist" class="profile-sec"><div id="wishlistList" class="grid grid-cols-2 gap-3"></div></section>
+
+    <section id="sec-support" class="profile-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <h3 class="text-sm font-bold mb-2">Open a Ticket</h3>
+        <input id="ticketSubject" class="input-box" placeholder="Subject" maxlength="120">
+        <textarea id="ticketMessage" class="input-box h-20" placeholder="Describe issue..." maxlength="2000"></textarea>
+        <button id="ticketBtn" class="btn-primary w-full py-2 text-sm" onclick="submitTicket()">Submit Ticket</button>
+      </div>
+      <div id="ticketsList" class="flex flex-col gap-3"></div>
+    </section>
+
+    <section id="sec-alerts" class="profile-sec">
+      <div class="flex justify-between mb-2">
+        <h3 class="text-sm font-bold">Notifications</h3>
+        <button class="text-xs text-purple-400 font-bold" onclick="markRead()">Mark all read</button>
+      </div>
+      <div id="notifList" class="flex flex-col gap-2"></div>
+    </section>
+
+    <section id="sec-wallet" class="profile-sec">
+      <div class="glass p-4 rounded-2xl">
+        <h3 class="text-sm font-bold mb-2">Transactions</h3>
+        <div id="walletTx" class="flex flex-col gap-2"></div>
+      </div>
+    </section>
+
+    <section id="sec-settings" class="profile-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <h3 class="text-sm font-bold mb-2">Change Password</h3>
+        <input type="password" id="oldPass" class="input-box" placeholder="Current password" autocomplete="current-password">
+        <input type="password" id="newPass" class="input-box" placeholder="New password (min 6)" autocomplete="new-password">
+        <button id="changePassBtn" class="btn-primary w-full py-2 text-sm" onclick="changePass()">Update Password</button>
+      </div>
+      <div class="glass p-4 rounded-2xl">
+        <h3 class="text-sm font-bold mb-1">Sessions</h3>
+        <p class="text-xs text-gray-400 mb-3">Sign out from all devices if you suspect someone else has access.</p>
+        <button class="btn-danger w-full py-2 text-xs" onclick="logoutAll()">Logout all devices</button>
+      </div>
+    </section>
   </div>
 </div>
 
+<!-- EDIT MODAL -->
 <div class="modal-overlay" id="editModal">
   <div class="modal-box">
     <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('editModal')">✕</button>
@@ -60,68 +129,217 @@
       <img id="avatarPreview" class="avatar-lg" src="">
       <div class="flex-1"><input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar(this)" class="text-[11px] text-gray-300 w-full"></div>
     </div>
-    <input id="editUsername" class="input-box" placeholder="Name / Username">
+    <input id="editUsername" class="input-box" placeholder="Username" maxlength="30">
     <button id="saveProfileBtn" class="btn-primary w-full py-3 text-sm" onclick="saveProfile()">Save Changes</button>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal-box text-center">
+    <h3 class="text-lg font-bold mb-2">Logout?</h3>
+    <p class="text-xs text-gray-400 mb-4">You will need to login again on this device.</p>
+    <div class="flex gap-2">
+      <button class="btn-ghost flex-1 py-2 text-sm" onclick="closeModal('logoutModal')">Cancel</button>
+      <button class="btn-danger flex-1 py-2 text-sm" onclick="doLogout()">Logout</button>
+    </div>
   </div>
 </div>
 <nav class="bottom-nav flex justify-around items-center h-[70px]">
   <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
-  <a href="/index.html#cheatsSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
+  <a href="/index.html#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
+  <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question text-lg"></i></div><span class="text-[10px] font-bold">Help</span></a>
   <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
   <a href="/profile.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
 </nav>
 
-<script src="/js/app.js?v=5"></script>
+<script src="/js/app.js?v=9"></script>
 <script>
 var me = null, pendingAvatar = null, ordersCache = {};
-function uiAv(u){ const n=(u&&(u.username||u.email))||'U'; return 'https://ui-avatars.com/api/?name='+encodeURIComponent(String(n)[0].toUpperCase())+'&background=8b5cf6&color=fff'; }
-function avatarUrl(u){ return (u&&u.avatar) ? u.avatar : uiAv(u); }
+function avatarUrl(u){ if (u && u.avatar) return u.avatar; return uiAvatar(u); }
 
 document.addEventListener('DOMContentLoaded', boot);
 
 async function boot(){
   if (!ALIF.isLoggedIn()) { document.getElementById('guestView').classList.remove('hidden'); return; }
   document.getElementById('appView').classList.remove('hidden');
-  try {
-    me = await apiFetch('/api/me');
-  } catch(e){ toast(e.message,'err'); return; }
+  document.getElementById('profileError').classList.add('hidden');
+  document.getElementById('meUsername').innerHTML = '<span class="skel" style="display:inline-block;width:120px;height:16px"></span>';
+  document.getElementById('ordersList').innerHTML = skeletonCards(2);
+  try{
+    me = await withTimeout(apiFetch('/api/me'), 12000);
+  }catch(e){
+    showProfileError(e && e.message === 'timeout' ? 'Request timed out' : (e.message || 'Network error'));
+    return;
+  }
+  if (!me) { document.getElementById('guestView').classList.remove('hidden'); document.getElementById('appView').classList.add('hidden'); return; }
   renderHeader();
-  loadOrders();
-  loadWallet();
+  loadOrders(); loadWishlist(); loadTickets(); loadNotifs(); loadWallet();
+  if (location.hash === '#orders') showSec('orders');
 }
+
+function showProfileError(msg){
+  var box = document.getElementById('profileError');
+  box.classList.remove('hidden');
+  box.innerHTML = '<p class="text-sm font-bold text-red-400 mb-1">Could not load your profile</p>' +
+    '<p class="text-xs text-gray-400 mb-3">' + esc(msg) + '</p>' +
+    '<div class="flex gap-2 justify-center">' +
+    '<button class="btn-primary px-4 py-2 text-xs" onclick="boot()">Retry</button>' +
+    '<button class="btn-ghost px-4 py-2 text-xs" onclick="ALIF.logout()">Logout</button></div>';
+  document.getElementById('meUsername').textContent = 'Not loaded';
+  document.getElementById('ordersList').innerHTML = '<p class="text-sm text-gray-500">Could not load orders.</p>';
+}
+
+function showSec(n){
+  document.querySelectorAll('.profile-sec').forEach(function(s){ s.classList.remove('active'); });
+  var sec = document.getElementById('sec-' + n); if (sec) sec.classList.add('active');
+  document.querySelectorAll('.sec-btn').forEach(function(b){ b.classList.remove('bg-purple-600','text-white'); b.classList.add('bg-gray-800','text-gray-400'); });
+  var b = document.getElementById('secBtn-' + n); if (b) { b.classList.remove('bg-gray-800','text-gray-400'); b.classList.add('bg-purple-600','text-white'); }
+}
+
 function renderHeader(){
-  document.getElementById('meUsername').textContent = me.username || me.email.split('@')[0];
-  document.getElementById('meEmail').textContent = me.email;
-  document.getElementById('meBalance').textContent = money(me.balance||0);
-  const av = document.getElementById('meAvatar');
-  av.onerror = ()=>{ av.onerror=null; av.src=uiAv(me); };
+  if (!me) return;
+  document.getElementById('meUsername').textContent = me.username || (me.email || '').split('@')[0] || 'User';
+  document.getElementById('meEmail').textContent = me.email || '';
+  document.getElementById('joined').textContent = (me.created_at || '').slice(0,10) || '—';
+  document.getElementById('meBalance').textContent = Number(me.balance || 0).toFixed(2);
+  var rb = document.getElementById('rankBadge');
+  if (me.role === 'admin') { rb.textContent = 'DEALER'; rb.className = 'badge badge-yellow'; }
+  else { rb.textContent = 'USER'; rb.className = 'badge badge-blue'; }
+  var vb = document.getElementById('verifyBadge');
+  vb.textContent = me.email_verified ? 'Verified' : 'Unverified';
+  vb.className = 'badge ' + (me.email_verified ? 'badge-green' : 'badge-yellow');
+  var av = document.getElementById('meAvatar');
+  av.onerror = function(){ av.onerror = null; av.src = uiAvatar(me); };
   av.src = avatarUrl(me);
 }
+
 async function loadOrders(){
-  try {
-    const orders = await apiFetch('/api/my-orders');
-    ordersCache = {}; orders.forEach(o=>ordersCache[o.id]=o);
-    document.getElementById('ordersList').innerHTML = orders.length ? orders.map(o=>`
-      <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">
-        <div class="flex justify-between mb-1"><p class="text-xs font-bold">Order #${o.id}</p><p class="text-green-400 font-bold text-xs">${money(o.total_amount)}</p></div>
-        <div class="flex gap-2 mb-2"><span class="badge ${o.payment_status==='Paid'?'badge-green':'badge-yellow'}">${esc(o.payment_status)}</span><span class="badge ${o.delivery_status==='Delivered'?'badge-green':'badge-yellow'}">${esc(o.delivery_status)}</span></div>
-        ${(o.items||[]).map(i=>`<div class="mb-1"><p class="text-xs font-bold">${esc(i.product_name)} (${esc(i.plan_name)})</p><div class="key-box mt-1 flex justify-between items-center gap-2"><span class="truncate">${esc(i.delivered_key)}</span><button onclick="navigator.clipboard.writeText('${esc(i.delivered_key)}').then(()=>toast('Copied'))"><i class="fa-regular fa-copy"></i></button></div></div>`).join('')}
-      </div>`).join('') : '<p class="text-sm text-gray-500">No orders yet.</p>';
-  } catch(e){}
+  try{
+    var orders = await apiFetch('/api/my-orders');
+    ordersCache = {}; orders.forEach(function(o){ ordersCache[o.id] = o; });
+    var paid = orders.filter(function(o){ return o.status === 'Paid'; });
+    document.getElementById('stOrders').textContent = orders.length;
+    document.getElementById('stKeys').textContent = orders.reduce(function(s,o){ return s + (o.items || []).length; }, 0);
+    document.getElementById('ordersList').innerHTML = orders.length ? orders.map(function(o){
+      return '<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">' +
+        '<div class="flex justify-between mb-2"><div><p class="text-xs font-bold">Order #' + o.id + '</p>' +
+        '<p class="text-[10px] text-gray-500">' + esc((o.created_at || '').slice(0,16)) + ' · ' + esc((o.payment_method || '').toUpperCase()) + '</p></div>' +
+        '<p class="text-green-400 font-bold text-sm">' + money(o.total_amount) + '</p></div>' +
+        '<div class="flex gap-2 mb-2">' +
+        '<span class="badge ' + (o.payment_status === 'Paid' ? 'badge-green' : o.payment_status === 'Cancelled' ? 'badge-red' : 'badge-yellow') + '">' + esc(o.payment_status) + '</span>' +
+        '<span class="badge ' + (o.delivery_status === 'Delivered' ? 'badge-green' : o.delivery_status === 'Cancelled' ? 'badge-red' : 'badge-yellow') + '">' + esc(o.delivery_status) + '</span></div>' +
+        (o.items || []).map(function(i){
+          return '<div class="mb-1"><p class="text-xs font-bold">' + esc(i.product_name) + ' (' + esc(i.plan_name) + ')</p>' +
+            '<div class="key-box mt-1 flex justify-between items-center gap-2"><span class="truncate">' + esc(i.delivered_key) + '</span>' +
+            '<button onclick="copyText(\'' + esc(i.delivered_key).replace(/'/g, "\\'") + '\')"><i class="fa-regular fa-copy"></i></button></div></div>';
+        }).join('') +
+        '<button class="btn-ghost text-[11px] mt-2" onclick="downloadInvoice(' + o.id + ')"><i class="fa-solid fa-file-arrow-down"></i> Invoice</button></div>';
+    }).join('') : '<div class="sec-empty"><i class="fa-solid fa-key"></i>No orders yet</div>';
+  }catch(e){ document.getElementById('ordersList').innerHTML = '<div class="sec-empty">Could not load orders</div>'; }
 }
+
+function copyText(t){ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast('Copied'); }); else toast('Copy unavailable','err'); }
+
+function downloadInvoice(id){
+  var o = ordersCache[id]; if (!o) return;
+  var rows = (o.items || []).map(function(i){ return '<tr><td>' + esc(i.product_name) + '</td><td>' + esc(i.plan_name) + '</td><td>' + esc(i.delivered_key) + '</td><td>$' + Number(i.price || 0).toFixed(2) + '</td></tr>'; }).join('');
+  var html = '<!doctype html><html><head><meta charset="utf-8"><title>ALIF Invoice #' + o.id + '</title><style>body{font-family:Arial;padding:24px;max-width:720px;margin:auto}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #ddd;padding:8px;font-size:12px;text-align:left}th{background:#f4f4f5}</style></head><body><h1>ALIF STORE</h1><p>Invoice #' + o.id + ' · ' + esc((o.created_at || '').slice(0,16)) + '</p><p>Customer: ' + esc(ALIF.email || '') + '</p><p>Payment: ' + esc(o.payment_status) + ' · Delivery: ' + esc(o.delivery_status) + '</p><p>Reference: ' + esc(o.txid || '') + '</p><table><thead><tr><th>Product</th><th>Plan</th><th>Key</th><th>Price</th></tr></thead><tbody>' + rows + '</tbody></table><p style="text-align:right;font-weight:bold">Total: $' + Number(o.total_amount || 0).toFixed(2) + '</p></body></html>';
+  var blob = new Blob([html], { type: 'text/html' });
+  var url = URL.createObjectURL(blob); var a = document.createElement('a');
+  a.href = url; a.download = 'ALIFSTORE-invoice-' + o.id + '.html'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); toast('Invoice downloaded');
+}
+
+async function loadWishlist(){
+  try{
+    var items = await apiFetch('/api/wishlist');
+    document.getElementById('stWish').textContent = items.length;
+    document.getElementById('wishlistList').innerHTML = items.length ? items.map(function(p){
+      return '<div class="cheat-card"><a href="/index.html?product=' + p.id + '">' + imgTag(p.img, p.name, 'cc-img') + '</a>' +
+        '<h4 class="cc-title">' + esc(p.name) + '</h4>' +
+        '<button class="btn-primary w-full py-1.5 text-[10px] mt-2" onclick="wishAdd(\'' + p.id + '\', this)">Add to cart</button>' +
+        '<button class="btn-danger w-full py-1.5 text-[10px] mt-1" onclick="wishDel(\'' + p.wishlist_id + '\')">Remove</button></div>';
+    }).join('') : '<div class="sec-empty col-span-2"><i class="fa-solid fa-heart"></i>Wishlist empty</div>';
+  }catch(e){}
+}
+async function wishAdd(pid, btn){
+  btn.disabled = true;
+  try{
+    var p = await apiFetch('/api/product/' + pid);
+    var pl = (p.plans || []).slice().sort(function(a,b){ return a.price - b.price; })[0];
+    if (!pl) throw new Error('No plan available');
+    await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: pl.id }) });
+    toast('Added to cart'); loadCartBadge();
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled = false; }
+}
+async function wishDel(id){ try{ await apiFetch('/api/wishlist/' + id, { method:'DELETE' }); loadWishlist(); }catch(e){} }
+
+async function submitTicket(){
+  var s = document.getElementById('ticketSubject').value.trim();
+  var m = document.getElementById('ticketMessage').value.trim();
+  if (!s || !m) return toast('Fill both fields','err');
+  var btn = document.getElementById('ticketBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
+  try{
+    await apiFetch('/api/support', { method:'POST', body: JSON.stringify({ subject: s, message: m }) });
+    toast('Ticket created');
+    document.getElementById('ticketSubject').value = '';
+    document.getElementById('ticketMessage').value = '';
+    loadTickets();
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled = false; btn.textContent = 'Submit Ticket'; }
+}
+async function loadTickets(){
+  try{
+    var t = await apiFetch('/api/my-tickets');
+    document.getElementById('ticketsList').innerHTML = t.length ? t.map(function(x){
+      return '<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1"><p class="font-bold text-sm">' + esc(x.subject) + '</p>' +
+        '<span class="badge ' + (x.status === 'Open' ? 'badge-blue' : 'badge-gray') + '">' + esc(x.status) + '</span></div>' +
+        '<p class="text-xs text-gray-400">' + esc(x.message) + '</p>' +
+        (x.reply ? '<div class="bg-purple-900/20 p-2 rounded-lg mt-2 text-xs text-gray-200"><b>Admin:</b> ' + esc(x.reply) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="sec-empty"><i class="fa-solid fa-headset"></i>No tickets</div>';
+  }catch(e){}
+}
+
+async function loadNotifs(){
+  try{
+    var n = await apiFetch('/api/notifications');
+    document.getElementById('notifList').innerHTML = n.length ? n.map(function(x){
+      return '<div class="p-3 rounded-xl border ' + (x.is_read ? 'border-gray-800 bg-gray-900/40' : 'border-purple-500/30 bg-purple-900/10') + '">' +
+        '<p class="text-xs text-gray-200">' + esc(x.message) + '</p>' +
+        '<p class="text-[10px] text-gray-500 mt-1">' + esc((x.created_at || '').slice(0,16)) + '</p></div>';
+    }).join('') : '<div class="sec-empty"><i class="fa-regular fa-bell"></i>No notifications</div>';
+  }catch(e){}
+}
+async function markRead(){ try{ await apiFetch('/api/notifications/read', { method:'POST' }); loadNotifs(); }catch(e){} }
+
 async function loadWallet(){
-  try {
-    const w = await apiFetch('/api/wallet');
-    document.getElementById('meBalance').textContent = money(w.balance||0);
-    document.getElementById('walletTx').innerHTML = (w.transactions||[]).length ? w.transactions.map(t=>`
-      <div class="flex justify-between items-center text-xs border-b border-gray-800 pb-1">
-        <span class="${t.amount>0?'text-green-400':'text-red-400'} font-bold">${t.amount>0?'+':''}${money(t.amount)}</span>
-        <span class="text-gray-500">${esc(t.method)} · ${esc(t.status)}</span>
-      </div>`).join('') : '<p class="text-xs text-gray-500">No transactions.</p>';
-  } catch(e){}
+  try{
+    var w = await apiFetch('/api/wallet');
+    document.getElementById('meBalance').textContent = Number(w.balance || 0).toFixed(2);
+    document.getElementById('walletTx').innerHTML = (w.transactions || []).length ? w.transactions.map(function(t){
+      return '<div class="flex justify-between items-center text-xs border-b border-gray-800 pb-1">' +
+        '<span class="' + (t.amount > 0 ? 'text-green-400' : 'text-red-400') + ' font-bold">' + (t.amount > 0 ? '+' : '') + money(t.amount) + '</span>' +
+        '<span class="text-gray-500">' + esc(t.method) + ' · ' + esc(t.status) + '</span></div>';
+    }).join('') : '<p class="text-xs text-gray-500">No transactions yet.</p>';
+  }catch(e){}
 }
+
+async function changePass(){
+  var oldPass = document.getElementById('oldPass').value, newPass = document.getElementById('newPass').value;
+  if (newPass.length < 6) return toast('New password min 6','err');
+  var btn = document.getElementById('changePassBtn'); btn.disabled = true;
+  try{
+    await apiFetch('/api/change-password', { method:'POST', body: JSON.stringify({ oldPass: oldPass, newPass: newPass }) });
+    toast('Password updated');
+    document.getElementById('oldPass').value = ''; document.getElementById('newPass').value = '';
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled = false; btn.textContent = 'Update Password'; }
+}
+
 function openEdit(){
-  if (!me) return toast('Loading...','err');
+  if (!me) return toast('Profile not loaded','err');
   pendingAvatar = me.avatar || null;
   document.getElementById('editUsername').value = me.username || '';
   document.getElementById('avatarPreview').src = avatarUrl(me);
@@ -129,30 +347,40 @@ function openEdit(){
   openModal('editModal');
 }
 function uploadAvatar(el){
-  const f = el.files && el.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = async ()=>{
-    try {
-      const res = await apiFetch('/api/upload', { method:'POST', body: JSON.stringify({ filename: f.name, type: f.type, data: r.result }) });
+  var f = el.files && el.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = async function(){
+    try{
+      var res = await apiFetch('/api/upload', { method:'POST', body: JSON.stringify({ filename: f.name, type: f.type, data: r.result }) });
       pendingAvatar = res.url;
       document.getElementById('avatarPreview').src = res.url;
-      toast('Photo uploaded');
-    } catch(e){ toast(e.message,'err'); }
+      toast('Avatar uploaded');
+    }catch(e){ toast(e.message,'err'); }
   };
   r.readAsDataURL(f);
 }
 async function saveProfile(){
-  const username = document.getElementById('editUsername').value.trim();
-  const btn = document.getElementById('saveProfileBtn'); btn.disabled=true; btn.textContent='Saving...';
-  try {
-    const body = { username };
+  var username = document.getElementById('editUsername').value.trim();
+  var btn = document.getElementById('saveProfileBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  try{
+    var body = { username: username };
     if (pendingAvatar) body.avatar = pendingAvatar;
     me = await apiFetch('/api/profile', { method:'PATCH', body: JSON.stringify(body) });
     renderHeader(); closeModal('editModal'); toast('Profile updated');
-  } catch(e){ toast(e.message,'err'); }
-  finally { btn.disabled=false; btn.textContent='Save Changes'; }
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled = false; btn.textContent = 'Save Changes'; }
 }
-function doLogout(){ apiFetch('/api/logout',{method:'POST'}).catch(()=>{}).finally(()=>ALIF.logout()); }
+
+function doLogout(){
+  apiFetch('/api/logout', { method:'POST' }).catch(function(){}).finally(function(){ ALIF.logout(); });
+}
+async function logoutAll(){
+  if (!confirm('Logout from all devices?')) return;
+  try{
+    await apiFetch('/api/logout-all', { method:'POST' });
+    ALIF.clearAuth(); location.href = '/login.html';
+  }catch(e){ toast(e.message,'err'); }
+}
 </script>
 </body>
 </html>
