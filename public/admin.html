@@ -1,162 +1,678 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=5">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/css/style.css?v=9">
 </head>
 <body>
+
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500" onclick="location.href='/index.html'">ALIFSTORE <span class="text-[10px] bg-red-600 px-1.5 py-0.5 rounded text-white">ADMIN</span></h1>
-  <div class="flex gap-2"><a href="/index.html" class="btn-ghost text-xs">Store</a><button onclick="ALIF.logout()" class="btn-danger text-xs">Logout</button></div>
+  <div class="flex items-center gap-2 cursor-pointer" onclick="location.href='/index.html'">
+    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-xs">A</div>
+    <h1 class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE <span class="text-[9px] bg-red-600 px-1.5 py-0.5 rounded text-white align-middle">ADMIN</span></h1>
+  </div>
+  <div class="flex gap-2">
+    <a href="/index.html" class="btn-ghost text-xs">Store</a>
+    <button onclick="ALIF.logout()" class="btn-danger text-xs">Logout</button>
+  </div>
 </header>
-<div class="px-4 pt-4 pb-24">
-  <div class="grid grid-cols-3 gap-2 mb-4">
-    <div class="glass p-3 rounded-xl"><p class="text-lg font-black text-green-400" id="stRevenue">$0</p><p class="text-[9px] text-gray-500">REVENUE</p></div>
-    <div class="glass p-3 rounded-xl"><p class="text-lg font-black text-blue-400" id="stOrders">0</p><p class="text-[9px] text-gray-500">ORDERS</p></div>
-    <div class="glass p-3 rounded-xl"><p class="text-lg font-black text-yellow-400" id="stTopups">0</p><p class="text-[9px] text-gray-500">TOPUPS PENDING</p></div>
-  </div>
-  <div class="flex overflow-x-auto gap-2 pb-3 hide-scrollbar">
-    <button onclick="showTab('products')" id="tabBtn-products" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white whitespace-nowrap">Products</button>
-    <button onclick="showTab('games')" id="tabBtn-games" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Games</button>
-    <button onclick="showTab('orders')" id="tabBtn-orders" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Orders</button>
-    <button onclick="showTab('wallet')" id="tabBtn-wallet" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Topups</button>
-    <button onclick="showTab('updates')" id="tabBtn-updates" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Updates</button>
-    <button onclick="showTab('payments')" id="tabBtn-payments" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Payments</button>
-    <button onclick="showTab('users')" id="tabBtn-users" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 whitespace-nowrap">Users</button>
-  </div>
 
-  <div id="adminTab-products" class="admin-tab active">
-    <div class="glass p-4 rounded-2xl mb-4">
-      <h3 class="text-sm font-bold mb-2">Add Cheat / Product</h3>
-      <input id="npCategory" class="input-box" placeholder="Game name (e.g. Oxide: Survival Island)">
-      <input id="npName" class="input-box" placeholder="Cheat name">
-      <input id="npDesc" class="input-box" placeholder="Description">
-      <input id="npImg" class="input-box" placeholder="Image URL (auto after upload)">
-      <input type="file" id="npImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'npImg')">
-      <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('npImgFile').click()"><i class="fa-solid fa-upload"></i> Choose Photo</button>
-      <input id="npVideo" class="input-box" placeholder="Video URL (optional)">
-      <input type="file" id="npVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'npVideo')">
-      <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('npVideoFile').click()"><i class="fa-solid fa-video"></i> Choose Video</button>
-      <button class="btn-primary w-full py-2 text-sm" onclick="addProduct()">Create Product</button>
-    </div>
-    <div id="adminProducts" class="flex flex-col gap-3"></div>
-  </div>
+<div class="adm-shell px-4 pt-4 pb-24">
+  <aside class="adm-side">
+    <div class="adm-item active" data-tab="dashboard" onclick="showTab('dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
+    <div class="adm-item" data-tab="products" onclick="showTab('products')"><i class="fa-solid fa-box"></i> Products</div>
+    <div class="adm-item" data-tab="games" onclick="showTab('games')"><i class="fa-solid fa-gamepad"></i> Games</div>
+    <div class="adm-item" data-tab="orders" onclick="showTab('orders')"><i class="fa-solid fa-cart-shopping"></i> Orders</div>
+    <div class="adm-item" data-tab="wallet" onclick="showTab('wallet')"><i class="fa-solid fa-wallet"></i> Topups</div>
+    <div class="adm-item" data-tab="users" onclick="showTab('users')"><i class="fa-solid fa-users"></i> Users</div>
+    <div class="adm-item" data-tab="updates" onclick="showTab('updates')"><i class="fa-regular fa-bell"></i> Updates</div>
+    <div class="adm-item" data-tab="videos" onclick="showTab('videos')"><i class="fa-solid fa-video"></i> Videos</div>
+    <div class="adm-item" data-tab="faqs" onclick="showTab('faqs')"><i class="fa-regular fa-circle-question"></i> FAQs</div>
+    <div class="adm-item" data-tab="payments" onclick="showTab('payments')"><i class="fa-solid fa-credit-card"></i> Payments</div>
+    <div class="adm-item" data-tab="tickets" onclick="showTab('tickets')"><i class="fa-solid fa-headset"></i> Tickets</div>
+    <div class="adm-item" data-tab="settings" onclick="showTab('settings')"><i class="fa-solid fa-gear"></i> Settings</div>
+  </aside>
 
-  <div id="adminTab-games" class="admin-tab">
-    <div class="glass p-4 rounded-2xl mb-4">
-      <h3 class="text-sm font-bold mb-2">Add Game</h3>
-      <input id="ngName" class="input-box" placeholder="Game name">
-      <input id="ngIcon" class="input-box" placeholder="Icon URL">
-      <input type="file" id="ngIconFile" accept="image/*" class="hidden" onchange="uploadTo(this,'ngIcon')">
-      <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('ngIconFile').click()"><i class="fa-solid fa-upload"></i> Choose Icon</button>
-      <button class="btn-primary w-full py-2 text-sm" onclick="addGame()">Add Game</button>
-    </div>
-    <div id="adminGames" class="flex flex-col gap-2"></div>
-  </div>
+  <main>
+    <!-- DASHBOARD -->
+    <section id="adm-dashboard" class="adm-sec active">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Today Sales</span><span class="kpi-ic" style="background:rgba(34,197,94,.15);color:#4ade80"><i class="fa-solid fa-dollar-sign"></i></span></div><div class="kpi-val text-green-400" id="kTodaySales">$0</div><div class="kpi-sub"><span id="kTodayOrders">0</span> orders today</div></div>
+        <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Total Revenue</span><span class="kpi-ic" style="background:rgba(59,130,246,.15);color:#60a5fa"><i class="fa-solid fa-coins"></i></span></div><div class="kpi-val text-blue-400" id="kTotalRev">$0</div><div class="kpi-sub"><span id="kTotalOrders">0</span> total orders</div></div>
+        <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Visitors Today</span><span class="kpi-ic" style="background:rgba(139,92,246,.15);color:#a78bfa"><i class="fa-solid fa-eye"></i></span></div><div class="kpi-val text-purple-400" id="kVisitors">0</div><div class="kpi-sub"><span id="kTotalVisits">0</span> all-time</div></div>
+        <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Users</span><span class="kpi-ic" style="background:rgba(250,204,21,.15);color:#facc15"><i class="fa-solid fa-users"></i></span></div><div class="kpi-val text-yellow-400" id="kUsers">0</div><div class="kpi-sub">registered</div></div>
+      </div>
+      <div class="flex gap-2 mb-3 flex-wrap">
+        <span class="pill-link" onclick="showTab('orders')"><i class="fa-solid fa-hourglass-half"></i> Pending orders: <b id="kPendOrders">0</b></span>
+        <span class="pill-link red" onclick="showTab('wallet')"><i class="fa-solid fa-wallet"></i> Pending topups: <b id="kPendTopups">0</b></span>
+      </div>
+      <div class="grid gap-3 mb-3 md:grid-cols-2">
+        <div class="chart-card"><div class="chart-title">Sales — last 7 days</div><div class="chart-wrap"><canvas id="chSales"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Sales by Payment Method</div><div class="chart-wrap"><canvas id="chPay"></canvas></div></div>
+      </div>
+      <div class="grid gap-3 mb-3 md:grid-cols-2">
+        <div class="chart-card"><div class="chart-title">Orders by Status</div><div class="chart-wrap"><canvas id="chStatus"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Top Products</div><div id="topProducts" class="flex flex-col gap-2 text-xs"></div></div>
+      </div>
+      <div class="grid gap-3 md:grid-cols-2">
+        <div class="chart-card"><div class="chart-title">Recent Orders</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>User</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="recentOrders"></tbody></table></div></div>
+        <div class="chart-card"><div class="chart-title">Recent Users</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>User</th><th>Balance</th><th>Last login</th></tr></thead><tbody id="recentUsers"></tbody></table></div></div>
+      </div>
+    </section>
 
-  <div id="adminTab-orders" class="admin-tab"><div id="adminOrders" class="flex flex-col gap-3"></div></div>
+    <!-- PRODUCTS -->
+    <section id="adm-products" class="adm-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <h3 class="text-sm font-bold mb-2">Add Cheat / Product</h3>
+        <input id="npCategory" class="input-box" placeholder="Game name">
+        <input id="npName" class="input-box" placeholder="Cheat name">
+        <input id="npDesc" class="input-box" placeholder="Description">
+        <input id="npImg" class="input-box" placeholder="Image URL (auto after upload)">
+        <input type="file" id="npImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'npImg')">
+        <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('npImgFile').click()"><i class="fa-solid fa-upload"></i> Choose Photo</button>
+        <input id="npVideo" class="input-box" placeholder="Video URL (optional)">
+        <input type="file" id="npVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'npVideo')">
+        <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('npVideoFile').click()"><i class="fa-solid fa-video"></i> Choose Video</button>
+        <button class="btn-primary w-full py-2 text-sm" onclick="addProduct()">Create Product</button>
+      </div>
+      <div id="adminProducts" class="flex flex-col gap-3"></div>
+    </section>
 
-  <div id="adminTab-wallet" class="admin-tab"><div id="adminTopups" class="flex flex-col gap-3"></div></div>
+    <!-- GAMES -->
+    <section id="adm-games" class="adm-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <h3 class="text-sm font-bold mb-2">Add Game</h3>
+        <input id="ngName" class="input-box" placeholder="Game name">
+        <input id="ngIcon" class="input-box" placeholder="Icon URL (auto after upload)">
+        <input type="file" id="ngIconFile" accept="image/*" class="hidden" onchange="uploadTo(this,'ngIcon')">
+        <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('ngIconFile').click()"><i class="fa-solid fa-upload"></i> Choose Icon</button>
+        <button class="btn-primary w-full py-2 text-sm" onclick="addGame()">Add Game</button>
+      </div>
+      <div id="adminGames" class="flex flex-col gap-2"></div>
+    </section>
 
-  <div id="adminTab-updates" class="admin-tab">
-    <div class="glass p-4 rounded-2xl mb-4">
-      <input id="updGame" class="input-box" placeholder="Game">
-      <select id="updStatus" class="input-box"><option>Updated</option><option>Patched</option><option>Maintenance</option></select>
-      <input id="updNote" class="input-box" placeholder="Note">
-      <button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button>
-    </div>
-    <div id="adminUpdates" class="flex flex-col gap-2"></div>
-  </div>
+    <!-- ORDERS -->
+    <section id="adm-orders" class="adm-sec"><div id="adminOrders" class="flex flex-col gap-3"></div></section>
+    <!-- TOPUPS -->
+    <section id="adm-wallet" class="adm-sec"><div id="adminTopups" class="flex flex-col gap-3"></div></section>
+    <!-- USERS -->
+    <section id="adm-users" class="adm-sec"><div id="adminUsers" class="flex flex-col gap-2"></div></section>
 
-  <div id="adminTab-payments" class="admin-tab"><div id="adminPM" class="flex flex-col gap-2"></div></div>
-  <div id="adminTab-users" class="admin-tab"><div id="adminUsers" class="flex flex-col gap-2"></div></div>
+    <!-- UPDATES -->
+    <section id="adm-updates" class="adm-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <h3 class="text-sm font-bold mb-2">Post / Edit Update</h3>
+        <input type="hidden" id="updId">
+        <select id="updType" class="input-box"><option value="update">New Update</option><option value="new_product">New Product</option><option value="promo">Promo</option></select>
+        <input id="updGame" class="input-box" placeholder="Game name">
+        <input id="updTitle" class="input-box" placeholder="Title (e.g. AOS PRO)">
+        <textarea id="updNote" class="input-box h-20" placeholder="Note / description"></textarea>
+        <input id="updImg" class="input-box" placeholder="Thumbnail image URL">
+        <input type="file" id="updImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'updImg')">
+        <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('updImgFile').click()"><i class="fa-solid fa-upload"></i> Choose Thumbnail</button>
+        <button class="btn-primary w-full py-2 text-sm" onclick="saveUpdate()">Save Update</button>
+      </div>
+      <div id="adminUpdates" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section id="adm-videos" class="adm-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <h3 class="text-sm font-bold mb-2">Add Video</h3>
+        <input type="hidden" id="vidId">
+        <select id="vidGame" class="input-box"></select>
+        <select id="vidProduct" class="input-box"></select>
+        <input id="vidTitle" class="input-box" placeholder="Clip title (e.g. ABI Hero)">
+        <input id="vidSub" class="input-box" placeholder="Subtitle (e.g. Click to watch gameplay)">
+        <input id="vidUrl" class="input-box" placeholder="Video URL">
+        <input type="file" id="vidFile" accept="video/*" class="hidden" onchange="uploadTo(this,'vidUrl')">
+        <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('vidFile').click()"><i class="fa-solid fa-upload"></i> Choose Video</button>
+        <input id="vidSort" type="number" class="input-box" placeholder="Sort order">
+        <button class="btn-primary w-full py-2 text-sm" onclick="saveVideo()">Save Video</button>
+      </div>
+      <div id="adminVideos" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- FAQS -->
+    <section id="adm-faqs" class="adm-sec">
+      <div class="glass p-4 rounded-2xl mb-4">
+        <input type="hidden" id="faqId">
+        <input id="faqQ" class="input-box" placeholder="Question">
+        <textarea id="faqA" class="input-box h-20" placeholder="Answer"></textarea>
+        <input id="faqSort" type="number" class="input-box" placeholder="Sort order">
+        <button class="btn-primary w-full py-2 text-sm" onclick="saveFaq()">Save FAQ</button>
+      </div>
+      <div id="adminFaqs" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section id="adm-payments" class="adm-sec">
+      <button class="btn-primary w-full py-2 text-sm mb-3" onclick="openPM()">+ Add Payment Method</button>
+      <div id="adminPM" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- TICKETS -->
+    <section id="adm-tickets" class="adm-sec"><div id="adminTickets" class="flex flex-col gap-3"></div></section>
+
+    <!-- SETTINGS -->
+    <section id="adm-settings" class="adm-sec">
+      <div class="glass p-4 rounded-2xl mb-3">
+        <h3 class="text-sm font-bold mb-2">Website Branding</h3>
+        <img id="logoPreview" src="" class="w-12 h-12 rounded-xl object-cover bg-gray-800 mb-2" onerror="this.style.display='none'">
+        <input id="setLogoUrl" class="input-box text-xs" placeholder="Logo URL">
+        <input type="file" id="setLogoFile" accept="image/*" class="hidden" onchange="uploadTo(this,'setLogoUrl',true)">
+        <button type="button" class="btn-ghost w-full py-2 text-xs mb-2" onclick="document.getElementById('setLogoFile').click()"><i class="fa-solid fa-upload"></i> Choose Logo</button>
+        <input id="setHeroTitle" class="input-box" placeholder="Hero title">
+        <input id="setHeroSub" class="input-box" placeholder="Hero subtitle">
+        <input id="setHeroImg" class="input-box" placeholder="Hero background image URL">
+        <input id="setTelegram" class="input-box" placeholder="Telegram link">
+      </div>
+      <div class="glass p-4 rounded-2xl">
+        <label class="text-xs font-bold mb-1 block">Announcement</label>
+        <input id="setAnnouncement" class="input-box">
+        <label class="text-xs font-bold mb-1 block">Maintenance Mode</label>
+        <select id="setMaintenance" class="input-box"><option value="false">Disabled</option><option value="true">Enabled</option></select>
+        <button class="btn-primary w-full py-2 text-sm" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </section>
+  </main>
 </div>
 
-<script src="/js/app.js?v=5"></script>
+<!-- PRODUCT EDIT MODAL -->
+<div class="modal-overlay" id="prodModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('prodModal')">✕</button>
+    <h3 class="text-lg font-bold mb-3">Edit Product</h3>
+    <input type="hidden" id="epId">
+    <input id="epCategory" class="input-box" placeholder="Category">
+    <input id="epName" class="input-box" placeholder="Name">
+    <input id="epDesc" class="input-box" placeholder="Description">
+    <input id="epImg" class="input-box" placeholder="Image URL">
+    <input type="file" id="epImgFile" accept="image/*" class="hidden" onchange="uploadTo(this,'epImg')">
+    <button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epImgFile').click()">Choose Photo</button>
+    <input id="epVideo" class="input-box" placeholder="Video URL (optional)">
+    <input type="file" id="epVideoFile" accept="video/*" class="hidden" onchange="uploadTo(this,'epVideo')">
+    <button type="button" class="btn-ghost w-full py-1.5 text-xs mb-2" onclick="document.getElementById('epVideoFile').click()">Choose Video</button>
+    <button class="btn-primary w-full py-2 text-sm" onclick="saveProduct()">Save</button>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="pmModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('pmModal')">✕</button>
+    <h3 class="text-lg font-bold mb-3" id="pmTitle">Payment Method</h3>
+    <input type="hidden" id="pmId">
+    <input id="pmCode" class="input-box" placeholder="code (e.g. binance_pay)">
+    <input id="pmName" class="input-box" placeholder="Name">
+    <input id="pmIcon" class="input-box" placeholder="Icon URL or class">
+    <select id="pmType" class="input-box"><option value="manual">Manual</option><option value="auto">Auto (USDT only)</option></select>
+    <input id="pmAddress" class="input-box" placeholder="Pay ID / Address / UPI ID">
+    <textarea id="pmInstructions" class="input-box h-16" placeholder="Instructions"></textarea>
+    <select id="pmEnabled" class="input-box"><option value="1">Enabled</option><option value="0">Disabled</option></select>
+    <input id="pmSort" type="number" class="input-box" placeholder="Sort order">
+    <button class="btn-primary w-full py-2 text-sm" onclick="savePM()">Save</button>
+  </div>
+</div>
+
+<!-- BALANCE MODAL -->
+<div class="modal-overlay" id="balModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('balModal')">✕</button>
+    <h3 class="text-lg font-bold mb-1">Update Balance</h3>
+    <p class="text-xs text-gray-400 mb-3" id="balUserLabel"></p>
+    <input type="hidden" id="balUserId">
+    <input id="balAmount" type="number" step="0.01" class="input-box" placeholder="Amount ($)">
+    <select id="balMode" class="input-box"><option value="add">Add to balance</option><option value="set">Set balance to</option></select>
+    <button class="btn-primary w-full py-2 text-sm" onclick="applyBalance()">Apply</button>
+  </div>
+</div>
+<script src="/js/app.js?v=9"></script>
 <script>
 if (!requireAdmin()) throw new Error('admin');
-document.addEventListener('DOMContentLoaded', ()=>{ loadStats(); loadProducts(); loadGames(); loadOrders(); loadTopups(); loadUpdates(); loadPM(); loadUsers(); });
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
+Chart.defaults.font.family = 'Inter,sans-serif';
+var charts = {}, adminGamesCache = [], adminProductsCache = [];
+
+function drawChart(id, cfg){
+  if (charts[id]) charts[id].destroy();
+  var el = document.getElementById(id); if (!el) return;
+  charts[id] = new Chart(el.getContext('2d'), cfg);
+}
+
 function showTab(t){
-  document.querySelectorAll('.admin-tab').forEach(e=>e.classList.remove('active'));
-  document.getElementById('adminTab-'+t).classList.add('active');
-  document.querySelectorAll('[id^="tabBtn-"]').forEach(b=>{ b.classList.remove('bg-purple-600','text-white'); b.classList.add('bg-gray-800','text-gray-400'); });
-  const b=document.getElementById('tabBtn-'+t); b.classList.remove('bg-gray-800','text-gray-400'); b.classList.add('bg-purple-600','text-white');
+  document.querySelectorAll('.adm-sec').forEach(function(s){ s.classList.remove('active'); });
+  var sec = document.getElementById('adm-' + t); if (sec) sec.classList.add('active');
+  document.querySelectorAll('.adm-item').forEach(function(i){ i.classList.toggle('active', i.dataset.tab === t); });
+  if (t === 'dashboard') loadDashboard();
+  if (t === 'videos') loadVideos();
+  if (t === 'updates') loadUpdates();
+  if (t === 'faqs') loadFaqs();
 }
-async function uploadTo(inputEl, targetId){
-  const f = inputEl.files && inputEl.files[0]; if (!f) return;
-  const target = document.getElementById(targetId); const old = target.value; target.value='Uploading...';
-  try {
-    const data = await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>no(new Error('read')); r.readAsDataURL(f); });
-    const res = await apiFetch('/api/upload',{method:'POST',body:JSON.stringify({filename:f.name,type:f.type,data})});
-    target.value = res.url; toast('Uploaded');
-  } catch(e){ target.value = old; toast(e.message,'err'); }
-  finally { inputEl.value=''; }
+
+document.addEventListener('DOMContentLoaded', function(){
+  loadDashboard(); loadProducts(); loadGames(); loadOrders(); loadTopups(); loadUsers(); loadUpdates(); loadPM(); loadTickets(); loadFaqs(); loadVideos(); loadSettings();
+});
+
+async function uploadTo(inputEl, targetId, isPreview){
+  var f = inputEl.files && inputEl.files[0]; if (!f) return;
+  var target = document.getElementById(targetId); var old = target.value;
+  target.value = 'Uploading...';
+  try{
+    var data = await new Promise(function(ok,no){ var r = new FileReader(); r.onload = function(){ ok(r.result); }; r.onerror = function(){ no(new Error('read')); }; r.readAsDataURL(f); });
+    var res = await apiFetch('/api/upload', { method:'POST', body: JSON.stringify({ filename: f.name, type: f.type, data: data }) });
+    target.value = res.url;
+    if (isPreview){ var p = document.getElementById('logoPreview'); if (p){ p.src = res.url; p.style.display = 'block'; } }
+    toast('Uploaded');
+  }catch(e){ target.value = old; toast(e.message,'err'); }
+  finally{ inputEl.value = ''; }
 }
-async function loadStats(){
-  try { const s=await apiFetch('/api/admin/stats'); document.getElementById('stRevenue').textContent=money(s.revenue); document.getElementById('stOrders').textContent=s.orders; document.getElementById('stTopups').textContent=s.pendingTopups; } catch(e){}
+
+async function loadDashboard(){
+  try{
+    var d = await apiFetch('/api/admin/dashboard');
+    document.getElementById('kTodaySales').textContent = money(d.todaySales);
+    document.getElementById('kTodayOrders').textContent = d.todayOrders;
+    document.getElementById('kTotalRev').textContent = money(d.totalRevenue);
+    document.getElementById('kTotalOrders').textContent = d.totalOrders;
+    document.getElementById('kVisitors').textContent = d.todayVisits;
+    document.getElementById('kTotalVisits').textContent = d.totalVisits;
+    document.getElementById('kUsers').textContent = d.totalUsers;
+    document.getElementById('kPendOrders').textContent = d.pendingOrders;
+    document.getElementById('kPendTopups').textContent = d.pendingTopups;
+
+    drawChart('chSales', {
+      type: 'line',
+      data: { labels: d.salesByDay.map(function(x){ return x.label; }), datasets: [{ label:'Sales', data: d.salesByDay.map(function(x){ return x.amount; }), borderColor:'#8b5cf6', backgroundColor:'rgba(139,92,246,.15)', fill:true, tension:.35, pointRadius:3 }] },
+      options: { plugins:{ legend:{ display:false } }, scales:{ y:{ ticks:{ callback:function(v){ return '$' + v; } } } }, maintainAspectRatio:false }
+    });
+    drawChart('chPay', {
+      type: 'bar',
+      data: { labels: d.paymentBreakdown.map(function(x){ return x.m; }), datasets: [{ label:'Revenue', data: d.paymentBreakdown.map(function(x){ return Number(x.s || 0); }), backgroundColor:['#3b82f6','#8b5cf6','#f59e0b','#22c55e','#ef4444'], borderRadius:8 }] },
+      options: { plugins:{ legend:{ display:false } }, scales:{ y:{ ticks:{ callback:function(v){ return '$' + v; } } } }, maintainAspectRatio:false }
+    });
+    var stMap = {}; (d.orderStatuses || []).forEach(function(s){ stMap[s.status] = s.c; });
+    drawChart('chStatus', {
+      type: 'doughnut',
+      data: { labels: Object.keys(stMap), datasets: [{ data: Object.values(stMap), backgroundColor:['#22c55e','#f59e0b','#ef4444','#64748b'], borderWidth:0 }] },
+      options: { plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:10 } } } }, cutout:'62%', maintainAspectRatio:false }
+    });
+
+    document.getElementById('topProducts').innerHTML = (d.topProducts || []).length ? d.topProducts.map(function(p){
+      return '<div class="flex justify-between items-center border-b border-gray-800 pb-1"><span>' + esc(p.name) + '</span><span class="text-purple-400 font-bold">' + p.c + ' sold · ' + money(p.s) + '</span></div>';
+    }).join('') : '<p class="text-gray-500">No sales yet.</p>';
+
+    document.getElementById('recentOrders').innerHTML = (d.recentOrders || []).map(function(o){
+      var b = o.status === 'Paid' ? 'badge-green' : o.status === 'Pending' ? 'badge-yellow' : 'badge-red';
+      return '<tr><td>#' + o.id + '</td><td>' + esc(o.email) + '</td><td>' + money(o.total_amount) + '</td><td>' + esc(o.payment_method || '') + '</td><td><span class="badge ' + b + '">' + esc(o.status) + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="text-gray-500">No orders</td></tr>';
+
+    document.getElementById('recentUsers').innerHTML = (d.recentUsers || []).map(function(u){
+      return '<tr><td>' + esc(u.email) + '</td><td class="text-green-400">' + money(u.balance || 0) + '</td><td class="text-[10px] text-gray-500">' + esc(String(u.last_login || '—').slice(0,16)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="3" class="text-gray-500">No users</td></tr>';
+  }catch(e){ toast(e.message,'err'); }
 }
+
+// ---- PRODUCTS ----
 async function addProduct(){
-  const category=document.getElementById('npCategory').value.trim(), name=document.getElementById('npName').value.trim(), description=document.getElementById('npDesc').value.trim(), img=document.getElementById('npImg').value.trim(), video=document.getElementById('npVideo').value.trim()||null;
-  if (!category||!name) return toast('Category & name required','err');
-  try {
-    await apiFetch('/api/admin/products',{method:'POST',body:JSON.stringify({category,name,description,img,video})});
-    toast('Product created'); ['npCategory','npName','npDesc','npImg','npVideo'].forEach(id=>document.getElementById(id).value='');
-    loadProducts(); loadGames(); loadStats(); loadUpdates();
-  } catch(e){ toast(e.message,'err'); }
+  var category = document.getElementById('npCategory').value.trim();
+  var name = document.getElementById('npName').value.trim();
+  var description = document.getElementById('npDesc').value.trim();
+  var img = document.getElementById('npImg').value.trim();
+  var video = document.getElementById('npVideo').value.trim() || null;
+  if (!category || !name) return toast('Category & name required','err');
+  try{
+    await apiFetch('/api/admin/products', { method:'POST', body: JSON.stringify({ category: category, name: name, description: description, img: img, video: video }) });
+    toast('Product created');
+    ['npCategory','npName','npDesc','npImg','npVideo'].forEach(function(id){ document.getElementById(id).value = ''; });
+    loadProducts(); loadGames();
+  }catch(e){ toast(e.message,'err'); }
 }
 async function loadProducts(){
-  try {
-    const list=await apiFetch('/api/admin/products');
-    document.getElementById('adminProducts').innerHTML = list.map(p=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-2"><div><p class="text-sm font-bold">${esc(p.name)}</p><p class="text-[10px] text-purple-400">${esc(p.category)}</p></div><button class="btn-danger text-[10px]" onclick="delProduct('${p.id}')">Delete</button></div>${(p.plans||[]).map(pl=>`<div class="bg-black p-3 rounded-xl mb-2 border border-gray-800"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-purple-400">${esc(pl.name)} — ${money(pl.price)}</span><span class="badge badge-green">Stock: ${pl.stock}</span></div><div class="flex gap-2"><textarea id="keys_${pl.id}" class="bg-gray-800 border border-gray-700 text-[10px] p-2 rounded-lg flex-1 text-white outline-none h-12" placeholder="Keys (one per line)"></textarea><button class="bg-purple-600 px-3 rounded-lg text-xs font-bold text-white" onclick="uploadKeys('${pl.id}')">Upload</button></div></div>`).join('')}<button class="btn-ghost text-[10px] mt-1" onclick="addPlan('${p.id}')">+ Add Plan</button></div>`).join('') || '<p class="text-sm text-gray-500">No products.</p>';
-  } catch(e){}
+  try{
+    var list = await apiFetch('/api/admin/products');
+    adminProductsCache = list;
+    document.getElementById('adminProducts').innerHTML = list.map(function(p){
+      return '<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800">' +
+        '<div class="flex justify-between mb-2"><div><p class="text-sm font-bold">' + esc(p.name) + '</p><p class="text-[10px] text-purple-400">' + esc(p.category) + '</p></div>' +
+        '<div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="openProd(\'' + p.id + '\')">Edit</button><button class="btn-danger text-[10px]" onclick="delProduct(\'' + p.id + '\')">Delete</button></div></div>' +
+        (p.plans || []).map(function(pl){
+          return '<div class="bg-black p-3 rounded-xl mb-2 border border-gray-800"><div class="flex justify-between mb-1">' +
+            '<span class="text-xs font-bold text-purple-400">' + esc(pl.name) + ' — ' + money(pl.price) + '</span>' +
+            '<span class="badge badge-green">Stock: ' + pl.stock + '</span></div>' +
+            '<div class="flex gap-2"><textarea id="keys_' + pl.id + '" class="bg-gray-800 border border-gray-700 text-[10px] p-2 rounded-lg flex-1 text-white outline-none h-12" placeholder="Keys (one per line)"></textarea>' +
+            '<button class="bg-purple-600 px-3 rounded-lg text-xs font-bold text-white" onclick="uploadKeys(\'' + pl.id + '\')">Upload</button></div></div>';
+        }).join('') +
+        '<button class="btn-ghost text-[10px] mt-1" onclick="addPlan(\'' + p.id + '\')">+ Add Plan</button></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No products.</p>';
+  }catch(e){}
 }
-async function delProduct(id){ if(!confirm('Delete?')) return; try { await apiFetch('/api/admin/products/'+id,{method:'DELETE'}); loadProducts(); } catch(e){} }
-async function addPlan(pid){ const name=prompt('Plan name'); if(!name) return; const price=prompt('Price USD'); if(!price||isNaN(price)) return; try { await apiFetch('/api/admin/plans',{method:'POST',body:JSON.stringify({product_id:pid,name,price:Number(price)})}); loadProducts(); } catch(e){} }
-async function uploadKeys(planId){ const keys=document.getElementById('keys_'+planId).value; if(!keys.trim()) return; try { const r=await apiFetch('/api/admin/keys',{method:'POST',body:JSON.stringify({plan_id:planId,keys})}); toast(r.message); loadProducts(); } catch(e){ toast(e.message,'err'); } }
+async function delProduct(id){ if (!confirm('Delete?')) return; try{ await apiFetch('/api/admin/products/' + id, { method:'DELETE' }); loadProducts(); }catch(e){} }
+async function addPlan(pid){
+  var name = prompt('Plan name'); if (!name) return;
+  var price = prompt('Price USD'); if (!price || isNaN(price)) return;
+  try{ await apiFetch('/api/admin/plans', { method:'POST', body: JSON.stringify({ product_id: pid, name: name, price: Number(price) }) }); loadProducts(); }catch(e){}
+}
+async function uploadKeys(planId){
+  var keys = document.getElementById('keys_' + planId).value; if (!keys.trim()) return;
+  try{ var r = await apiFetch('/api/admin/keys', { method:'POST', body: JSON.stringify({ plan_id: planId, keys: keys }) }); toast(r.message); loadProducts(); }catch(e){ toast(e.message,'err'); }
+}
+async function openProd(id){
+  var p = adminProductsCache.find(function(x){ return String(x.id) === String(id); }); if (!p) return;
+  document.getElementById('epId').value = p.id;
+  document.getElementById('epCategory').value = p.category || '';
+  document.getElementById('epName').value = p.name || '';
+  document.getElementById('epDesc').value = p.description || '';
+  document.getElementById('epImg').value = p.img || '';
+  document.getElementById('epVideo').value = p.video || '';
+  openModal('prodModal');
+}
+async function saveProduct(){
+  var id = document.getElementById('epId').value;
+  try{
+    await apiFetch('/api/admin/products/' + id, { method:'PATCH', body: JSON.stringify({
+      category: document.getElementById('epCategory').value.trim(),
+      name: document.getElementById('epName').value.trim(),
+      description: document.getElementById('epDesc').value.trim(),
+      img: document.getElementById('epImg').value.trim(),
+      video: document.getElementById('epVideo').value.trim()
+    }) });
+    toast('Updated'); closeModal('prodModal'); loadProducts();
+  }catch(e){ toast(e.message,'err'); }
+}
 
+// ---- GAMES ----
 async function addGame(){
-  const name=document.getElementById('ngName').value.trim(), icon=document.getElementById('ngIcon').value.trim();
+  var name = document.getElementById('ngName').value.trim(), icon = document.getElementById('ngIcon').value.trim();
   if (!name) return toast('Game name required','err');
-  try { await apiFetch('/api/admin/games',{method:'POST',body:JSON.stringify({name,icon,original:1})}); toast('Game added'); document.getElementById('ngName').value=''; document.getElementById('ngIcon').value=''; loadGames(); loadUpdates(); loadStats(); } catch(e){ toast(e.message,'err'); }
+  try{ await apiFetch('/api/admin/games', { method:'POST', body: JSON.stringify({ name: name, icon: icon, original: 1 }) }); toast('Game added'); document.getElementById('ngName').value = ''; document.getElementById('ngIcon').value = ''; loadGames(); loadVideos(); }catch(e){ toast(e.message,'err'); }
 }
 async function loadGames(){
-  try {
-    const g=await apiFetch('/api/admin/games');
-    document.getElementById('adminGames').innerHTML = g.map(x=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex justify-between items-center"><div class="flex items-center gap-2"><img src="${esc(x.icon||'')}" class="w-9 h-9 rounded-full object-cover bg-gray-800" onerror="this.style.display='none'"><div><p class="text-xs font-bold">${esc(x.name)}</p><p class="text-[10px] text-gray-500">${x.cheat_count||0} cheats</p></div></div><button class="btn-danger text-[10px]" onclick="delGame('${x.id}')">Delete</button></div>`).join('');
-  } catch(e){}
+  try{
+    var g = await apiFetch('/api/admin/games');
+    adminGamesCache = g;
+    document.getElementById('adminGames').innerHTML = g.map(function(x){
+      return '<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex justify-between items-center"><div class="flex items-center gap-2"><img src="' + esc(x.icon || '') + '" class="w-9 h-9 rounded-full object-cover bg-gray-800" onerror="this.style.display=\'none\'"><div><p class="text-xs font-bold">' + esc(x.name) + '</p><p class="text-[10px] text-gray-500">' + (x.cheat_count || 0) + ' cheats</p></div></div><button class="btn-danger text-[10px]" onclick="delGame(\'' + x.id + '\')">Delete</button></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No games.</p>';
+    fillVideoSelects();
+  }catch(e){}
 }
-async function delGame(id){ if(!confirm('Delete game?')) return; try { await apiFetch('/api/admin/games/'+id,{method:'DELETE'}); loadGames(); } catch(e){} }
+async function delGame(id){ if (!confirm('Delete game?')) return; try{ await apiFetch('/api/admin/games/' + id, { method:'DELETE' }); loadGames(); }catch(e){} }
 
+// ---- ORDERS ----
 async function loadOrders(){
-  try {
-    const o=await apiFetch('/api/admin/orders');
-    document.getElementById('adminOrders').innerHTML = o.map(x=>`<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1"><p class="text-xs font-bold">#${x.id} — ${esc(x.email||'')}</p><span class="text-green-400 font-bold">${money(x.total_amount)}</span></div><p class="text-[10px] text-gray-500 mb-2">${esc(x.status)} · ${esc(x.payment_method||'')}</p>${x.status==='Pending'?`<div class="flex gap-2"><button class="btn-ok flex-1 text-xs" onclick="approveOrder('${x.id}')">Approve & Deliver</button><button class="btn-danger text-xs" onclick="rejectOrder('${x.id}')">Reject</button></div>`:''}</div>`).join('');
-  } catch(e){}
+  try{
+    var o = await apiFetch('/api/admin/orders');
+    document.getElementById('adminOrders').innerHTML = o.map(function(x){
+      return '<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1"><p class="text-xs font-bold">#' + x.id + ' — ' + esc(x.email || '') + '</p><span class="text-green-400 font-bold">' + money(x.total_amount) + '</span></div>' +
+        '<p class="text-[10px] text-gray-500 mb-2">' + esc(x.status) + ' · ' + esc(x.payment_method || '') + ' · ' + esc(String(x.created_at || '').slice(0,16)) + '</p>' +
+        (x.status === 'Pending' ? '<div class="flex gap-2"><button class="btn-ok flex-1 text-xs" onclick="approveOrder(\'' + x.id + '\')">Approve & Deliver</button><button class="btn-danger text-xs" onclick="rejectOrder(\'' + x.id + '\')">Reject</button></div>' : '') + '</div>';
+    }).join('') || '<p class="text-sm text-gray-500">No orders.</p>';
+  }catch(e){}
 }
-async function approveOrder(id){ try { await apiFetch('/api/admin/approve-order',{method:'POST',body:JSON.stringify({orderId:id})}); toast('Approved'); loadOrders(); loadStats(); } catch(e){ toast(e.message,'err'); } }
-async function rejectOrder(id){ try { await apiFetch('/api/admin/reject-order',{method:'POST',body:JSON.stringify({orderId:id})}); toast('Rejected'); loadOrders(); loadStats(); } catch(e){} }
+async function approveOrder(id){ try{ await apiFetch('/api/admin/approve-order', { method:'POST', body: JSON.stringify({ orderId: id }) }); toast('Approved'); loadOrders(); loadDashboard(); }catch(e){ toast(e.message,'err'); } }
+async function rejectOrder(id){ try{ await apiFetch('/api/admin/reject-order', { method:'POST', body: JSON.stringify({ orderId: id }) }); toast('Rejected'); loadOrders(); loadDashboard(); }catch(e){} }
 
+// ---- TOPUPS ----
 async function loadTopups(){
-  try {
-    const t=await apiFetch('/api/admin/topups');
-    document.getElementById('adminTopups').innerHTML = t.map(x=>`<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800"><div class="flex justify-between"><p class="text-xs font-bold">${esc(x.email)}</p><p class="text-green-400 font-bold">${money(x.amount)}</p></div><p class="text-[10px] text-gray-500 mb-2">${esc(x.method)} · ${esc(x.reference)} · ${esc(x.status)}</p>${x.status==='Pending'?`<div class="flex gap-2"><button class="btn-ok flex-1 text-xs" onclick="topupAction('${x.id}','approve')">Approve & Credit</button><button class="btn-danger text-xs" onclick="topupAction('${x.id}','reject')">Reject</button></div>`:''}</div>`).join('') || '<p class="text-sm text-gray-500">No topups.</p>';
-  } catch(e){}
+  try{
+    var t = await apiFetch('/api/admin/topups');
+    document.getElementById('adminTopups').innerHTML = t.map(function(x){
+      return '<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800"><div class="flex justify-between"><p class="text-xs font-bold">' + esc(x.email) + '</p><p class="text-green-400 font-bold">' + money(x.amount) + '</p></div>' +
+        '<p class="text-[10px] text-gray-500 mb-1">' + esc(x.method) + ' · ' + esc(x.status) + '</p>' +
+        '<p class="key-box text-[10px] mb-2">' + esc(x.reference || '') + '</p>' +
+        (x.status === 'Pending' ? '<div class="flex gap-2"><button class="btn-ok flex-1 text-xs" onclick="topupAction(\'' + x.id + '\',\'approve\')">Approve & Credit</button><button class="btn-danger text-xs" onclick="topupAction(\'' + x.id + '\',\'reject\')">Reject</button></div>' : '') + '</div>';
+    }).join('') || '<p class="text-sm text-gray-500">No topups.</p>';
+  }catch(e){}
 }
-async function topupAction(id, action){ try { const r=await apiFetch('/api/admin/topup-action',{method:'POST',body:JSON.stringify({id,action})}); toast(r.message); loadTopups(); loadStats(); loadUsers(); } catch(e){ toast(e.message,'err'); } }
+async function topupAction(id, action){ try{ var r = await apiFetch('/api/admin/topup-action', { method:'POST', body: JSON.stringify({ id: id, action: action }) }); toast(r.message); loadTopups(); loadDashboard(); loadUsers(); }catch(e){ toast(e.message,'err'); } }
+  </script>
+  <script>
+// ---- USERS ----
+async function loadUsers(){
+  try{
+    var u = await apiFetch('/api/admin/users-full');
+    document.getElementById('adminUsers').innerHTML = u.map(function(x){
+      var b = x.status === 'active' ? 'badge-green' : 'badge-red';
+      return '<div class="bg-gray-900 p-3 rounded-xl border border-gray-800"><div class="flex justify-between items-start gap-2">' +
+        '<div class="min-w-0"><p class="text-xs font-bold truncate">' + esc(x.email) + '</p>' +
+        '<p class="text-[10px] text-gray-500">' + esc(x.role) + ' · <span class="badge ' + b + '">' + esc(x.status) + '</span> · orders ' + (x.orders_count || 0) + ' · spent ' + money(x.spent || 0) + '</p>' +
+        '<p class="text-[10px] text-gray-500">last login: ' + esc(String(x.last_login || '—').slice(0,16)) + '</p></div>' +
+        '<div class="text-right"><p class="text-green-400 font-black">' + money(x.balance || 0) + '</p></div></div>' +
+        '<div class="flex gap-2 mt-2 flex-wrap">' +
+        '<button class="btn-ghost text-[10px]" onclick="openBal(\'' + x.id + '\',\'' + esc(x.email) + '\')">Balance</button>' +
+        '<button class="btn-ghost text-[10px]" onclick="resetPass(\'' + x.id + '\')">Reset Pass</button>' +
+        '<button class="' + (x.status === 'active' ? 'btn-danger' : 'btn-ok') + ' text-[10px]" onclick="toggleUser(\'' + x.id + '\',\'' + (x.status === 'active' ? 'blocked' : 'active') + '\')">' + (x.status === 'active' ? 'Ban' : 'Unban') + '</button>' +
+        '</div></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No users.</p>';
+  }catch(e){}
+}
+async function toggleUser(id, status){ try{ await apiFetch('/api/admin/user-status', { method:'POST', body: JSON.stringify({ userId: id, status: status }) }); toast(status === 'blocked' ? 'User banned' : 'User unbanned'); loadUsers(); }catch(e){ toast(e.message,'err'); } }
+async function resetPass(id){ var np = prompt('New password (min 6)'); if (!np || np.length < 6) return; try{ await apiFetch('/api/admin/reset-password', { method:'POST', body: JSON.stringify({ userId: id, newPass: np }) }); toast('Password reset'); }catch(e){ toast(e.message,'err'); } }
+function openBal(id, email){ document.getElementById('balUserId').value = id; document.getElementById('balUserLabel').textContent = email; document.getElementById('balAmount').value = ''; openModal('balModal'); }
+async function applyBalance(){
+  var id = document.getElementById('balUserId').value, amount = document.getElementById('balAmount').value, mode = document.getElementById('balMode').value;
+  if (!amount || isNaN(Number(amount))) return toast('Enter numeric amount','err');
+  try{ var r = await apiFetch('/api/admin/user-balance', { method:'POST', body: JSON.stringify({ userId: id, amount: Number(amount), mode: mode }) }); toast(r.message); closeModal('balModal'); loadUsers(); loadDashboard(); }catch(e){ toast(e.message,'err'); }
+}
 
-async function postUpdate(){ const game=document.getElementById('updGame').value.trim(), status=document.getElementById('updStatus').value, note=document.getElementById('updNote').value.trim(); if(!game||!note) return toast('Game & note required','err'); try { await apiFetch('/api/admin/updates',{method:'POST',body:JSON.stringify({game,status,note})}); document.getElementById('updGame').value=''; document.getElementById('updNote').value=''; toast('Posted'); loadUpdates(); } catch(e){ toast(e.message,'err'); } }
-async function loadUpdates(){ try { const u=await apiFetch('/api/admin/updates'); document.getElementById('adminUpdates').innerHTML = u.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between"><div><p class="text-xs font-bold">${esc(x.game)} · <span class="text-purple-400">${esc(x.status)}</span></p><p class="text-[11px] text-gray-400">${esc(x.note)}</p></div><button class="btn-danger text-[10px]" onclick="delUpdate('${x.id}')">Delete</button></div>`).join(''); } catch(e){} }
-async function delUpdate(id){ try { await apiFetch('/api/admin/updates/'+id,{method:'DELETE'}); loadUpdates(); } catch(e){} }
+// ---- UPDATES ----
+async function saveUpdate(){
+  var id = document.getElementById('updId').value;
+  var body = {
+    type: document.getElementById('updType').value,
+    game: document.getElementById('updGame').value.trim(),
+    title: document.getElementById('updTitle').value.trim(),
+    note: document.getElementById('updNote').value.trim(),
+    img: document.getElementById('updImg').value.trim()
+  };
+  if (!body.title || !body.note) return toast('Title & note required','err');
+  try{
+    if (id) await apiFetch('/api/admin/updates/' + id, { method:'PATCH', body: JSON.stringify(body) });
+    else await apiFetch('/api/admin/updates', { method:'POST', body: JSON.stringify(body) });
+    toast('Saved');
+    ['updId','updGame','updTitle','updNote','updImg'].forEach(function(i){ document.getElementById(i).value = ''; });
+    loadUpdates();
+  }catch(e){ toast(e.message,'err'); }
+}
+async function loadUpdates(){
+  try{
+    var u = await apiFetch('/api/admin/updates');
+    document.getElementById('adminUpdates').innerHTML = u.map(function(x){
+      return '<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold">' + esc(x.title || x.game) + ' · <span class="text-purple-400">' + esc(x.type) + '</span></p>' +
+        '<p class="text-[11px] text-gray-400 truncate">' + esc(x.note) + '</p></div>' +
+        '<div class="flex gap-2 shrink-0"><button class="btn-ghost text-[10px]" onclick="editUpdate(\'' + x.id + '\')">Edit</button><button class="btn-danger text-[10px]" onclick="delUpdate(\'' + x.id + '\')">Delete</button></div></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No updates.</p>';
+    window._adminUpdates = u;
+  }catch(e){}
+}
+function editUpdate(id){
+  var u = (window._adminUpdates || []).find(function(x){ return String(x.id) === String(id); }); if (!u) return;
+  document.getElementById('updId').value = u.id;
+  document.getElementById('updType').value = u.type || 'update';
+  document.getElementById('updGame').value = u.game || '';
+  document.getElementById('updTitle').value = u.title || '';
+  document.getElementById('updNote').value = u.note || '';
+  document.getElementById('updImg').value = u.img || '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function delUpdate(id){ if (!confirm('Delete update?')) return; try{ await apiFetch('/api/admin/updates/' + id, { method:'DELETE' }); loadUpdates(); }catch(e){} }
 
-async function loadPM(){ try { const m=await apiFetch('/api/admin/payment-methods'); document.getElementById('adminPM').innerHTML = m.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800"><div class="flex justify-between"><p class="text-xs font-bold">${esc(x.name)}</p><span class="badge ${x.enabled?'badge-green':'badge-red'}">${x.enabled?'ON':'OFF'}</span></div><p class="text-[10px] text-gray-500">${esc(x.code)} · ${esc(x.address)}</p></div>`).join(''); } catch(e){} }
+// ---- VIDEOS ----
+function fillVideoSelects(){
+  var gs = document.getElementById('vidGame'), ps = document.getElementById('vidProduct');
+  if (!gs) return;
+  gs.innerHTML = '<option value="">Select Game</option>' + adminGamesCache.map(function(g){ return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+  ps.innerHTML = '<option value="">Link product (optional)</option>' + adminProductsCache.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + ' (' + esc(p.category) + ')</option>'; }).join('');
+}
+async function loadVideos(){
+  if (!adminProductsCache.length){ try{ adminProductsCache = await apiFetch('/api/admin/products'); }catch(e){} }
+  fillVideoSelects();
+  try{
+    var v = await apiFetch('/api/admin/videos');
+    document.getElementById('adminVideos').innerHTML = v.map(function(x){
+      return '<div class="bg-gray-900 p-3 rounded-xl border border-gray-800"><div class="flex justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">' + esc(x.title) + '</p><p class="text-[10px] text-gray-500">' + esc(x.game_name || '') + ' · ' + esc(x.product_name || 'no product') + '</p></div>' +
+        '<div class="flex gap-2 shrink-0"><button class="btn-ghost text-[10px]" onclick="editVideo(\'' + x.id + '\')">Edit</button><button class="btn-danger text-[10px]" onclick="delVideo(\'' + x.id + '\')">Delete</button></div></div>' +
+        '<p class="text-[10px] text-gray-500 truncate mt-1">' + esc(x.video_url) + '</p></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No videos.</p>';
+    window._adminVideos = v;
+  }catch(e){}
+}
+async function saveVideo(){
+  var id = document.getElementById('vidId').value;
+  var body = {
+    game_id: document.getElementById('vidGame').value || null,
+    product_id: document.getElementById('vidProduct').value || null,
+    title: document.getElementById('vidTitle').value.trim(),
+    subtitle: document.getElementById('vidSub').value.trim(),
+    video_url: document.getElementById('vidUrl').value.trim(),
+    sort_order: Number(document.getElementById('vidSort').value || 0)
+  };
+  if (!body.game_id || !body.title || !body.video_url) return toast('Game, title & video required','err');
+  try{
+    if (id) await apiFetch('/api/admin/videos/' + id, { method:'PATCH', body: JSON.stringify(body) });
+    else await apiFetch('/api/admin/videos', { method:'POST', body: JSON.stringify(body) });
+    toast('Saved');
+    ['vidId','vidTitle','vidSub','vidUrl','vidSort'].forEach(function(i){ document.getElementById(i).value = ''; });
+    loadVideos();
+  }catch(e){ toast(e.message,'err'); }
+}
+function editVideo(id){
+  var v = (window._adminVideos || []).find(function(x){ return String(x.id) === String(id); }); if (!v) return;
+  document.getElementById('vidId').value = v.id;
+  document.getElementById('vidGame').value = v.game_id || '';
+  document.getElementById('vidProduct').value = v.product_id || '';
+  document.getElementById('vidTitle').value = v.title || '';
+  document.getElementById('vidSub').value = v.subtitle || '';
+  document.getElementById('vidUrl').value = v.video_url || '';
+  document.getElementById('vidSort').value = v.sort_order || 0;
+}
+async function delVideo(id){ if (!confirm('Delete video?')) return; try{ await apiFetch('/api/admin/videos/' + id, { method:'DELETE' }); loadVideos(); }catch(e){} }
 
-async function loadUsers(){ try { const u=await apiFetch('/api/admin/users'); document.getElementById('adminUsers').innerHTML = u.map(x=>`<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center"><div><p class="text-xs font-bold">${esc(x.email)}</p><p class="text-[10px] text-gray-500">${esc(x.role)} · balance ${money(x.balance||0)}</p></div><div class="flex gap-2"><button class="btn-ghost text-[10px]" onclick="resetPass('${x.id}')">Reset Pass</button><button class="${x.status==='active'?'btn-danger':'btn-ok'} text-[10px]" onclick="toggleUser('${x.id}','${x.status==='active'?'blocked':'active'}')">${x.status==='active'?'Block':'Unblock'}</button></div></div>`).join(''); } catch(e){} }
-async function toggleUser(id,status){ try { await apiFetch('/api/admin/user-status',{method:'POST',body:JSON.stringify({userId:id,status})}); loadUsers(); } catch(e){} }
-async function resetPass(id){ const np=prompt('New password (min 6)'); if(!np||np.length<6) return; try { await apiFetch('/api/admin/reset-password',{method:'POST',body:JSON.stringify({userId:id,newPass:np})}); toast('Password reset'); } catch(e){ toast(e.message,'err'); } }
+// ---- FAQS ----
+async function saveFaq(){
+  var id = document.getElementById('faqId').value;
+  var body = { question: document.getElementById('faqQ').value.trim(), answer: document.getElementById('faqA').value.trim(), sort_order: Number(document.getElementById('faqSort').value || 0) };
+  if (!body.question || !body.answer) return toast('Question & answer required','err');
+  try{
+    if (id) await apiFetch('/api/admin/faqs/' + id, { method:'PATCH', body: JSON.stringify(body) });
+    else await apiFetch('/api/admin/faqs', { method:'POST', body: JSON.stringify(body) });
+    toast('Saved');
+    ['faqId','faqQ','faqA','faqSort'].forEach(function(i){ document.getElementById(i).value = ''; });
+    loadFaqs();
+  }catch(e){ toast(e.message,'err'); }
+}
+async function loadFaqs(){
+  try{
+    var f = await apiFetch('/api/admin/faqs');
+    document.getElementById('adminFaqs').innerHTML = f.map(function(x){
+      return '<div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold">' + esc(x.question) + '</p><p class="text-[10px] text-gray-400 truncate">' + esc(x.answer) + '</p></div>' +
+        '<div class="flex gap-2 shrink-0"><button class="btn-ghost text-[10px]" onclick="editFaq(\'' + x.id + '\')">Edit</button><button class="btn-danger text-[10px]" onclick="delFaq(\'' + x.id + '\')">Delete</button></div></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No FAQs.</p>';
+    window._adminFaqs = f;
+  }catch(e){}
+}
+function editFaq(id){
+  var f = (window._adminFaqs || []).find(function(x){ return String(x.id) === String(id); }); if (!f) return;
+  document.getElementById('faqId').value = f.id; document.getElementById('faqQ').value = f.question || ''; document.getElementById('faqA').value = f.answer || ''; document.getElementById('faqSort').value = f.sort_order || 0;
+}
+async function delFaq(id){ if (!confirm('Delete FAQ?')) return; try{ await apiFetch('/api/admin/faqs/' + id, { method:'DELETE' }); loadFaqs(); }catch(e){} }
+
+// ---- PAYMENTS ----
+async function loadPM(){
+  try{
+    var m = await apiFetch('/api/admin/payment-methods');
+    document.getElementById('adminPM').innerHTML = m.map(function(x){
+      return '<div class="bg-gray-900 p-3 rounded-xl border border-gray-800"><div class="flex justify-between"><p class="text-xs font-bold">' + esc(x.name) + '</p><span class="badge ' + (x.enabled ? 'badge-green' : 'badge-red') + '">' + (x.enabled ? 'ON' : 'OFF') + '</span></div>' +
+        '<p class="text-[10px] text-gray-500">' + esc(x.code) + ' · ' + esc(x.address || '') + '</p>' +
+        '<div class="flex gap-2 mt-2"><button class="btn-ghost text-[10px]" onclick="openPM(\'' + x.id + '\')">Edit</button><button class="btn-ghost text-[10px]" onclick="togglePM(\'' + x.id + '\',' + (x.enabled ? 0 : 1) + ')">' + (x.enabled ? 'Disable' : 'Enable') + '</button><button class="btn-danger text-[10px]" onclick="delPM(\'' + x.id + '\')">Delete</button></div></div>';
+    }).join('') || '<p class="text-sm text-gray-500">No payment methods.</p>';
+  }catch(e){}
+}
+async function openPM(id){
+  try{
+    var list = await apiFetch('/api/admin/payment-methods');
+    if (id){
+      var m = list.find(function(x){ return String(x.id) === String(id); });
+      document.getElementById('pmTitle').textContent = 'Edit Payment Method';
+      document.getElementById('pmId').value = m.id; document.getElementById('pmCode').value = m.code; document.getElementById('pmCode').disabled = true;
+      document.getElementById('pmName').value = m.name; document.getElementById('pmIcon').value = m.icon || ''; document.getElementById('pmType').value = m.type;
+      document.getElementById('pmAddress').value = m.address || ''; document.getElementById('pmInstructions').value = m.instructions || '';
+      document.getElementById('pmEnabled').value = m.enabled ? '1' : '0'; document.getElementById('pmSort').value = m.sort || 0;
+    } else {
+      document.getElementById('pmTitle').textContent = 'Add Payment Method';
+      ['pmId','pmCode','pmName','pmIcon','pmAddress','pmInstructions'].forEach(function(i){ document.getElementById(i).value = ''; });
+      document.getElementById('pmCode').disabled = false; document.getElementById('pmType').value = 'manual'; document.getElementById('pmEnabled').value = '1'; document.getElementById('pmSort').value = 0;
+    }
+    openModal('pmModal');
+  }catch(e){}
+}
+async function savePM(){
+  var id = document.getElementById('pmId').value;
+  var body = {
+    name: document.getElementById('pmName').value.trim(), icon: document.getElementById('pmIcon').value.trim(),
+    type: document.getElementById('pmType').value, address: document.getElementById('pmAddress').value.trim(),
+    instructions: document.getElementById('pmInstructions').value.trim(), enabled: document.getElementById('pmEnabled').value === '1',
+    sort: Number(document.getElementById('pmSort').value || 0)
+  };
+  try{
+    if (id) await apiFetch('/api/admin/payment-methods/' + id, { method:'PATCH', body: JSON.stringify(body) });
+    else { body.code = document.getElementById('pmCode').value.trim(); await apiFetch('/api/admin/payment-methods', { method:'POST', body: JSON.stringify(body) }); }
+    toast('Saved'); closeModal('pmModal'); loadPM();
+  }catch(e){ toast(e.message,'err'); }
+}
+async function togglePM(id, en){ try{ await apiFetch('/api/admin/payment-methods/' + id, { method:'PATCH', body: JSON.stringify({ enabled: !!en }) }); loadPM(); }catch(e){ toast(e.message,'err'); } }
+async function delPM(id){ if (!confirm('Delete payment method?')) return; try{ await apiFetch('/api/admin/payment-methods/' + id, { method:'DELETE' }); loadPM(); }catch(e){} }
+
+// ---- TICKETS ----
+async function loadTickets(){
+  try{
+    var t = await apiFetch('/api/admin/tickets');
+    document.getElementById('adminTickets').innerHTML = t.map(function(x){
+      return '<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1"><p class="text-sm font-bold">' + esc(x.subject) + '</p><span class="badge ' + (x.status === 'Open' ? 'badge-blue' : 'badge-gray') + '">' + esc(x.status) + '</span></div>' +
+        '<p class="text-[10px] text-gray-500 mb-1">' + esc(x.email) + '</p><p class="text-xs text-gray-300 mb-2">' + esc(x.message) + '</p>' +
+        (x.reply ? '<p class="text-xs text-green-400">Reply: ' + esc(x.reply) + '</p>' : '<div class="flex gap-2"><input id="reply_' + x.id + '" class="bg-gray-800 border border-gray-700 text-xs p-2 rounded-lg flex-1 text-white outline-none" placeholder="Reply..."><button class="btn-ok text-[10px]" onclick="replyTicket(\'' + x.id + '\')">Send</button></div>') + '</div>';
+    }).join('') || '<p class="text-sm text-gray-500">No tickets.</p>';
+  }catch(e){}
+}
+async function replyTicket(id){ var reply = document.getElementById('reply_' + id).value.trim(); if (!reply) return; try{ await apiFetch('/api/admin/reply-ticket', { method:'POST', body: JSON.stringify({ ticketId: id, reply: reply }) }); toast('Replied'); loadTickets(); }catch(e){ toast(e.message,'err'); } }
+
+// ---- SETTINGS ----
+async function loadSettings(){
+  try{
+    var s = await apiFetch('/api/admin/settings');
+    var map = {}; s.forEach(function(x){ map[x.key] = x.value; });
+    document.getElementById('setAnnouncement').value = map.announcement || '';
+    document.getElementById('setMaintenance').value = map.maintenance || 'false';
+    document.getElementById('setLogoUrl').value = map.logo_url || '';
+    document.getElementById('setHeroTitle').value = map.hero_title || '';
+    document.getElementById('setHeroSub').value = map.hero_subtitle || '';
+    document.getElementById('setHeroImg').value = map.hero_image || '';
+    document.getElementById('setTelegram').value = map.telegram_link || '';
+    if (map.logo_url){ var p = document.getElementById('logoPreview'); p.src = map.logo_url; p.style.display = 'block'; }
+  }catch(e){}
+}
+async function saveSettings(){
+  try{
+    await apiFetch('/api/admin/settings', { method:'POST', body: JSON.stringify({
+      announcement: document.getElementById('setAnnouncement').value,
+      maintenance: document.getElementById('setMaintenance').value,
+      logo_url: document.getElementById('setLogoUrl').value.trim(),
+      hero_title: document.getElementById('setHeroTitle').value.trim(),
+      hero_subtitle: document.getElementById('setHeroSub').value.trim(),
+      hero_image: document.getElementById('setHeroImg').value.trim(),
+      telegram_link: document.getElementById('setTelegram').value.trim()
+    }) });
+    toast('Settings saved'); loadSettings();
+  }catch(e){ toast(e.message,'err'); }
+}
 </script>
 </body>
 </html>
