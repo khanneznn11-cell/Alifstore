@@ -1,49 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Login | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=6">
+<link rel="stylesheet" href="/css/style.css?v=9">
 </head>
 <body class="min-h-screen flex flex-col">
+
 <header class="px-4 py-3 flex justify-between items-center">
   <a href="/index.html" class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE</a>
   <a href="/index.html" class="text-xs text-gray-400 font-bold"><i class="fa-solid fa-arrow-left"></i> Back</a>
 </header>
+
 <main class="flex-1 flex items-center justify-center px-4 pb-10">
-  <div class="w-full max-w-md glass rounded-3xl p-6">
+  <div class="w-full max-w-md glass rounded-3xl p-6" id="authCard">
     <div class="flex mb-5 bg-gray-900/60 rounded-xl p-1">
       <button id="tabLogin" class="flex-1 py-2 rounded-lg text-sm font-bold bg-purple-600 text-white" onclick="setMode('login')">Login</button>
       <button id="tabRegister" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-400" onclick="setMode('register')">Register</button>
     </div>
     <h2 class="text-2xl font-black mb-1" id="authTitle">Welcome back</h2>
-    <p class="text-xs text-gray-400 mb-5" id="authSub">Login to access your dashboard</p>
+    <p class="text-xs text-gray-400 mb-4" id="authSub">Login to access your dashboard</p>
 
     <div id="googleWrap" class="mb-3 hidden">
-      <button id="googleBtn" class="w-full py-3 rounded-xl bg-white text-black font-bold text-sm flex items-center justify-center gap-2">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.3 0 24 0 14.6 0 6.5 5.4 2.5 13.2l7.8 6C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.9 7.2l7.6 5.9c4.4-4.1 7.1-10.1 7.1-17.6z"/><path fill="#FBBC05" d="M10.3 28.8c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.8-6C.9 16.4 0 20.1 0 24s.9 7.6 2.5 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.7-3.9-13.7-9.7l-7.8 6C6.5 42.6 14.6 48 24 48z"/></svg>
-        Continue with Gmail
-      </button>
-      <div class="flex items-center gap-2 mt-3"><div class="flex-1 h-px bg-gray-800"></div><span class="text-[10px] text-gray-500">OR</span><div class="flex-1 h-px bg-gray-800"></div></div>
+      <div id="googleBtnSlot"></div>
+      <div class="flex items-center gap-2 mt-3"><div class="flex-1 h-px bg-gray-800"></div><span class="text-[10px] text-gray-500">OR EMAIL</span><div class="flex-1 h-px bg-gray-800"></div></div>
     </div>
-    <div id="googleReal" class="mb-3"></div>
 
     <form id="authForm" onsubmit="submitAuth(event)">
       <input type="email" id="email" class="input-box" placeholder="Email address" required>
       <input type="password" id="password" class="input-box" placeholder="Password (min 6 chars)" required minlength="6">
       <div id="confirmWrap" class="hidden"><input type="password" id="confirm" class="input-box" placeholder="Confirm password"></div>
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-[10px] text-gray-500">Min 6 characters</span>
+        <button type="button" class="text-xs text-purple-400 font-bold" onclick="openForgot()">Forgot password?</button>
+      </div>
       <button class="btn-primary w-full py-3 text-sm" id="authBtn" type="submit">Login</button>
     </form>
+    <p class="text-[11px] text-center text-gray-500 mt-4">By continuing you agree to Terms & Privacy Policy.</p>
+  </div>
+
+  <!-- Reset password card (shown if ?reset=token in URL) -->
+  <div class="w-full max-w-md glass rounded-3xl p-6 hidden" id="resetCard">
+    <h2 class="text-2xl font-black mb-1">Reset password</h2>
+    <p class="text-xs text-gray-400 mb-5">Choose a new password for your account.</p>
+    <input type="password" id="resetPass" class="input-box" placeholder="New password (min 6 chars)" autocomplete="new-password">
+    <input type="password" id="resetConfirm" class="input-box" placeholder="Confirm new password" autocomplete="new-password">
+    <button id="resetBtn" class="btn-primary w-full py-3 text-sm" onclick="submitReset()">Reset Password</button>
+    <p class="text-center text-xs text-gray-400 mt-4"><a href="/login.html" class="text-purple-400 font-bold">Back to login</a></p>
   </div>
 </main>
-<script src="/js/app.js?v=6"></script>
+
+<!-- FORGOT MODAL -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('forgotModal')">✕</button>
+    <h3 class="text-lg font-bold mb-1">Forgot password</h3>
+    <p class="text-xs text-gray-400 mb-4">Enter your account email. We'll generate a secure reset link (valid 1 hour).</p>
+    <input type="email" id="forgotEmail" class="input-box" placeholder="Email address">
+    <button id="forgotBtn" class="btn-primary w-full py-3 text-sm" onclick="submitForgot()">Generate Reset Link</button>
+    <div id="forgotResult" class="text-xs text-gray-300 mt-3"></div>
+  </div>
+</div>
+
+<script src="/js/app.js?v=9"></script>
 <script>
 var mode = 'login';
 function setMode(m){
-  mode = m; const isLogin = m === 'login';
+  mode = m;
+  var isLogin = m === 'login';
   document.getElementById('tabLogin').className = 'flex-1 py-2 rounded-lg text-sm font-bold ' + (isLogin ? 'bg-purple-600 text-white' : 'text-gray-400');
   document.getElementById('tabRegister').className = 'flex-1 py-2 rounded-lg text-sm font-bold ' + (!isLogin ? 'bg-purple-600 text-white' : 'text-gray-400');
   document.getElementById('authTitle').textContent = isLogin ? 'Welcome back' : 'Create account';
@@ -51,43 +79,95 @@ function setMode(m){
   document.getElementById('authBtn').textContent = isLogin ? 'Login' : 'Create Account';
   document.getElementById('confirmWrap').classList.toggle('hidden', isLogin);
 }
+async function postJson(url, body){
+  var r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  var d = null; try { d = await r.json(); } catch(e){}
+  if (!r.ok) throw new Error((d && d.error) || ('Error ' + r.status));
+  return d;
+}
 async function submitAuth(e){
   e.preventDefault();
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const btn = document.getElementById('authBtn');
-  if (mode === 'register') { if (password !== document.getElementById('confirm').value) return toast('Passwords do not match','err'); }
+  var email = document.getElementById('email').value.trim();
+  var password = document.getElementById('password').value;
+  var btn = document.getElementById('authBtn');
+  if (mode === 'register'){
+    if (password !== document.getElementById('confirm').value) return toast('Passwords do not match','err');
+  }
   btn.disabled = true; btn.textContent = 'Please wait...';
-  try {
-    if (mode === 'register') {
-      await apiFetch('/api/register', { method:'POST', body: JSON.stringify({ email, password }) });
-      toast('Registered! Now login'); setMode('login'); document.getElementById('password').value=''; document.getElementById('confirm').value='';
+  try{
+    if (mode === 'register'){
+      await postJson('/api/register', { email: email, password: password });
+      toast('Registered! Now login');
+      setMode('login'); document.getElementById('password').value=''; document.getElementById('confirm').value='';
     } else {
-      const data = await apiFetch('/api/login', { method:'POST', body: JSON.stringify({ email, password }) });
-      ALIF.setAuth(data.token, data.email, data.role); toast('Logged in');
-      setTimeout(()=>{ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 250);
+      var data = await postJson('/api/login', { email: email, password: password });
+      ALIF.setAuth(data.token, data.email, data.role);
+      toast('Logged in');
+      setTimeout(function(){ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 250);
     }
-  } catch(err){ toast(err.message,'err'); }
-  finally { btn.disabled = false; btn.textContent = mode === 'login' ? 'Login' : 'Create Account'; }
+  }catch(err){ toast(err.message,'err'); }
+  finally{ btn.disabled = false; btn.textContent = mode === 'login' ? 'Login' : 'Create Account'; }
 }
-async function handleGoogleCredential(resp){
-  try {
-    const data = await apiFetch('/api/auth/google', { method:'POST', body: JSON.stringify({ credential: resp.credential }) });
-    ALIF.setAuth(data.token, data.email, data.role); toast('Google login successful');
-    setTimeout(()=>{ location.href = data.role === 'admin' ? '/admin.html' : '/profile.html'; }, 250);
-  } catch(e){ toast(e.message,'err'); }
+function openForgot(){ openModal('forgotModal'); }
+async function submitForgot(){
+  var email = document.getElementById('forgotEmail').value.trim();
+  if (!email) return toast('Enter your email','err');
+  var btn = document.getElementById('forgotBtn'); btn.disabled = true; btn.textContent = 'Working...';
+  var box = document.getElementById('forgotResult');
+  try{
+    var data = await postJson('/api/auth/forgot', { email: email });
+    box.innerHTML = '<p class="text-green-400">' + esc(data.message || 'Request received') + '</p>';
+    if (data.resetUrl){
+      box.innerHTML += '<p class="mt-2 text-gray-400">Email service is not configured — open your reset link:</p>' +
+        '<a href="' + data.resetUrl + '" class="btn-primary inline-flex mt-2 px-4 py-2 text-xs">Open Reset Link</a>';
+    }
+  }catch(e){ box.innerHTML = '<p class="text-red-400">' + esc(e.message) + '</p>'; }
+  finally{ btn.disabled = false; btn.textContent = 'Generate Reset Link'; }
 }
-window.addEventListener('load', async ()=>{
-  const cfg = await fetch('/api/config').then(r=>r.json()).catch(()=>({googleClientId:''}));
-  if (!cfg.googleClientId) return; // button hidden if not configured
-  document.getElementById('googleWrap').classList.remove('hidden');
-  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-  s.onload = ()=>{
-    google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: handleGoogleCredential });
-    google.accounts.id.renderButton(document.getElementById('googleReal'), { theme:'filled_black', size:'large', width: 320 });
-    document.getElementById('googleWrap').classList.add('hidden');
-  };
-  document.head.appendChild(s);
+async function submitReset(){
+  var qp = new URLSearchParams(location.search);
+  var token = qp.get('reset');
+  var newPass = document.getElementById('resetPass').value;
+  var confirm = document.getElementById('resetConfirm').value;
+  if (!newPass || newPass.length < 6) return toast('Password min 6 chars','err');
+  if (newPass !== confirm) return toast('Passwords do not match','err');
+  var btn = document.getElementById('resetBtn'); btn.disabled = true; btn.textContent = 'Resetting...';
+  try{
+    await postJson('/api/auth/reset', { token: token, newPass: newPass });
+    toast('Password reset — redirecting to login');
+    setTimeout(function(){ location.href='/login.html'; }, 700);
+  }catch(e){ toast(e.message,'err'); btn.disabled = false; btn.textContent = 'Reset Password'; }
+}
+function handleGoogleCredential(resp){
+  fetch('/api/auth/google', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ credential: resp.credential }) })
+    .then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); })
+    .then(function(res){
+      if (!res.ok) throw new Error((res.d && res.d.error) || 'Google login failed');
+      ALIF.setAuth(res.d.token, res.d.email, res.d.role);
+      toast('Google login successful');
+      setTimeout(function(){ location.href = res.d.role === 'admin' ? '/admin.html' : '/profile.html'; }, 250);
+    }).catch(function(e){ toast(e.message,'err'); });
+}
+window.addEventListener('load', function(){
+  // reset link view
+  var token = new URLSearchParams(location.search).get('reset');
+  if (token){
+    document.getElementById('authCard').classList.add('hidden');
+    document.getElementById('resetCard').classList.remove('hidden');
+    return;
+  }
+  // google login (only if client id configured)
+  fetch('/api/config').then(function(r){ return r.json(); }).then(function(cfg){
+    if (!cfg.googleClientId) return;
+    document.getElementById('googleWrap').classList.remove('hidden');
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = function(){
+      google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: handleGoogleCredential });
+      google.accounts.id.renderButton(document.getElementById('googleBtnSlot'), { theme:'filled_black', size:'large', width: 340, text:'continue_with' });
+    };
+    document.head.appendChild(s);
+  }).catch(function(){});
 });
 </script>
 </body>
