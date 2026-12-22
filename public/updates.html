@@ -1,51 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Updates | ALIFSTORE</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=5">
+<link rel="stylesheet" href="/css/style.css?v=9">
 </head>
 <body>
+
 <header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
   <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
-  <a href="/index.html" class="btn-ghost text-xs">Home</a>
-</header>
-<div class="px-4 pt-5 pb-24">
-  <h2 class="text-xl font-black mb-1 flex items-center gap-2"><span class="live-dot"></span> Updates</h2>
-  <p class="text-xs text-gray-400 mb-4">Latest game patches, new cheats & maintenance notices.</p>
-
-  <div id="adminUpdateForm" class="hidden glass p-4 rounded-2xl mb-4">
-    <h3 class="text-sm font-bold mb-2">Post Update (Admin)</h3>
-    <input id="updGame" class="input-box" placeholder="Game name">
-    <select id="updStatus" class="input-box"><option value="Updated">Updated</option><option value="Patched">Patched</option><option value="Maintenance">Maintenance</option><option value="New Game">New Game</option></select>
-    <input id="updNote" class="input-box" placeholder="Note">
-    <button class="btn-primary w-full py-2 text-sm" onclick="postUpdate()">Post Update</button>
+  <div class="flex items-center gap-2">
+    <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button>
+    <a href="/index.html" class="btn-ghost text-xs">Home</a>
   </div>
+</header>
 
+<div class="px-4 pt-5 pb-24">
+  <p class="text-[10px] font-bold tracking-widest text-purple-400 uppercase mb-1"><i class="fa-regular fa-bell"></i> Stay Updated</p>
+  <h2 class="text-2xl font-black mb-4">Updates</h2>
+
+  <div class="flex gap-2 overflow-x-auto pb-3 hide-scrollbar" id="updTabs"></div>
   <div id="updList" class="flex flex-col gap-3"></div>
 </div>
-<script src="/js/app.js?v=5"></script>
+
+<nav class="bottom-nav flex justify-around items-center h-[70px]">
+  <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
+  <a href="/index.html#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
+  <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question text-lg"></i></div><span class="text-[10px] font-bold">Help</span></a>
+  <a href="/updates.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
+  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
+</nav>
+
+<script src="/js/app.js?v=9"></script>
 <script>
-async function load(){
-  try {
-    const list = await apiFetch('/api/updates');
-    document.getElementById('updList').innerHTML = list.length ? list.map(u=>{
-      const st = u.status==='Updated'?'badge-green':u.status==='Maintenance'?'badge-yellow':u.status==='New Game'?'badge-blue':'badge-blue';
-      return `<div class="upd-card"><div class="flex justify-between items-center mb-1"><span class="text-sm font-bold">${esc(u.game)}</span><span class="badge ${st}">${esc(u.status)}</span></div><p class="text-xs text-gray-300">${esc(u.note)}</p><p class="text-[10px] text-gray-500 mt-1">${esc((u.created_at||'').slice(0,16))}</p>${ALIF.isAdmin()?`<button class="btn-danger text-[10px] mt-2" onclick="delUpdate('${u.id}')">Delete</button>`:''}</div>`;
-    }).join('') : '<p class="text-sm text-gray-500">No updates yet.</p>';
-  } catch(e){}
-  if (ALIF.isAdmin()) document.getElementById('adminUpdateForm').classList.remove('hidden');
+var allUpdates = [], activeTab = 'all';
+
+function timeAgo(dt){
+  if (!dt) return '';
+  var t = new Date(String(dt).replace(' ', 'T') + 'Z').getTime();
+  if (isNaN(t)) return '';
+  var s = Math.max(1, Math.floor((Date.now() - t) / 1000));
+  if (s < 60) return s + 's ago';
+  var m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+  var h = Math.floor(m / 60); if (h < 24) return h + 'h ago';
+  var d = Math.floor(h / 24); return d + 'd ago';
 }
-async function postUpdate(){
-  const game=document.getElementById('updGame').value.trim(), status=document.getElementById('updStatus').value, note=document.getElementById('updNote').value.trim();
-  if (!game||!note) return toast('Game & note required','err');
-  try { await apiFetch('/api/admin/updates',{method:'POST',body:JSON.stringify({game,status,note})}); document.getElementById('updGame').value=''; document.getElementById('updNote').value=''; toast('Update posted'); load(); } catch(e){ toast(e.message,'err'); }
+
+function renderTabs(){
+  var counts = {
+    all: allUpdates.length,
+    promo: allUpdates.filter(function(u){ return u.type === 'promo'; }).length,
+    update: allUpdates.filter(function(u){ return u.type === 'update'; }).length,
+    new_product: allUpdates.filter(function(u){ return u.type === 'new_product'; }).length
+  };
+  var tabs = [
+    ['all','Latest',counts.all],
+    ['promo','Promo',counts.promo],
+    ['update','New Update',counts.update],
+    ['new_product','New Products',counts.new_product]
+  ];
+  document.getElementById('updTabs').innerHTML = tabs.map(function(t){
+    var active = activeTab === t[0];
+    return '<button onclick="setTab(\'' + t[0] + '\')" class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1 ' +
+      (active ? 'bg-white text-black' : 'bg-gray-800 text-gray-400') + '">' + t[1] +
+      (t[2] ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full ' + (active ? 'bg-orange-500 text-white' : 'bg-orange-500/20 text-orange-400') + '">' + t[2] + '</span>' : '') +
+      '</button>';
+  }).join('');
 }
-async function delUpdate(id){ if(!confirm('Delete update?')) return; try { await apiFetch('/api/admin/updates/'+id,{method:'DELETE'}); load(); } catch(e){} }
-document.addEventListener('DOMContentLoaded', load);
+
+function setTab(t){ activeTab = t; renderTabs(); renderList(); }
+
+function renderList(){
+  var list = activeTab === 'all' ? allUpdates : allUpdates.filter(function(u){ return u.type === activeTab; });
+  var box = document.getElementById('updList');
+  if (!list.length){ box.innerHTML = '<div class="sec-empty"><i class="fa-regular fa-bell"></i>No updates yet.</div>'; return; }
+  box.innerHTML = list.map(function(u){
+    var badge = u.type === 'new_product' ? '<span class="badge badge-green">NEW</span>'
+      : u.type === 'promo' ? '<span class="badge badge-yellow">PROMO</span>'
+      : '<span class="badge badge-blue">UPDATE</span>';
+    return '<div class="upd-card flex gap-3 items-start">' +
+      '<img src="' + esc(u.img || FALLBACK_IMG) + '" class="upd-thumb" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="flex items-center gap-2 mb-1 flex-wrap">' + badge +
+        '<span class="text-xs font-bold truncate">' + esc(u.title || u.game || 'Update') + '</span></div>' +
+        (u.game ? '<p class="text-[10px] text-purple-400 font-bold">' + esc(u.game) + '</p>' : '') +
+        '<p class="text-[11px] text-gray-300 mt-1 leading-snug">' + esc(u.note || '') + '</p>' +
+        '<p class="text-[10px] text-gray-500 mt-2"><i class="fa-solid fa-check text-orange-400"></i> ' + timeAgo(u.created_at) + '</p>' +
+      '</div></div>';
+  }).join('');
+}
+
+async function loadUpdates(){
+  try{
+    allUpdates = await (await fetch('/api/updates')).json();
+    renderTabs(); renderList();
+  }catch(e){
+    document.getElementById('updList').innerHTML = '<div class="sec-empty"><i class="fa-solid fa-triangle-exclamation"></i>Could not load updates.</div>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  loadUpdates();
+  setInterval(function(){ if (allUpdates.length){ renderList(); } }, 60000);
+});
 </script>
 </body>
 </html>
