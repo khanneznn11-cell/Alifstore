@@ -9,48 +9,41 @@ const ALIF = {
   logout(){ this.clearAuth(); location.href = '/login.html'; }
 };
 function uiAvatar(u){ const n=(u&&(u.username||u.email))||'U'; return 'https://ui-avatars.com/api/?name='+encodeURIComponent(String(n)[0].toUpperCase())+'&background=8b5cf6&color=fff'; }
-async function apiFetch(path, options = {}) {
-  const headers = { ...(options.headers || {}) };
-  if (ALIF.token) headers['Authorization'] = 'Bearer ' + ALIF.token;
-  if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-  const res = await fetch(path, { ...options, headers });
-  let data = null; try { data = await res.json(); } catch(e){}
-  if (res.status === 401 || res.status === 403) { ALIF.clearAuth(); if (!location.pathname.endsWith('/login.html')) location.href='/login.html'; throw new Error((data&&data.error)||'Unauthorized'); }
-  if (!res.ok) throw new Error((data&&data.error)||('Error '+res.status));
-  return data;
+async function apiFetch(p,o={}){
+  const h={...(o.headers||{})}; if(ALIF.token)h['Authorization']='Bearer '+ALIF.token;
+  if(o.body&&!h['Content-Type'])h['Content-Type']='application/json';
+  const r=await fetch(p,{...o,headers:h}); let d=null; try{d=await r.json();}catch(e){}
+  if(r.status===401||r.status===403){ALIF.clearAuth();if(!location.pathname.endsWith('/login.html'))location.href='/login.html';throw new Error((d&&d.error)||'Unauthorized');}
+  if(!r.ok)throw new Error((d&&d.error)||('Error '+r.status));
+  return d;
 }
-function openModal(id){ const el=document.getElementById(id); if(el) el.classList.add('active'); }
-function closeModal(id){ const el=document.getElementById(id); if(el) el.classList.remove('active'); }
-function toast(msg, type='ok'){
-  let wrap=document.querySelector('.toast-wrap'); if(!wrap){ wrap=document.createElement('div'); wrap.className='toast-wrap'; document.body.appendChild(wrap); }
-  const el=document.createElement('div'); el.className='toast '+(type==='err'?'err':'ok'); el.textContent=msg; wrap.appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),250); }, 2600);
-}
-function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function money(n){ return '$'+Number(n||0).toFixed(2); }
+function openModal(id){const el=document.getElementById(id);if(el)el.classList.add('active');}
+function closeModal(id){const el=document.getElementById(id);if(el)el.classList.remove('active');}
+function toast(m,t='ok'){let w=document.querySelector('.toast-wrap');if(!w){w=document.createElement('div');w.className='toast-wrap';document.body.appendChild(w);}
+  const el=document.createElement('div');el.className='toast '+(t==='err'?'err':'ok');el.textContent=m;w.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),250);},2600);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(n){return '$'+Number(n||0).toFixed(2);}
 const FALLBACK_IMG="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e293b'/%3E%3Ctext x='50' y='50' font-size='11' text-anchor='middle' dominant-baseline='middle' fill='%2364748b'%3ENo Image%3C/text%3E%3C/svg%3E";
-function imgTag(src, alt='', cls='w-full h-full object-cover'){ return `<img src="${esc(src||FALLBACK_IMG)}" alt="${esc(alt)}" class="${cls}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`; }
+function imgTag(s,a='',c='w-full h-full object-cover'){return `<img src="${esc(s||FALLBACK_IMG)}" alt="${esc(a)}" class="${c}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`;}
 function updateHeaderAuth(){
-  const loginBtn=document.getElementById('navLoginBtn'), profBtn=document.getElementById('navProfileBtn'), adminBtn=document.getElementById('navAdminBtn'), avatar=document.getElementById('navAvatar');
-  if (!loginBtn && !profBtn) return;
-  if (ALIF.isLoggedIn()) {
-    if (loginBtn) loginBtn.classList.add('hidden');
-    if (profBtn) profBtn.classList.remove('hidden');
-    if (avatar) avatar.src = uiAvatar({ email: ALIF.email||'U' });
-    if (adminBtn && ALIF.isAdmin()) adminBtn.classList.remove('hidden');
-  } else {
-    if (loginBtn) loginBtn.classList.remove('hidden');
-    if (profBtn) profBtn.classList.add('hidden');
-    if (adminBtn) adminBtn.classList.add('hidden');
+  const l=document.getElementById('navLoginBtn'),p=document.getElementById('navProfileBtn'),a=document.getElementById('navAdminBtn'),av=document.getElementById('navAvatar');
+  if(!l&&!p)return;
+  if(ALIF.isLoggedIn()){
+    if(l)l.classList.add('hidden'); if(p)p.classList.remove('hidden');
+    if(av)av.src=uiAvatar({email:ALIF.email||'U'});
+    if(a&&ALIF.isAdmin())a.classList.remove('hidden');
+  }else{
+    if(l)l.classList.remove('hidden'); if(p)p.classList.add('hidden'); if(a)a.classList.add('hidden');
   }
 }
 async function loadCartBadge(){
-  const badge=document.getElementById('cartBadge'); if(!badge || !ALIF.isLoggedIn()){ if(badge) badge.classList.add('hidden'); return; }
-  try { const items=await apiFetch('/api/cart'); const count=items.reduce((s,i)=>s+i.quantity,0); if(count>0){ badge.textContent=count; badge.classList.remove('hidden'); } else badge.classList.add('hidden'); } catch(e){ badge.classList.add('hidden'); }
+  const b=document.getElementById('cartBadge'); if(!b||!ALIF.isLoggedIn()){if(b)b.classList.add('hidden');return;}
+  try{const i=await apiFetch('/api/cart');const c=i.reduce((s,x)=>s+x.quantity,0);if(c>0){b.textContent=c;b.classList.remove('hidden');}else b.classList.add('hidden');}catch(e){b.classList.add('hidden');}
 }
-function requireAuth(){ if(!ALIF.isLoggedIn()){ location.href='/login.html'; return false; } return true; }
-function requireAdmin(){ if(!ALIF.isLoggedIn()){ location.href='/login.html'; return false; } if(!ALIF.isAdmin()){ location.href='/index.html'; return false; } return true; }
-const ALIFReveal = { io:null, scan(root=document){ const els=root.querySelectorAll('.reveal:not(.in)'); if(!els.length) return; if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('in')); return; } if(!this.io){ this.io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); this.io.unobserve(en.target); } }),{threshold:.08}); } els.forEach(e=>this.io.observe(e)); } };
-function skeletonCards(n=4){ let out=''; for(let i=0;i<n;i++) out+=`<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line" style="width:70%"></div><div class="skel skel-line" style="width:45%"></div></div>`; return out; }
-function withTimeout(promise, ms=12000){ return new Promise((resolve,reject)=>{ const t=setTimeout(()=>reject(new Error('timeout')),ms); promise.then(v=>{clearTimeout(t);resolve(v);},e=>{clearTimeout(t);reject(e);}); }); }
-document.addEventListener('DOMContentLoaded',()=>{ document.body.classList.add('page-enter'); updateHeaderAuth(); loadCartBadge(); ALIFReveal.scan(); });
+function requireAuth(){if(!ALIF.isLoggedIn()){location.href='/login.html';return false;}return true;}
+function requireAdmin(){if(!ALIF.isLoggedIn()){location.href='/login.html';return false;}if(!ALIF.isAdmin()){location.href='/index.html';return false;}return true;}
+function skeletonCards(n=4){let o='';for(let i=0;i<n;i++)o+=`<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line" style="width:70%"></div><div class="skel skel-line" style="width:45%"></div></div>`;return o;}
+function withTimeout(p,ms=12000){return new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);ok(v);},e=>{clearTimeout(t);no(e);});});}
+const ALIFReveal={io:null,scan(root=document){const els=root.querySelectorAll('.reveal:not(.in)');if(!els.length)return;if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}if(!this.io){this.io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');this.io.unobserve(en.target);}}),{threshold:.08});}els.forEach(e=>this.io.observe(e));}};
+document.addEventListener('DOMContentLoaded',()=>{document.body.classList.add('page-enter');updateHeaderAuth();loadCartBadge();ALIFReveal.scan();});
