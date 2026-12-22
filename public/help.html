@@ -1,1 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Help | ALIFSTORE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/style.css?v=9">
+</head>
+<body>
 
+<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
+  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
+  <a href="/index.html" class="btn-ghost text-xs">Home</a>
+</header>
+
+<div class="px-4 pt-5 pb-24">
+
+  <div class="glass rounded-3xl p-6 text-center mb-6">
+    <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-2xl"><i class="fa-regular fa-comments"></i></div>
+    <h2 class="text-2xl font-black mb-2">How can we help?</h2>
+    <p class="text-xs text-gray-400 mb-5">Quick answers below. Still stuck? Message us: we reply here and by email.</p>
+    <button onclick="openTicket()" class="btn-primary w-full py-3 text-sm"><i class="fa-brands fa-telegram"></i> Message support</button>
+  </div>
+
+  <h3 class="text-[11px] font-black tracking-widest text-gray-400 uppercase mb-3">Common Questions</h3>
+  <div id="faqList" class="mb-8"></div>
+
+  <div id="myTicketsWrap" class="hidden">
+    <h3 class="text-[11px] font-black tracking-widest text-gray-400 uppercase mb-3">My Tickets</h3>
+    <div id="ticketsList" class="flex flex-col gap-3"></div>
+  </div>
+</div>
+
+<!-- TICKET MODAL -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal-box">
+    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full" onclick="closeModal('ticketModal')">✕</button>
+    <h3 class="text-lg font-bold mb-1">Message support</h3>
+    <p class="text-xs text-gray-400 mb-4">Our team replies within 24 hours. You'll get a notification when answered.</p>
+    <input id="ticketSubject" class="input-box" placeholder="Subject" maxlength="120">
+    <textarea id="ticketMessage" class="input-box h-24" placeholder="Describe your issue..." maxlength="2000"></textarea>
+    <button id="ticketBtn" class="btn-primary w-full py-3 text-sm" onclick="submitTicket()">Send Message</button>
+  </div>
+</div>
+
+<nav class="bottom-nav flex justify-around items-center h-[70px]">
+  <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
+  <a href="/index.html#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
+  <a href="/help.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question text-lg"></i></div><span class="text-[10px] font-bold">Help</span></a>
+  <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
+  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
+</nav>
+
+<script src="/js/app.js?v=9"></script>
+<script>
+var faqs = [];
+function openTicket(){
+  if (!ALIF.isLoggedIn()){ location.href = '/login.html'; return; }
+  openModal('ticketModal');
+}
+
+function toggleFaq(i){
+  document.querySelectorAll('.faq-item').forEach(function(el, idx){ if (idx !== i) el.classList.remove('open'); });
+  var el = document.querySelectorAll('.faq-item')[i]; if (el) el.classList.toggle('open');
+}
+
+async function loadFaqs(){
+  try{
+    faqs = await (await fetch('/api/faqs')).json();
+    document.getElementById('faqList').innerHTML = faqs.length ? faqs.map(function(f, i){
+      return '<div class="faq-item"><div class="faq-q" onclick="toggleFaq(' + i + ')">' +
+        '<div class="faq-ic"><i class="fa-solid fa-key"></i></div>' +
+        '<span class="flex-1">' + esc(f.question) + '</span>' +
+        '<i class="fa-solid fa-chevron-right text-gray-500 text-xs"></i></div>' +
+        '<div class="faq-a">' + esc(f.answer) + '</div></div>';
+    }).join('') : '<div class="sec-empty">No FAQs yet.</div>';
+  }catch(e){}
+}
+
+async function submitTicket(){
+  var s = document.getElementById('ticketSubject').value.trim();
+  var m = document.getElementById('ticketMessage').value.trim();
+  if (!s || !m) return toast('Fill both fields','err');
+  var btn = document.getElementById('ticketBtn'); btn.disabled = true; btn.textContent = 'Sending...';
+  try{
+    await apiFetch('/api/support', { method:'POST', body: JSON.stringify({ subject: s, message: m }) });
+    toast('Message sent');
+    document.getElementById('ticketSubject').value = '';
+    document.getElementById('ticketMessage').value = '';
+    closeModal('ticketModal');
+    loadMyTickets();
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled = false; btn.textContent = 'Send Message'; }
+}
+
+async function loadMyTickets(){
+  if (!ALIF.isLoggedIn()) return;
+  try{
+    var t = await apiFetch('/api/my-tickets');
+    document.getElementById('myTicketsWrap').classList.remove('hidden');
+    document.getElementById('ticketsList').innerHTML = t.length ? t.map(function(x){
+      return '<div class="bg-gray-900 p-4 rounded-2xl border border-gray-800"><div class="flex justify-between mb-1">' +
+        '<p class="font-bold text-sm">' + esc(x.subject) + '</p>' +
+        '<span class="badge ' + (x.status === 'Open' ? 'badge-blue' : 'badge-gray') + '">' + esc(x.status) + '</span></div>' +
+        '<p class="text-xs text-gray-400">' + esc(x.message) + '</p>' +
+        (x.reply ? '<div class="bg-purple-900/20 p-2 rounded-lg mt-2 text-xs text-gray-200"><b>Support:</b> ' + esc(x.reply) + '</div>' : '') +
+        '</div>';
+    }).join('') : '<div class="sec-empty">No tickets yet.</div>';
+  }catch(e){}
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  loadFaqs();
+  if (ALIF.isLoggedIn()) loadMyTickets();
+});
+</script>
+</body>
+</html>
