@@ -27,6 +27,7 @@ try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); } catch(e) {}
 app.use(cors());
 app.use(express.json({ limit: '120mb' }));
 
+// ---- simple in-memory rate limiter ----
 const rl = new Map();
 app.use((req, res, next) => {
   const k = req.ip || '0'; const now = Date.now();
@@ -46,10 +47,18 @@ app.use('/js', express.static(fs.existsSync(path.join(PUB,'js')) ? path.join(PUB
 app.use('/uploads', express.static(UPLOAD_DIR));
 app.use(express.static(PUB));
 
-const PAGES = ['index','login','profile','cart','updates','help','admin','games','game','product-details','about','how-it-works','contact','privacy','terms','refund','404'];
+const PAGES = [
+  'index','login','profile','cart','updates','help','admin',
+  'games','game','product-details',
+  'about','how-it-works','contact','privacy','terms','refund','404'
+];
 PAGES.forEach(p => {
   app.get('/' + p + '.html', (req, res) => {
-    const files = [path.join(PUB, p + '.html'), path.join(PUB_PUB, p + '.html'), path.join(ROOT, p + '.html')];
+    const files = [
+      path.join(PUB, p + '.html'),
+      path.join(PUB_PUB, p + '.html'),
+      path.join(ROOT, p + '.html')
+    ];
     for (let i = 0; i < files.length; i++) {
       if (fs.existsSync(files[i])) return res.sendFile(files[i]);
     }
@@ -61,6 +70,7 @@ app.get('/', (req, res) => {
   res.sendFile(fs.existsSync(f) ? f : path.join(ROOT, 'index.html'));
 });
 
+// ---- DB ----
 const db = new sqlite3.Database(path.join(DATA_DIR, 'alif_live.db'));
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function(e){ e ? no(e) : ok(this); }));
 const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => e ? no(e) : ok(r)));
@@ -68,6 +78,7 @@ const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => e ? no
 const wrap = fn => (req, res, next) => fn(req, res, next).catch(next);
 const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 
+// ---- Binance personal account deposit verify ----
 async function verifyBinanceDeposit(txid, amt) {
   try {
     const k = process.env.BINANCE_API_KEY, s = process.env.BINANCE_SECRET_KEY;
@@ -75,7 +86,10 @@ async function verifyBinanceDeposit(txid, amt) {
     const ts = Date.now();
     const q = 'coin=USDT&startTime=' + (ts - 86400000) + '&timestamp=' + ts;
     const sig = crypto.createHmac('sha256', s).update(q).digest('hex');
-    const r = await fetch('https://api.binance.com/sapi/v1/capital/deposit/hisrec?' + q + '&signature=' + sig, { headers: { 'X-MBX-APIKEY': k }, signal: AbortSignal.timeout(12000) });
+    const r = await fetch('https://api.binance.com/sapi/v1/capital/deposit/hisrec?' + q + '&signature=' + sig, {
+      headers: { 'X-MBX-APIKEY': k },
+      signal: AbortSignal.timeout(12000)
+    });
     const d = await r.json();
     if (!Array.isArray(d)) return null;
     const t = String(txid || '').toLowerCase();
@@ -83,6 +97,7 @@ async function verifyBinanceDeposit(txid, amt) {
   } catch(e) { return null; }
 }
 
+// ---- TronScan fallback (external TRC20 wallet) ----
 async function verifyTronScan(txid, amt) {
   try {
     const r = await fetch('https://apilist.tronscanapi.com/api/transaction-info?hash=' + txid, { signal: AbortSignal.timeout(10000) });
@@ -90,7 +105,11 @@ async function verifyTronScan(txid, amt) {
     const d = await r.json();
     if (!d || !d.hash || d.contractRet !== 'SUCCESS' || d.revert === true || d.confirmed !== true) return null;
     if (!d.timestamp || Date.now() - Number(d.timestamp) > 86400000) return null;
-    const pays = (d.trc20TransferInfo || []).filter(t => t.contract_address === USDT_CONTRACT && t.to_address === TRC20_ADDRESS && /^\d+$/.test(String(t.amount_str)));
+    const pays = (d.trc20TransferInfo || []).filter(t =>
+      t.contract_address === USDT_CONTRACT &&
+      t.to_address === TRC20_ADDRESS &&
+      /^\d+$/.test(String(t.amount_str))
+    );
     if (!pays.length) return null;
     const rec = pays.reduce((s, t) => s + BigInt(t.amount_str), 0n);
     const req = BigInt(Math.round(Number(amt) * 10 ** USDT_DECIMALS));
@@ -135,6 +154,7 @@ async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS faqs (id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT, answer TEXT, sort_order INTEGER DEFAULT 0)`);
   await run(`CREATE TABLE IF NOT EXISTS videos (id INTEGER PRIMARY KEY AUTOINCREMENT, game_id INTEGER, product_id INTEGER, title TEXT, subtitle TEXT, video_url TEXT, sort_order INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
 
+  // backward-compat column migrations
   await ensureCol('users','username','TEXT');
   await ensureCol('users','avatar','TEXT');
   await ensureCol('users','email_verified','INTEGER DEFAULT 0');
@@ -149,26 +169,32 @@ async function initDb() {
   await ensureCol('updates','title','TEXT');
   await ensureCol('updates','img','TEXT');
 
+  // admin user
   const adm = await get(`SELECT id FROM users WHERE email=?`, [ADMIN_EMAIL]);
   if (!adm) {
     const h = await bcrypt.hash(ADMIN_PASSWORD, 10);
     await run(`INSERT INTO users (email,password,username,role,email_verified) VALUES (?,?,?,?,1)`, [ADMIN_EMAIL, h, 'Admin', 'admin']);
-    await run(`INSERT INTO settings (key,value) VALUES ('maintenance','false')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('announcement','Instant Delivery · 100% Undetected · Use ALIF10 for 10% OFF')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('logo_url','')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('hero_title','Undetected Cheats For Pro Players')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('hero_subtitle','Instant delivery · Auto key system · 24/7 support')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('hero_image','')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('telegram_link','https://t.me/alifstore')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('theme_default','dark')`);
-    await run(`INSERT INTO settings (key,value) VALUES ('snow_enabled','true')`);
-  } else {
-    const td = await get(`SELECT value FROM settings WHERE key='theme_default'`);
-    if (!td) await run(`INSERT INTO settings (key,value) VALUES ('theme_default','dark')`);
-    const sn = await get(`SELECT value FROM settings WHERE key='snow_enabled'`);
-    if (!sn) await run(`INSERT INTO settings (key,value) VALUES ('snow_enabled','true')`);
   }
 
+  // settings defaults
+  const defaultSettings = {
+    maintenance: 'false',
+    announcement: 'Instant Delivery · 100% Undetected · Use ALIF10 for 10% OFF',
+    logo_url: '',
+    hero_title: 'Undetected Cheats For Pro Players',
+    hero_subtitle: 'Instant delivery · Auto key system · 24/7 support',
+    hero_image: '',
+    telegram_link: 'https://t.me/alifstore',
+    theme_default: 'dark',
+    snow_enabled: 'true',
+    contact_email: 'sayhxn.x@gmail.com'
+  };
+  for (const [k, v] of Object.entries(defaultSettings)) {
+    const row = await get(`SELECT key FROM settings WHERE key=?`, [k]);
+    if (!row) await run(`INSERT INTO settings (key,value) VALUES (?,?)`, [k, v]);
+  }
+
+  // games seed
   const gc = await get(`SELECT COUNT(*) as c FROM games`);
   if (gc.c === 0) {
     await run(`INSERT INTO games (name,icon,original) VALUES ('Oxide: Survival Island','/ultima.webp',1)`);
@@ -176,6 +202,7 @@ async function initDb() {
     await run(`INSERT INTO games (name,icon,original) VALUES ('Last Day Rules: Survival','/PUBG.jpg',1)`);
   }
 
+  // products + plans + keys + coupon seed
   const pc = await get(`SELECT COUNT(*) as c FROM products`);
   if (pc.c === 0) {
     const g1 = await get(`SELECT id FROM games WHERE name='Oxide: Survival Island'`);
@@ -198,6 +225,7 @@ async function initDb() {
     await run(`INSERT INTO coupons (code,type,value,min_order,max_uses) VALUES ('ALIF10','percent',10,5,100)`);
   }
 
+  // updates seed
   const uc = await get(`SELECT COUNT(*) as c FROM updates`);
   if (uc.c === 0) {
     await run(`INSERT INTO updates (game,type,title,note,img) VALUES ('Oxide: Survival Island','update','ULTIMA & TRACEX Patched','Latest 4.8 update - undetected','/ultima.webp')`);
@@ -205,26 +233,33 @@ async function initDb() {
     await run(`INSERT INTO updates (game,type,title,note,img) VALUES ('Oxide: Survival Island','promo','Limited time offer','Use ALIF10 for 10% OFF on all cheats','/ultima.webp')`);
   }
 
+  // payment methods seed
   const pmc = await get(`SELECT COUNT(*) as c FROM payment_methods`);
   if (pmc.c === 0) {
-    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,1)`, ['usdt_trc20','USDT (TRC20)','https://cryptologos.cc/logos/tether-usdt-logo.svg','auto',TRC20_ADDRESS,'Send exact USDT TRC20 to this address, then paste the 64-character TXID. Auto-verified via Binance deposit history or TronScan.']);
-    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,2)`, ['binance_pay','Binance Pay','https://cryptologos.cc/logos/bnb-bnb-logo.svg','manual','1287203227','Open Binance -> Pay -> Send. Pay ID: 1287203227. Send exact USDT and paste your Binance Pay order ID / reference.']);
-    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,3)`, ['upi','UPI','https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo.png','manual','4reebkhan-2@okhdfcbank','Pay exact INR via UPI to 4reebkhan-2@okhdfcbank, then enter 12-digit UTR.']);
-    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,4)`, ['binance_gift_card','Binance Gift Card','https://cryptologos.cc/logos/bnb-bnb-logo.svg','manual','','Buy Binance Gift Card (USDT) from G2A/Binance, then paste codes (one per line, max 8). Enter total card value. Admin verifies and credits your wallet.']);
+    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,1)`,
+      ['usdt_trc20','USDT (TRC20)','https://cryptologos.cc/logos/tether-usdt-logo.svg','auto',TRC20_ADDRESS,'Send exact USDT TRC20 to this address, then paste the 64-character TXID. Auto-verified via Binance deposit history or TronScan.']);
+    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,2)`,
+      ['binance_pay','Binance Pay','https://cryptologos.cc/logos/bnb-bnb-logo.svg','manual','1287203227','Open Binance → Pay → Send. Pay ID: 1287203227. Send exact USDT and paste your Binance Pay order ID / reference.']);
+    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,3)`,
+      ['upi','UPI','https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo.png','manual','4reebkhan-2@okhdfcbank','Pay exact INR via UPI to 4reebkhan-2@okhdfcbank, then enter 12-digit UTR.']);
+    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,1,4)`,
+      ['binance_gift_card','Binance Gift Card','https://cryptologos.cc/logos/bnb-bnb-logo.svg','manual','','Buy Binance Gift Card (USDT) from G2A/Binance, then paste codes (one per line, max 8). Enter total card value. Admin verifies & credits your wallet.']);
   }
 
+  // faqs seed
   const fc = await get(`SELECT COUNT(*) as c FROM faqs`);
   if (fc.c === 0) {
-    await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('Where is my key?','After successful payment, your license key appears in Profile -> Orders. Auto-verified payments deliver instantly. Manual methods (UPI, Binance Pay, Gift Card) are approved by admin within 5-30 min. You also get a notification.',1)`);
-    await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('I paid but the order is not confirmed','For USDT (TRC20) the TXID must be confirmed on TronScan or Binance deposit history - usually 30-60 seconds. For UPI/Binance Pay/Gift Card, admin approves manually. If it takes longer than 30 min, message support.',2)`);
+    await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('Where is my key?','After successful payment, your license key appears in Profile → Orders. Auto-verified payments deliver instantly. Manual methods (UPI, Binance Pay, Gift Card) are approved by admin within 5-30 min. You also get a notification.',1)`);
+    await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('I paid but the order is not confirmed','For USDT (TRC20) the TXID must be confirmed on TronScan or Binance deposit history — usually 30-60 seconds. For UPI/Binance Pay/Gift Card, admin approves manually. If it takes longer than 30 min, message support.',2)`);
     await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('Use my key on a new phone','Keys are device-bound. Message support with your old device ID and new device ID. Replacement is free once per order within 24 hours.',3)`);
-    await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('Where do I download the app?','Check your Order confirmation or Profile -> Orders. Setup guide and download link are shown next to your key.',4)`);
+    await run(`INSERT INTO faqs (question,answer,sort_order) VALUES ('Where do I download the app?','Check your Order confirmation or Profile → Orders. Setup guide and download link are shown next to your key.',4)`);
   }
 }
 const auth = wrap(async (req, res, next) => {
   const t = (req.headers.authorization || '').split(' ')[1];
   if (!t) return res.status(401).json({ error: 'Unauthorized' });
-  let p; try { p = jwt.verify(t, JWT_SECRET); } catch(e) { return res.status(401).json({ error: 'Invalid token' }); }
+  let p;
+  try { p = jwt.verify(t, JWT_SECRET); } catch(e) { return res.status(401).json({ error: 'Invalid token' }); }
   const u = await get(`SELECT * FROM users WHERE id=?`, [p.id]);
   if (!u) return res.status(401).json({ error: 'Unauthorized' });
   if (u.status === 'blocked') return res.status(403).json({ error: 'Account blocked' });
@@ -237,7 +272,10 @@ const auth = wrap(async (req, res, next) => {
   req.user = { id: u.id, email: u.email, role: u.role, jti: p.jti };
   next();
 });
-const isAdmin = (req, res, next) => { if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' }); next(); };
+const isAdmin = (req, res, next) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
+  next();
+};
 
 async function issueSession(u, req) {
   const jti = crypto.randomUUID();
@@ -266,7 +304,8 @@ app.get('/api/site-info', wrap(async (req, res) => {
     hero_image: s.hero_image || '',
     telegram: s.telegram_link || 'https://t.me/alifstore',
     theme_default: s.theme_default || 'dark',
-    snow_enabled: s.snow_enabled === 'true'
+    snow_enabled: s.snow_enabled === 'true',
+    contact_email: s.contact_email || 'sayhxn.x@gmail.com'
   });
 }));
 
@@ -416,8 +455,14 @@ app.post('/api/upload', auth, wrap(async (req, res) => {
   }
 }));
 
+// FIX: game icon always preferred; product image is fallback only
 app.get('/api/games', wrap(async (req, res) => {
-  const rows = await all(`SELECT g.*, (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count, (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1) as cover FROM games g ORDER BY g.id ASC`);
+  const rows = await all(`
+    SELECT g.*,
+      (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count,
+      COALESCE(NULLIF(g.icon,''), (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1)) as cover
+    FROM games g ORDER BY g.id ASC
+  `);
   res.json(rows);
 }));
 
@@ -452,14 +497,23 @@ app.get('/api/updates', wrap(async (req, res) => {
 
 app.get('/api/videos/:game', wrap(async (req, res) => {
   const g = String(req.params.game || '');
-  res.json(await all(`SELECT v.* FROM videos v JOIN games g ON v.game_id=g.id WHERE lower(g.name)=lower(?) ORDER BY v.sort_order ASC, v.id ASC`, [g]));
+  res.json(await all(`
+    SELECT v.* FROM videos v
+    JOIN games g ON v.game_id=g.id
+    WHERE lower(g.name)=lower(?)
+    ORDER BY v.sort_order ASC, v.id ASC
+  `, [g]));
 }));
 
 app.get('/api/faqs', wrap(async (req, res) => {
   res.json(await all(`SELECT * FROM faqs ORDER BY sort_order ASC, id ASC`));
 }));
 app.get('/api/cart', auth, wrap(async (req, res) => {
-  res.json(await all(`SELECT c.id,c.quantity,p.id as plan_id,p.name as plan_name,p.price,pr.name as product_name,pr.img FROM cart c JOIN plans p ON c.plan_id=p.id JOIN products pr ON p.product_id=pr.id WHERE c.user_id=?`, [req.user.id]));
+  res.json(await all(`
+    SELECT c.id,c.quantity,p.id as plan_id,p.name as plan_name,p.price,pr.name as product_name,pr.img
+    FROM cart c JOIN plans p ON c.plan_id=p.id JOIN products pr ON p.product_id=pr.id
+    WHERE c.user_id=?
+  `, [req.user.id]));
 }));
 
 app.post('/api/cart', auth, wrap(async (req, res) => {
@@ -604,7 +658,11 @@ app.get('/api/my-orders', auth, wrap(async (req, res) => {
   const orders = await all(`SELECT * FROM orders WHERE user_id=? ORDER BY id DESC`, [req.user.id]);
   for (let i = 0; i < orders.length; i++) {
     const o = orders[i];
-    o.items = await all(`SELECT oi.price, COALESCE(oi.delivered_key,'PENDING-APPROVAL') as delivered_key, p.name as plan_name, pr.name as product_name FROM order_items oi JOIN plans p ON oi.plan_id=p.id JOIN products pr ON p.product_id=pr.id WHERE oi.order_id=?`, [o.id]);
+    o.items = await all(`
+      SELECT oi.price, COALESCE(oi.delivered_key,'PENDING-APPROVAL') as delivered_key, p.name as plan_name, pr.name as product_name
+      FROM order_items oi JOIN plans p ON oi.plan_id=p.id JOIN products pr ON p.product_id=pr.id
+      WHERE oi.order_id=?
+    `, [o.id]);
     o.payment_status = o.status;
     let hasOut = false;
     for (let j = 0; j < (o.items || []).length; j++) {
@@ -676,6 +734,7 @@ app.get('/api/admin/dashboard', auth, isAdmin, wrap(async (req, res) => {
   const totalVisits = await get(`SELECT COUNT(*) as c FROM visits`);
   const pay = await all(`SELECT COALESCE(payment_method,'unknown') as m, COUNT(*) as c, COALESCE(SUM(total_amount),0) as s FROM orders GROUP BY payment_method ORDER BY s DESC`);
   const statuses = await all(`SELECT status, COUNT(*) as c FROM orders GROUP BY status`);
+
   const days = [];
   for (let i = 6; i >= 0; i--) days.push(new Date(Date.now() + 330*60000 - i*86400000).toISOString().slice(0,10));
   const salesRows = await all(`SELECT date(created_at,'+330 minutes') as d, COALESCE(SUM(total_amount),0) as s FROM orders WHERE status='Paid' AND created_at>=datetime('now','-8 days') GROUP BY d`);
@@ -686,16 +745,28 @@ app.get('/api/admin/dashboard', auth, isAdmin, wrap(async (req, res) => {
     const d = days[i];
     salesByDay.push({ day: d, label: d.slice(8) + '/' + d.slice(5,7), amount: sm[d] || 0 });
   }
+
   const recentOrders = await all(`SELECT o.id,o.total_amount,o.status,o.payment_method,o.created_at,COALESCE(u.email,'deleted') as email FROM orders o LEFT JOIN users u ON o.user_id=u.id ORDER BY o.id DESC LIMIT 5`);
   const recentUsers = await all(`SELECT id,email,username,balance,status,last_login,created_at FROM users WHERE role='user' ORDER BY id DESC LIMIT 5`);
   const topProducts = await all(`SELECT COALESCE(pr.name,'Deleted') as name, COUNT(*) as c, COALESCE(SUM(oi.price),0) as s FROM order_items oi LEFT JOIN plans p ON oi.plan_id=p.id LEFT JOIN products pr ON p.product_id=pr.id GROUP BY pr.id ORDER BY c DESC LIMIT 5`);
+
   res.json({
-    today: today, todaySales: Number(todaySales.s || 0), todayOrders: todayOrders.c,
-    totalRevenue: Number(totalRevenue.s || 0), totalOrders: totalOrders.c, totalUsers: totalUsers.c,
-    pendingOrders: pendingOrders.c, pendingTopups: pendingTopups.c,
-    todayVisits: todayVisits.c, totalVisits: totalVisits.c,
-    paymentBreakdown: pay, orderStatuses: statuses, salesByDay: salesByDay,
-    recentOrders: recentOrders, recentUsers: recentUsers, topProducts: topProducts
+    today: today,
+    todaySales: Number(todaySales.s || 0),
+    todayOrders: todayOrders.c,
+    totalRevenue: Number(totalRevenue.s || 0),
+    totalOrders: totalOrders.c,
+    totalUsers: totalUsers.c,
+    pendingOrders: pendingOrders.c,
+    pendingTopups: pendingTopups.c,
+    todayVisits: todayVisits.c,
+    totalVisits: totalVisits.c,
+    paymentBreakdown: pay,
+    orderStatuses: statuses,
+    salesByDay: salesByDay,
+    recentOrders: recentOrders,
+    recentUsers: recentUsers,
+    topProducts: topProducts
   });
 }));
 
@@ -707,9 +778,12 @@ app.get('/api/admin/stats', auth, isAdmin, wrap(async (req, res) => {
   const p = await get(`SELECT COUNT(*) as c FROM wallet_transactions WHERE status='Pending'`);
   res.json({ users: u.c, orders: o.c, revenue: r.c || 0, tickets: t.c, pendingTopups: p.c });
 }));
-
 app.get('/api/admin/games', auth, isAdmin, wrap(async (req, res) => {
-  res.json(await all(`SELECT g.*, (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count FROM games g ORDER BY g.id ASC`));
+  res.json(await all(`
+    SELECT g.*,
+      (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count
+    FROM games g ORDER BY g.id ASC
+  `));
 }));
 
 app.post('/api/admin/games', auth, isAdmin, wrap(async (req, res) => {
@@ -724,7 +798,12 @@ app.post('/api/admin/games', auth, isAdmin, wrap(async (req, res) => {
 
 app.patch('/api/admin/games/:id', auth, isAdmin, wrap(async (req, res) => {
   const { name, icon, original } = req.body || {};
-  await run(`UPDATE games SET name=COALESCE(?,name), icon=COALESCE(?,icon), original=COALESCE(?,original) WHERE id=?`, [name ?? null, icon ?? null, original === undefined ? null : (original ? 1 : 0), req.params.id]);
+  await run(`UPDATE games SET name=COALESCE(?,name), icon=COALESCE(?,icon), original=COALESCE(?,original) WHERE id=?`, [
+    name ?? null,
+    icon === undefined ? null : String(icon || ''),
+    original === undefined ? null : (original ? 1 : 0),
+    req.params.id
+  ]);
   if (name) await run(`UPDATE products SET category=? WHERE game_id=?`, [String(name).trim(), req.params.id]);
   res.json({ message: 'Game updated' });
 }));
@@ -743,6 +822,7 @@ app.get('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
   res.json(rows);
 }));
 
+// FIX: new game created without product image as icon; game_id + canonical name saved on product
 app.post('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
   const { category, name, description, img, video } = req.body || {};
   if (!category || !name) return res.status(400).json({ error: 'Category & name required' });
@@ -750,15 +830,21 @@ app.post('/api/admin/products', auth, isAdmin, wrap(async (req, res) => {
   if (!cat) return res.status(400).json({ error: 'Category required' });
   let g = await get(`SELECT id,name FROM games WHERE lower(name)=lower(?)`, [cat]);
   if (!g) {
-    await run(`INSERT INTO games (name,icon,original) VALUES (?,?,1)`, [cat, img || '']);
+    // create game with EMPTY icon so product photo doesn't leak into game tile
+    await run(`INSERT INTO games (name,icon,original) VALUES (?,?,1)`, [cat, '']);
     g = await get(`SELECT id,name FROM games WHERE lower(name)=lower(?)`, [cat]);
   }
   const canonical = (g && g.name) ? g.name : cat;
-  await run(`INSERT INTO products (game_id,category,name,description,img,video) VALUES (?,?,?,?,?,?)`, [g.id, canonical, String(name).trim(), description || '', img || '', video || null]);
-  await run(`INSERT INTO updates (game,type,title,note,img) VALUES (?,?,?,?,?)`, [canonical, 'new_product', String(name).trim(), 'New cheat added - now available', img || '']);
+  await run(`INSERT INTO products (game_id,category,name,description,img,video) VALUES (?,?,?,?,?,?)`, [
+    g.id, canonical, String(name).trim(), description || '', img || '', video || null
+  ]);
+  await run(`INSERT INTO updates (game,type,title,note,img) VALUES (?,?,?,?,?)`, [
+    canonical, 'new_product', String(name).trim(), 'New cheat added - now available', img || ''
+  ]);
   res.json({ message: 'Product created' });
 }));
 
+// FIX: PATCH also updates game_id when category changes
 app.patch('/api/admin/products/:id', auth, isAdmin, wrap(async (req, res) => {
   const { category, name, description, img, video } = req.body || {};
   let canonical = null;
@@ -768,14 +854,30 @@ app.patch('/api/admin/products/:id', auth, isAdmin, wrap(async (req, res) => {
     if (cat) {
       let g = await get(`SELECT id,name FROM games WHERE lower(name)=lower(?)`, [cat]);
       if (!g) {
-        await run(`INSERT INTO games (name,icon,original) VALUES (?,?,1)`, [cat, img || '']);
+        await run(`INSERT INTO games (name,icon,original) VALUES (?,?,1)`, [cat, '']);
         g = await get(`SELECT id,name FROM games WHERE lower(name)=lower(?)`, [cat]);
       }
       canonical = (g && g.name) ? g.name : cat;
       gid = g.id;
     }
   }
-  await run(`UPDATE products SET category=COALESCE(?,category), game_id=COALESCE(?,game_id), name=COALESCE(?,name), description=COALESCE(?,description), img=COALESCE(?,img), video=COALESCE(?,video) WHERE id=?`, [canonical, gid, name ?? null, description ?? null, img ?? null, video === undefined ? null : String(video || ''), req.params.id]);
+  await run(`
+    UPDATE products SET
+      category=COALESCE(?,category),
+      game_id=COALESCE(?,game_id),
+      name=COALESCE(?,name),
+      description=COALESCE(?,description),
+      img=COALESCE(?,img),
+      video=COALESCE(?,video)
+    WHERE id=?
+  `, [
+    canonical, gid,
+    name ?? null,
+    description ?? null,
+    img ?? null,
+    video === undefined ? null : String(video || ''),
+    req.params.id
+  ]);
   res.json({ message: 'Product updated' });
 }));
 
@@ -794,6 +896,12 @@ app.post('/api/admin/plans', auth, isAdmin, wrap(async (req, res) => {
   res.json({ message: 'Plan added' });
 }));
 
+app.delete('/api/admin/plans/:id', auth, isAdmin, wrap(async (req, res) => {
+  await run(`DELETE FROM keys WHERE plan_id=?`, [req.params.id]);
+  await run(`DELETE FROM plans WHERE id=?`, [req.params.id]);
+  res.json({ message: 'Plan deleted' });
+}));
+
 app.post('/api/admin/keys', auth, isAdmin, wrap(async (req, res) => {
   const { plan_id, keys } = req.body || {};
   if (!plan_id) return res.status(400).json({ error: 'plan_id required' });
@@ -805,7 +913,11 @@ app.get('/api/admin/orders', auth, isAdmin, wrap(async (req, res) => {
   const orders = await all(`SELECT o.*,u.email FROM orders o LEFT JOIN users u ON o.user_id=u.id ORDER BY o.id DESC`);
   for (let i = 0; i < orders.length; i++) {
     const o = orders[i];
-    o.items = await all(`SELECT oi.delivered_key,p.name as plan_name,pr.name as product_name FROM order_items oi JOIN plans p ON oi.plan_id=p.id JOIN products pr ON p.product_id=pr.id WHERE oi.order_id=?`, [o.id]);
+    o.items = await all(`
+      SELECT oi.delivered_key,p.name as plan_name,pr.name as product_name
+      FROM order_items oi JOIN plans p ON oi.plan_id=p.id JOIN products pr ON p.product_id=pr.id
+      WHERE oi.order_id=?
+    `, [o.id]);
   }
   res.json(orders);
 }));
@@ -861,7 +973,12 @@ app.get('/api/admin/users', auth, isAdmin, wrap(async (req, res) => {
 }));
 
 app.get('/api/admin/users-full', auth, isAdmin, wrap(async (req, res) => {
-  res.json(await all(`SELECT u.id,u.email,u.username,u.role,u.status,u.balance,u.email_verified,u.last_login,u.created_at,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id) as orders_count,(SELECT COALESCE(SUM(total_amount),0) FROM orders o WHERE o.user_id=u.id AND o.status='Paid') as spent FROM users u ORDER BY u.id DESC`));
+  res.json(await all(`
+    SELECT u.id,u.email,u.username,u.role,u.status,u.balance,u.email_verified,u.last_login,u.created_at,
+      (SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id) as orders_count,
+      (SELECT COALESCE(SUM(total_amount),0) FROM orders o WHERE o.user_id=u.id AND o.status='Paid') as spent
+    FROM users u ORDER BY u.id DESC
+  `));
 }));
 
 app.post('/api/admin/user-status', auth, isAdmin, wrap(async (req, res) => {
@@ -929,7 +1046,9 @@ app.post('/api/admin/updates', auth, isAdmin, wrap(async (req, res) => {
 
 app.patch('/api/admin/updates/:id', auth, isAdmin, wrap(async (req, res) => {
   const { game, type, title, note, img } = req.body || {};
-  await run(`UPDATE updates SET game=COALESCE(?,game), type=COALESCE(?,type), title=COALESCE(?,title), note=COALESCE(?,note), img=COALESCE(?,img) WHERE id=?`, [game ?? null, type ?? null, title ?? null, note ?? null, img ?? null, req.params.id]);
+  await run(`UPDATE updates SET game=COALESCE(?,game), type=COALESCE(?,type), title=COALESCE(?,title), note=COALESCE(?,note), img=COALESCE(?,img) WHERE id=?`, [
+    game ?? null, type ?? null, title ?? null, note ?? null, img ?? null, req.params.id
+  ]);
   res.json({ message: 'Updated' });
 }));
 
@@ -947,14 +1066,21 @@ app.post('/api/admin/payment-methods', auth, isAdmin, wrap(async (req, res) => {
   if (!code || !name) return res.status(400).json({ error: 'Code & name required' });
   const cleanCode = String(code).toLowerCase().replace(/[^a-z0-9_]/g,'_');
   try {
-    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,?,?)`, [cleanCode, name, icon || 'fa-solid fa-coins', type || 'manual', address || '', instructions || '', enabled ? 1 : 0, Number(sort) || 0]);
+    await run(`INSERT INTO payment_methods (code,name,icon,type,address,instructions,enabled,sort) VALUES (?,?,?,?,?,?,?,?)`, [
+      cleanCode, name, icon || 'fa-solid fa-coins', type || 'manual', address || '', instructions || '', enabled ? 1 : 0, Number(sort) || 0
+    ]);
     res.json({ message: 'Added' });
   } catch(e) { res.status(400).json({ error: 'Code exists' }); }
 }));
 
 app.patch('/api/admin/payment-methods/:id', auth, isAdmin, wrap(async (req, res) => {
   const { name, icon, type, address, instructions, enabled, sort } = req.body || {};
-  await run(`UPDATE payment_methods SET name=COALESCE(?,name), icon=COALESCE(?,icon), type=COALESCE(?,type), address=COALESCE(?,address), instructions=COALESCE(?,instructions), enabled=COALESCE(?,enabled), sort=COALESCE(?,sort) WHERE id=?`, [name ?? null, icon ?? null, type ?? null, address ?? null, instructions ?? null, enabled === undefined ? null : (enabled ? 1 : 0), sort === undefined ? null : Number(sort), req.params.id]);
+  await run(`UPDATE payment_methods SET name=COALESCE(?,name), icon=COALESCE(?,icon), type=COALESCE(?,type), address=COALESCE(?,address), instructions=COALESCE(?,instructions), enabled=COALESCE(?,enabled), sort=COALESCE(?,sort) WHERE id=?`, [
+    name ?? null, icon ?? null, type ?? null, address ?? null, instructions ?? null,
+    enabled === undefined ? null : (enabled ? 1 : 0),
+    sort === undefined ? null : Number(sort),
+    req.params.id
+  ]);
   res.json({ message: 'Updated' });
 }));
 
@@ -976,7 +1102,9 @@ app.post('/api/admin/faqs', auth, isAdmin, wrap(async (req, res) => {
 
 app.patch('/api/admin/faqs/:id', auth, isAdmin, wrap(async (req, res) => {
   const { question, answer, sort_order } = req.body || {};
-  await run(`UPDATE faqs SET question=COALESCE(?,question), answer=COALESCE(?,answer), sort_order=COALESCE(?,sort_order) WHERE id=?`, [question ?? null, answer ?? null, sort_order === undefined ? null : Number(sort_order), req.params.id]);
+  await run(`UPDATE faqs SET question=COALESCE(?,question), answer=COALESCE(?,answer), sort_order=COALESCE(?,sort_order) WHERE id=?`, [
+    question ?? null, answer ?? null, sort_order === undefined ? null : Number(sort_order), req.params.id
+  ]);
   res.json({ message: 'Updated' });
 }));
 
@@ -986,19 +1114,28 @@ app.delete('/api/admin/faqs/:id', auth, isAdmin, wrap(async (req, res) => {
 }));
 
 app.get('/api/admin/videos', auth, isAdmin, wrap(async (req, res) => {
-  res.json(await all(`SELECT v.*, g.name as game_name, (SELECT name FROM products WHERE id=v.product_id) as product_name FROM videos v LEFT JOIN games g ON v.game_id=g.id ORDER BY v.id DESC`));
+  res.json(await all(`
+    SELECT v.*, g.name as game_name, (SELECT name FROM products WHERE id=v.product_id) as product_name
+    FROM videos v LEFT JOIN games g ON v.game_id=g.id
+    ORDER BY v.id DESC
+  `));
 }));
 
 app.post('/api/admin/videos', auth, isAdmin, wrap(async (req, res) => {
   const { game_id, product_id, title, subtitle, video_url, sort_order } = req.body || {};
   if (!game_id || !title || !video_url) return res.status(400).json({ error: 'Game, title & video required' });
-  await run(`INSERT INTO videos (game_id,product_id,title,subtitle,video_url,sort_order) VALUES (?,?,?,?,?,?)`, [game_id, product_id || null, String(title).trim(), String(subtitle || 'Click to watch gameplay').trim(), String(video_url).trim(), Number(sort_order) || 0]);
+  await run(`INSERT INTO videos (game_id,product_id,title,subtitle,video_url,sort_order) VALUES (?,?,?,?,?,?)`, [
+    game_id, product_id || null, String(title).trim(), String(subtitle || 'Click to watch gameplay').trim(), String(video_url).trim(), Number(sort_order) || 0
+  ]);
   res.json({ message: 'Video added' });
 }));
 
 app.patch('/api/admin/videos/:id', auth, isAdmin, wrap(async (req, res) => {
   const { game_id, product_id, title, subtitle, video_url, sort_order } = req.body || {};
-  await run(`UPDATE videos SET game_id=COALESCE(?,game_id), product_id=COALESCE(?,product_id), title=COALESCE(?,title), subtitle=COALESCE(?,subtitle), video_url=COALESCE(?,video_url), sort_order=COALESCE(?,sort_order) WHERE id=?`, [game_id ?? null, product_id ?? null, title ?? null, subtitle ?? null, video_url ?? null, sort_order === undefined ? null : Number(sort_order), req.params.id]);
+  await run(`UPDATE videos SET game_id=COALESCE(?,game_id), product_id=COALESCE(?,product_id), title=COALESCE(?,title), subtitle=COALESCE(?,subtitle), video_url=COALESCE(?,video_url), sort_order=COALESCE(?,sort_order) WHERE id=?`, [
+    game_id ?? null, product_id ?? null, title ?? null, subtitle ?? null, video_url ?? null,
+    sort_order === undefined ? null : Number(sort_order), req.params.id
+  ]);
   res.json({ message: 'Updated' });
 }));
 
@@ -1007,6 +1144,7 @@ app.delete('/api/admin/videos/:id', auth, isAdmin, wrap(async (req, res) => {
   res.json({ message: 'Deleted' });
 }));
 
+// ---- 404 + fallback ----
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((req, res) => {
   if (/\.(css|js|png|jpg|jpeg|webp|mp4|ico|svg)$/i.test(req.path)) return res.status(404).end();
@@ -1022,4 +1160,10 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error' });
 });
 
-initDb().then(() => app.listen(PORT, '0.0.0.0', () => console.log('ALIF STORE on :' + PORT)));
+// ---- boot ----
+initDb().then(() => {
+  app.listen(PORT, '0.0.0.0', () => console.log('ALIF STORE on :' + PORT));
+}).catch(err => {
+  console.error('DB init failed:', err);
+  process.exit(1);
+});
