@@ -1,1 +1,57 @@
+/* ============ ALIF STORE — responsive breakpoints ============ */
 
+/* ---------- SMALL PHONES (< 380px) ---------- */
+@media (max-width: 379px) {
+  .hero-title { font-size: 24px; }
+  .brand-name { font-size: 15px; }
+  .stat-num { font-size: 19px; }
+  .swipe-row > * { flex: 0 0 70%; }
+  .hero { padding: 32px 16px; }
+}
+
+/* ---------- LARGE PHONES (>= 480px) ---------- */
+@media (min-width: 480px) {
+  .hero { padding: 52px 32px; }
+  .hero-title { font-size: 34px; }
+  .game-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- TABLET (>= 640px) ---------- */
+@media (min-width: 640px) {
+  .stats-row { padding: 0 24px; }
+  .section { padding: 0 24px 30px; }
+  .hero { margin: 24px; }
+  .game-grid { grid-template-columns: repeat(4, 1fr); }
+  .product-card, .cheat-card { padding: 12px; }
+}
+
+/* ---------- DESKTOP (>= 900px) ---------- */
+@media (min-width: 900px) {
+  .hero { padding: 72px 48px; margin: 32px 32px; }
+  .hero-title { font-size: 46px; }
+  .hero-sub { font-size: 15px; max-width: 480px; }
+  .section { padding: 0 32px 36px; max-width: 1240px; margin: 0 auto; }
+  .stats-row { padding: 0 32px; max-width: 1240px; margin: 0 auto 28px; }
+  .game-grid { grid-template-columns: repeat(5, 1fr); }
+  .footer-cols { grid-template-columns: repeat(4, 1fr); }
+  .modal-box { max-width: 540px; }
+}
+
+/* ---------- LARGE DESKTOP (>= 1200px) ---------- */
+@media (min-width: 1200px) {
+  .game-grid { grid-template-columns: repeat(6, 1fr); }
+  .hero-title { font-size: 54px; }
+}
+
+/* ---------- LANDSCAPE PHONE ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { padding: 28px 20px; }
+  .bottom-nav { height: 56px; }
+  .nav-icon-wrapper { width: 40px; height: 26px; }
+}
+
+/* ---------- PRINT ---------- */
+@media print {
+  .site-header, .bottom-nav, .sidebar, .marquee-container, .site-footer { display: none !important; }
+  body { padding: 0; background: #fff; color: #000; }
+}
