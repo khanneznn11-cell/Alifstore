@@ -3,312 +3,328 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ALIFSTORE | Premium Cheats</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=9">
-</head>
-<body>
+<meta name="theme-color" content="#050a18">
+<title>ALIF STORE — Premium Digital Marketplace</title>
 
-<div class="marquee-container text-white">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="page-enter">
+
+<!-- ============ ANNOUNCEMENT MARQUEE ============ -->
+<div class="marquee-container">
   <div class="animate-marquee">
-    <span class="mx-5"><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span class="mx-5"><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-    <span class="mx-5"><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
-    <span class="mx-5"><i class="fa-solid fa-headset"></i> 24/7 Support</span>
+    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+    <span><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
+    <span><i class="fa-solid fa-headset"></i> 24/7 Support</span>
+    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
   </div>
 </div>
 
-<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <div class="flex items-center gap-2 cursor-pointer" onclick="location.href='/index.html'">
-    <img id="siteLogoImg" src="" class="hidden w-9 h-9 rounded-xl object-cover">
-    <div id="siteLogoTile" class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-sm">A</div>
-    <h1 class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE</h1>
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="icon-btn drawer-toggle" onclick="toggleDrawer()" aria-label="Menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="brand" onclick="location.href='/index.html'">
+      <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
+      <div id="siteLogoTile" class="brand-tile">A</div>
+      <span class="brand-name">ALIFSTORE</span>
+    </div>
   </div>
-  <div class="flex items-center gap-2">
-    <button class="btn-ghost text-xs px-2.5" onclick="openSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
-    <a href="/cart.html" class="relative btn-ghost text-xs px-2.5"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
-    <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">A</button>
-    <a id="navLoginBtn" href="/login.html" class="bg-white text-black px-4 py-2 rounded-xl font-bold text-xs">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden"><img id="navAvatar" src="" alt="profile" class="w-10 h-10 rounded-xl border-2 border-purple-500"></a>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openSearch()" aria-label="Search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+    <button class="icon-btn" data-sound-toggle aria-label="Toggle sound">
+      <i class="fa-solid fa-volume-high"></i>
+    </button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span id="cartBadge" class="cart-badge hidden">0</span>
+    </a>
+    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin">
+      <i class="fa-solid fa-shield-halved"></i>
+    </button>
+    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 16px;font-size:12px">Log in</a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile">
+      <img id="navAvatar" src="" alt="profile" style="width:38px;height:38px;border-radius:12px;border:2px solid var(--accent);object-fit:cover">
+    </a>
   </div>
 </header>
 
-<div id="searchOverlay" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md p-4">
-  <div class="glass rounded-2xl p-3 max-w-lg mx-auto flex gap-2">
-    <input id="searchInput" oninput="renderCheats()" placeholder="Search games or cheats..." class="input-box mb-0 flex-1 text-sm">
-    <button class="btn-ghost text-xs px-3" onclick="closeSearch()">✕</button>
+<!-- ============ SIDEBAR (desktop + mobile drawer) ============ -->
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleDrawer()"></div>
+<aside id="sidebar" class="sidebar">
+  <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:20px">
+    <div class="brand-tile">A</div>
+    <span class="brand-name">ALIFSTORE</span>
   </div>
-  <div id="searchResults" class="max-w-lg mx-auto mt-3 flex flex-col gap-2"></div>
+  <nav class="sidebar-nav">
+    <a href="/index.html" class="active"><i class="fa-solid fa-house"></i> Home</a>
+    <a href="/games.html"><i class="fa-solid fa-gamepad"></i> Games</a>
+    <a href="/index.html#cheatsSection"><i class="fa-solid fa-tags"></i> Shop</a>
+    <a href="/updates.html"><i class="fa-solid fa-bell"></i> Latest Updates</a>
+    <a href="/help.html"><i class="fa-solid fa-circle-question"></i> Help</a>
+    <a href="/contact.html"><i class="fa-solid fa-headset"></i> Support</a>
+    <a href="/profile.html"><i class="fa-solid fa-user"></i> My Account</a>
+    <a href="/cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+  </nav>
+</aside>
+
+<!-- ============ SEARCH OVERLAY ============ -->
+<div id="searchOverlay" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);padding:16px">
+  <div class="glass-strong" style="border-radius:20px;padding:12px;max-width:520px;margin:0 auto;display:flex;gap:8px">
+    <input id="searchInput" oninput="renderCheats()" placeholder="Search games or cheats..." class="input-box" style="margin-bottom:0;flex:1">
+    <button class="btn-ghost" onclick="closeSearch()">✕</button>
+  </div>
+  <div id="searchResults" style="max-width:520px;margin:12px auto 0;display:flex;flex-direction:column;gap:8px"></div>
 </div>
 
-<div class="px-4 pt-4">
+<!-- ============ HERO ============ -->
+<section class="hero reveal">
+  <div class="liquid-blob b1"></div>
+  <div class="liquid-blob b2"></div>
+  <div class="liquid-blob b3"></div>
+  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;z-index:-1" alt="">
+  <p class="hero-eyebrow">Trusted by 5,000+ gamers</p>
+  <h2 class="hero-title" id="heroTitle">Undetected <span class="grad">Cheats</span> For Pro Players</h2>
+  <p class="hero-sub" id="heroSub">Instant delivery · Auto key system · 24/7 support</p>
+  <div class="hero-cta">
+    <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})">
+      <i class="fa-solid fa-bolt"></i> Shop Now
+    </button>
+    <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})">
+      <i class="fa-solid fa-gamepad"></i> Explore Games
+    </button>
+  </div>
+</section>
 
-  <section class="hero-anim relative overflow-hidden rounded-3xl mb-5 p-6 text-center" style="background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 45%,#172554 100%)">
-    <div class="absolute inset-0 opacity-40" style="background:radial-gradient(circle at 20% 20%,rgba(139,92,246,.45),transparent 45%),radial-gradient(circle at 80% 60%,rgba(59,130,246,.4),transparent 50%)"></div>
-    <img id="heroImg" src="" class="hidden absolute inset-0 w-full h-full object-cover opacity-30">
-    <div class="relative">
-      <p class="text-[10px] font-bold tracking-widest text-purple-300 uppercase mb-2">Trusted by 5,000+ gamers</p>
-      <h2 class="text-3xl font-black leading-tight mb-2" id="heroTitle">Undetected <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Cheats</span> For Pro Players</h2>
-      <p class="text-xs text-gray-300 mb-4 max-w-xs mx-auto" id="heroSub">Instant delivery · Auto key system · 24/7 support</p>
-      <div class="flex justify-center gap-2">
-        <button class="btn-primary px-5 py-2.5 text-xs" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})">Browse Games</button>
-        <a id="heroTelegram" href="https://t.me/alifstore" target="_blank" class="btn-ghost px-5 py-2.5 text-xs"><i class="fa-brands fa-telegram text-blue-400"></i> Telegram</a>
+<!-- ============ STATS ============ -->
+<section class="stats-row reveal">
+  <div class="stat-tile">
+    <p class="stat-num" id="statGames" style="color:var(--accent)">0</p>
+    <p class="stat-lbl">Games</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-num" id="statCheats" style="color:var(--purple)">0</p>
+    <p class="stat-lbl">Products</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-num" style="color:var(--green)">24/7</p>
+    <p class="stat-lbl">Support</p>
+  </div>
+</section>
+
+<!-- ============ FEATURED GAMES ============ -->
+<section class="section reveal" id="gamesSection">
+  <div class="section-head">
+    <h3 class="section-title"><span class="live-dot"></span> Featured Games</h3>
+    <a href="/games.html" class="section-link">View all →</a>
+  </div>
+  <div class="game-grid" id="gameGrid"></div>
+</section>
+
+<!-- ============ TRENDING ============ -->
+<section class="section reveal">
+  <div class="section-head">
+    <h3 class="section-title"><i class="fa-solid fa-fire" style="color:var(--red)"></i> Trending Now</h3>
+  </div>
+  <div class="swipe-row" id="trendingRow"></div>
+</section>
+
+<!-- ============ NEW ARRIVALS ============ -->
+<section class="section reveal">
+  <div class="section-head">
+    <h3 class="section-title"><i class="fa-solid fa-sparkles" style="color:var(--yellow)"></i> New Arrivals</h3>
+  </div>
+  <div class="swipe-row" id="newRow"></div>
+</section>
+
+<!-- ============ FEATURED PRODUCTS ============ -->
+<section class="section reveal">
+  <div class="section-head">
+    <h3 class="section-title"><i class="fa-solid fa-star" style="color:var(--yellow)"></i> Featured Products</h3>
+  </div>
+  <div class="swipe-row" id="featuredRow"></div>
+</section>
+
+<!-- ============ ALL CHEATS ============ -->
+<section class="section reveal" id="cheatsSection">
+  <div class="section-head">
+    <h3 class="section-title">All Cheats</h3>
+    <span style="font-size:11px;color:var(--text-dim)" id="cheatsCount">0</span>
+  </div>
+  <div class="filter-chips" id="filterChips"></div>
+  <div class="swipe-row" id="cheatList" style="margin-top:8px"></div>
+</section>
+
+<!-- ============ LATEST UPDATES ============ -->
+<section class="section reveal">
+  <div class="section-head">
+    <h3 class="section-title"><i class="fa-solid fa-bell" style="color:var(--accent)"></i> Latest Updates</h3>
+    <a href="/updates.html" class="section-link">View all →</a>
+  </div>
+  <div id="updatesPreview" style="display:flex;flex-direction:column;gap:8px"></div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section reveal">
+  <div class="section-head">
+    <h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> How It Works</h3>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+    <div class="card" style="text-align:center;padding:16px 10px">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(56,189,248,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);font-size:18px">
+        <i class="fa-solid fa-magnifying-glass"></i>
       </div>
+      <p style="font-size:12px;font-weight:800;margin-bottom:4px">1. Browse</p>
+      <p style="font-size:10px;color:var(--text-muted)">Pick your game and plan</p>
     </div>
-  </section>
-
-  <div class="grid grid-cols-3 gap-2 mb-5">
-    <div class="glass p-3 rounded-xl text-center"><p class="text-xl font-black text-purple-400" id="statGames">0</p><p class="text-[9px] text-gray-500 uppercase">Games</p></div>
-    <div class="glass p-3 rounded-xl text-center"><p class="text-xl font-black text-blue-400" id="statCheats">0</p><p class="text-[9px] text-gray-500 uppercase">Products</p></div>
-    <div class="glass p-3 rounded-xl text-center"><p class="text-xl font-black text-green-400">24/7</p><p class="text-[9px] text-gray-500 uppercase">Support</p></div>
-  </div>
-    <section id="gamesSection" class="mb-6">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="text-base font-black flex items-center gap-2"><span class="live-dot"></span> Games</h3>
-      <a href="/updates.html" class="text-[10px] text-purple-400 font-bold">Updates →</a>
-    </div>
-    <div class="game-grid" id="gameGrid"></div>
-  </section>
-
-  <section id="cheatsSection" class="mb-8">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="text-base font-black">All Cheats</h3>
-      <span class="text-[10px] text-gray-400" id="cheatsCount">0</span>
-    </div>
-    <div class="filter-chips mb-3" id="filterChips"></div>
-    <div class="swipe-row" id="cheatList"></div>
-  </section>
-
-  <section class="mb-8">
-    <div class="flex items-center justify-between mb-2">
-      <h3 class="text-base font-black">Latest Updates</h3>
-      <a href="/updates.html" class="text-[10px] text-purple-400 font-bold">View all →</a>
-    </div>
-    <div id="updatesPreview" class="flex flex-col gap-2"></div>
-  </section>
-</div>
-
-<!-- PRODUCT MODAL -->
-<div class="modal-overlay" id="productModal">
-  <div class="modal-box">
-    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full z-10" onclick="closeModal('productModal')">✕</button>
-    <img id="pmImg" class="w-full h-44 object-cover rounded-xl mb-3" src="">
-    <h3 class="text-xl font-bold mb-1" id="pmName">Product</h3>
-    <p class="text-[10px] text-purple-400 font-bold mb-2" id="pmGame"></p>
-    <div class="text-xs text-yellow-400 mb-3" id="pmRating"></div>
-    <div id="pmVideoWrap" class="hidden mb-4 rounded-xl overflow-hidden border border-gray-700"><video id="pmVideo" class="w-full h-40 object-cover" controls playsinline></video></div>
-    <p class="text-xs text-gray-300 mb-4" id="pmDesc"></p>
-    <div id="pmPlans" class="space-y-2 mb-5"></div>
-    <div class="border-t border-gray-800 pt-3">
-      <div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-gray-300">Reviews</span><button class="text-xs text-purple-400 font-bold" onclick="document.getElementById('pmReviewForm').classList.toggle('hidden')">+ Write</button></div>
-      <div id="pmReviewForm" class="hidden mb-3"><textarea id="pmReviewText" class="input-box h-16" placeholder="Your review..."></textarea><button class="btn-primary w-full py-2 text-xs" onclick="submitReview()">Post Review</button></div>
-      <div id="pmReviews" class="space-y-2 max-h-48 overflow-y-auto hide-scrollbar"></div>
-    </div>
-  </div>
-</div>
-
-<!-- GAME MODAL -->
-<div class="modal-overlay" id="gameModal">
-  <div class="modal-box">
-    <button class="absolute top-5 right-5 text-gray-400 bg-gray-800 w-8 h-8 rounded-full z-10" onclick="closeModal('gameModal')">✕</button>
-    <div class="flex items-center gap-3 mb-3">
-      <img id="gmCover" class="w-16 h-16 rounded-2xl object-cover bg-gray-800" src="">
-      <div class="min-w-0">
-        <h3 id="gmName" class="text-lg font-black uppercase truncate">Game</h3>
-        <p class="text-[10px] text-gray-400"><span id="gmCount">0</span> products · <span class="text-green-400 font-bold">● Undetected</span></p>
+    <div class="card" style="text-align:center;padding:16px 10px">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(34,197,94,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--green);font-size:18px">
+        <i class="fa-solid fa-credit-card"></i>
       </div>
+      <p style="font-size:12px;font-weight:800;margin-bottom:4px">2. Pay</p>
+      <p style="font-size:10px;color:var(--text-muted)">USDT, UPI, Binance Pay</p>
     </div>
-    <div id="gmCheats" class="space-y-3 max-h-[58vh] overflow-y-auto hide-scrollbar pr-1"></div>
-    <div id="gmVideos" class="mt-4"></div>
+    <div class="card" style="text-align:center;padding:16px 10px">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(139,92,246,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--purple);font-size:18px">
+        <i class="fa-solid fa-key"></i>
+      </div>
+      <p style="font-size:12px;font-weight:800;margin-bottom:4px">3. Get Key</p>
+      <p style="font-size:10px;color:var(--text-muted)">Instant auto-delivery</p>
+    </div>
   </div>
-</div>
+</section>
 
-<footer class="px-4 py-8 border-t border-white/5">
-  <div class="max-w-4xl mx-auto">
-    <div class="flex items-center gap-2 mb-4 justify-center"><div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-black text-xs">A</div><h4 class="text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ALIFSTORE</h4></div>
-    <p class="text-[11px] text-gray-400 text-center mb-4">Premium undetected gaming cheats with instant delivery and 24/7 support.</p>
-    <div class="grid grid-cols-3 gap-3 text-center text-[11px] mb-4">
-      <div><h5 class="font-bold text-white mb-1">Shop</h5><a href="/index.html" class="block text-gray-400 mb-0.5">Home</a><a href="/updates.html" class="block text-gray-400 mb-0.5">Updates</a><a href="/cart.html" class="block text-gray-400">Cart</a></div>
-      <div><h5 class="font-bold text-white mb-1">Account</h5><a href="/login.html" class="block text-gray-400 mb-0.5">Login</a><a href="/profile.html" class="block text-gray-400 mb-0.5">Profile</a><a href="/help.html" class="block text-gray-400">Help</a></div>
-      <div><h5 class="font-bold text-white mb-1">Legal</h5><a href="/terms.html" class="block text-gray-400 mb-0.5">Terms</a><a href="/privacy.html" class="block text-gray-400 mb-0.5">Privacy</a><a href="/refund.html" class="block text-gray-400">Refund</a></div>
-    </div>
-    <p class="text-center text-[10px] text-gray-500">© 2026 ALIFSTORE. All rights reserved.</p>
+<!-- ============ FAQ ============ -->
+<section class="section reveal">
+  <div class="section-head">
+    <h3 class="section-title"><i class="fa-solid fa-circle-question" style="color:var(--accent)"></i> Frequently Asked</h3>
   </div>
+  <div id="faqList"></div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="brand" style="justify-content:center;margin-bottom:16px">
+    <div class="brand-tile">A</div>
+    <span class="brand-name">ALIFSTORE</span>
+  </div>
+  <p style="text-align:center;font-size:12px;color:var(--text-muted);max-width:340px;margin:0 auto 20px">
+    Premium undetected gaming cheats with instant delivery and 24/7 support.
+  </p>
+  <div class="footer-cols">
+    <div>
+      <h5>Shop</h5>
+      <a href="/index.html">Home</a>
+      <a href="/games.html">Games</a>
+      <a href="/updates.html">Updates</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+    <div>
+      <h5>Account</h5>
+      <a href="/login.html">Login</a>
+      <a href="/profile.html">Profile</a>
+      <a href="/help.html">Help</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    <div>
+      <h5>Legal</h5>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/refund.html">Refund</a>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 ALIF STORE. All rights reserved.</p>
 </footer>
 
-<nav class="bottom-nav flex justify-around items-center h-[70px]">
-  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
-  <a href="/index.html#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
-  <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question text-lg"></i></div><span class="text-[10px] font-bold">Help</span></a>
-  <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
-  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
+<!-- ============ BOTTOM NAV (mobile) ============ -->
+<nav class="bottom-nav">
+  <a href="/index.html" class="nav-item active">
+    <div class="nav-icon-wrapper"><i class="fa-solid fa-bars"></i></div>
+    <span>Menu</span>
+  </a>
+  <a href="#gamesSection" class="nav-item">
+    <div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad"></i></div>
+    <span>Games</span>
+  </a>
+  <a href="/help.html" class="nav-item">
+    <div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question"></i></div>
+    <span>Help</span>
+  </a>
+  <a href="/updates.html" class="nav-item">
+    <div class="nav-icon-wrapper"><i class="fa-regular fa-bell"></i></div>
+    <span>Updates</span>
+  </a>
+  <a href="/profile.html" class="nav-item">
+    <div class="nav-icon-wrapper"><i class="fa-solid fa-user"></i></div>
+    <span>Profile</span>
+  </a>
 </nav>
-<script src="/js/app.js?v=9"></script>
-<script>
-var games=[], products=[], gameList=[], activeDevice='All', currentProduct=null;
 
-function openSearch(){document.getElementById('searchOverlay').classList.remove('hidden');document.getElementById('searchInput').focus();}
-function closeSearch(){document.getElementById('searchOverlay').classList.add('hidden');}
+<!-- ============ PRODUCT MODAL ============ -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    <img id="pmImg" src="" class="cc-img" style="height:180px;width:100%" alt="">
+    <h3 id="pmName" style="font-size:18px;font-weight:900;margin-bottom:4px">Product</h3>
+    <p id="pmGame" style="font-size:11px;color:var(--accent);font-weight:800;margin-bottom:6px"></p>
+    <div id="pmRating" style="font-size:12px;color:var(--yellow);margin-bottom:10px"></div>
+    <div id="pmVideoWrap" class="hidden" style="margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--border)">
+      <video id="pmVideo" controls playsinline style="width:100%;height:170px;object-fit:cover"></video>
+    </div>
+    <p id="pmDesc" style="font-size:12px;color:var(--text-sec);margin-bottom:16px;line-height:1.5"></p>
+    <div id="pmPlans" style="margin-bottom:20px"></div>
+    <div style="border-top:1px solid var(--border);padding-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:800">Reviews</span>
+        <button style="font-size:11px;color:var(--accent);font-weight:800" onclick="document.getElementById('pmReviewForm').classList.toggle('hidden')">+ Write</button>
+      </div>
+      <div id="pmReviewForm" class="hidden" style="margin-bottom:12px">
+        <textarea id="pmReviewText" class="input-box" style="height:64px;min-height:64px" placeholder="Your review..."></textarea>
+        <button class="btn-primary btn-shine" style="width:100%;padding:8px;font-size:12px" onclick="submitReview()">Post Review</button>
+      </div>
+      <div id="pmReviews" style="max-height:200px;overflow-y:auto" class="hide-scrollbar"></div>
+    </div>
+  </div>
+</div>
 
-function detectDevice(p){
-  var t=(p.name+' '+(p.description||'')).toLowerCase();
-  if(t.indexOf('ios')>-1||t.indexOf('iphone')>-1)return 'ios';
-  if(t.indexOf('android')>-1||t.indexOf('mod apk')>-1)return 'android';
-  if(t.indexOf('pc')>-1||t.indexOf('steam')>-1||t.indexOf('windows')>-1)return 'pc';
-  return 'all';
-}
-function productsOfGame(name){ return products.filter(function(p){ return p.category===name; }); }
-function minPriceOf(list){ var arr=[]; list.forEach(function(p){ (p.plans||[]).forEach(function(pl){ arr.push(Number(pl.price)||0); }); }); return arr.length?Math.min.apply(null,arr):0; }
-function uniqueGames(){ var out=[]; products.forEach(function(p){ if(out.indexOf(p.category)===-1) out.push(p.category); }); return out; }
+<!-- ============ GAME MODAL ============ -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('gameModal')">✕</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <img id="gmCover" src="" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--bg-elev)">
+      <div style="min-width:0">
+        <h3 id="gmName" style="font-size:17px;font-weight:900;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Game</h3>
+        <p style="font-size:10px;color:var(--text-muted)">
+          <span id="gmCount">0</span> products · <span style="color:var(--green);font-weight:800">● Undetected</span>
+        </p>
+      </div>
+    </div>
+    <div id="gmCheats" style="display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow-y:auto" class="hide-scrollbar"></div>
+    <div id="gmVideos" style="margin-top:16px"></div>
+  </div>
+</div>
 
-async function loadAll(){
-  document.getElementById('gameGrid').innerHTML='<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line" style="width:60%"></div></div><div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line" style="width:60%"></div></div>';
-  document.getElementById('cheatList').innerHTML=skeletonCards(4);
-  try{
-    games = await (await fetch('/api/games')).json();
-    products = await (await fetch('/api/products')).json();
-    document.getElementById('statGames').textContent = games.length || uniqueGames().length;
-    document.getElementById('statCheats').textContent = products.length;
-    renderGameGrid(); renderCheats();
-  }catch(e){
-    document.getElementById('gameGrid').innerHTML='<div class="glass p-4 rounded-xl col-span-2 text-center"><p class="text-xs text-red-400 mb-2">Could not load</p><button class="btn-primary px-3 py-1.5 text-xs" onclick="loadAll()">Retry</button></div>';
-  }
-}
-
-function renderGameGrid(){
-  gameList = games.length ? games.map(function(g){ return {name:g.name, icon:g.icon, cover:g.cover}; }) : uniqueGames().map(function(c){ return {name:c, icon:'', cover:''}; });
-  if (!gameList.length){ document.getElementById('gameGrid').innerHTML='<p class="text-sm text-gray-500 col-span-2">No games yet.</p>'; return; }
-  document.getElementById('gameGrid').innerHTML = gameList.map(function(g,i){
-    var list = productsOfGame(g.name), min = minPriceOf(list);
-    var cover = g.cover || g.icon || ((list.find(function(p){return p.img;})||{}).img) || '';
-    return '<div class="game-tile" onclick="openGame('+i+')">' +
-      (cover?'<img class="gt-bg" src="'+esc(cover)+'" alt="'+esc(g.name)+'" onerror="this.style.display=\'none\'">':'') +
-      '<div class="gt-grad"></div>' +
-      '<span class="gt-undet"><span class="d"></span> UNDETECTED</span>' +
-      '<div class="gt-info"><p class="gt-name">'+esc(g.name)+'</p>' +
-      '<p class="gt-count">'+list.length+(list.length===1?' product':' products')+'</p>' +
-      '<div class="gt-line"></div>' +
-      '<p class="gt-from">from <span class="gt-price">'+(min?money(min):'—')+'</span></p></div></div>';
-  }).join('');
-}
-
-async function openGame(i){
-  var g = gameList[i]; if (!g) return;
-  var list = productsOfGame(g.name);
-  var cover = g.cover || g.icon || ((list.find(function(p){return p.img;})||{}).img) || '';
-  var cv=document.getElementById('gmCover'); cv.onerror=function(){cv.onerror=null;cv.src=FALLBACK_IMG;}; cv.src=cover||FALLBACK_IMG;
-  document.getElementById('gmName').textContent=g.name;
-  document.getElementById('gmCount').textContent=list.length;
-  document.getElementById('gmCheats').innerHTML = list.length ? list.map(function(p){
-    var plans = (p.plans||[]).map(function(pl){
-      return '<div class="gm-plan"><div><p class="text-xs font-bold">'+esc(pl.name)+'</p><p class="text-[10px] text-yellow-400 font-black">'+money(pl.price)+'</p></div>' +
-        '<div class="flex gap-2"><button class="btn-primary px-3 py-1.5 text-[11px]" onclick="buyNow(\''+pl.id+'\')">Buy</button>' +
-        '<button class="btn-ghost px-2.5 py-1.5 text-[11px]" onclick="addToCart(\''+pl.id+'\')">+Cart</button></div></div>';
-    }).join('');
-    return '<div class="gm-cheat"><div class="flex gap-2 mb-1"><img src="'+esc(p.img||'')+'" class="w-12 h-12 rounded-lg object-cover bg-gray-800" onerror="this.style.display=\'none\'">' +
-      '<div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">'+esc(p.name)+'</p>' +
-      '<p class="text-[10px] text-gray-400 line-clamp-2">'+esc(p.description||'Premium cheat')+'</p>' +
-      '<button class="text-[10px] text-purple-400 font-bold" onclick="closeModal(\'gameModal\');openProduct(\''+p.id+'\')">Details →</button></div></div>' + plans + '</div>';
-  }).join('') : '<p class="text-sm text-gray-500">No cheats in this game yet.</p>';
-  document.getElementById('gmVideos').innerHTML='';
-  openModal('gameModal');
-  try{
-    var v = await (await fetch('/api/videos/'+encodeURIComponent(g.name))).json();
-    if (v && v.length){
-      document.getElementById('gmVideos').innerHTML = '<h4 class="text-xs font-bold mb-2"><i class="fa-solid fa-video text-purple-400"></i> '+esc(g.name)+' videos</h4>' +
-        v.map(function(x,idx){
-          return '<div class="vid-card" id="vid_'+idx+'"><div class="vid-head" onclick="toggleVid('+idx+')">' +
-            '<div class="vid-play"><i class="fa-solid fa-play"></i></div>' +
-            '<div class="flex-1 min-w-0"><p class="vid-title truncate">'+esc(x.title)+'</p><p class="vid-sub truncate">'+esc(x.subtitle||'Click to watch gameplay')+'</p></div>' +
-            '<i class="fa-solid fa-chevron-down text-gray-500"></i></div>' +
-            '<div class="vid-body"><video src="'+esc(x.video_url)+'" controls playsinline preload="none"></video>' +
-            '<div class="vid-foot"><span>'+esc(x.title)+'</span>' + (x.product_id?'<button class="text-purple-400 font-bold" onclick="closeModal(\'gameModal\');openProduct(\''+x.product_id+'\')">View product →</button>':'') + '</div></div></div>';
-        }).join('');
-    }
-  }catch(e){}
-}
-
-function toggleVid(idx){
-  var all=document.querySelectorAll('#gmVideos .vid-card');
-  all.forEach(function(c){ if (c.id!=='vid_'+idx) c.classList.remove('open'); });
-  var el=document.getElementById('vid_'+idx); if(!el) return;
-  el.classList.toggle('open');
-}
-
-function renderCheats(){
-  var search=(document.getElementById('searchInput')&&document.getElementById('searchInput').value||'').toLowerCase();
-  var devs=[['All','All'],['iOS','ios'],['Android','android'],['PC','pc']];
-  document.getElementById('filterChips').innerHTML=devs.map(function(d){return '<button class="chip-btn '+(activeDevice===d[1]?'active':'')+'" onclick="activeDevice=\''+d[1]+'\';renderCheats()">'+d[0]+'</button>';}).join('');
-  var filtered=products.filter(function(p){
-    var devMatch=activeDevice==='All'||detectDevice(p)===activeDevice||detectDevice(p)==='all';
-    var sMatch=p.name.toLowerCase().indexOf(search)>-1||(p.category||'').toLowerCase().indexOf(search)>-1;
-    return devMatch&&sMatch;
-  });
-  document.getElementById('cheatsCount').textContent=filtered.length+' cheats';
-  document.getElementById('cheatList').innerHTML=filtered.map(function(p){
-    var min=(p.plans&&p.plans.length)?Math.min.apply(null,p.plans.map(function(pl){return pl.price;})):0;
-    return '<div class="cheat-card"><div class="relative cursor-pointer" onclick="openProduct(\''+p.id+'\')">'+imgTag(p.img,p.name,'cc-img')+'<button onclick="event.stopPropagation();toggleWishlist(\''+p.id+'\')" class="absolute top-2 right-2 bg-black/50 p-2 rounded-full text-white text-xs"><i class="fa-solid fa-heart"></i></button></div>' +
-      '<h4 class="cc-title">'+esc(p.name)+'</h4>' +
-      '<p class="cc-sub">'+esc(p.category)+' · <span class="text-green-400">● Undetected</span></p>' +
-      '<p class="cc-price">'+(min?'From '+money(min):'Contact')+'</p>' +
-      '<button class="btn-primary w-full py-2 text-xs mt-auto" onclick="openProduct(\''+p.id+'\')">Buy Now</button></div>';
-  }).join('') || '<div class="sec-empty w-full"><i class="fa-solid fa-magnifying-glass"></i>No cheats found</div>';
-  var sr=document.getElementById('searchResults');
-  if(sr)sr.innerHTML=search?filtered.slice(0,6).map(function(p){return '<div class="glass p-3 rounded-xl flex items-center gap-3 cursor-pointer" onclick="closeSearch();openProduct(\''+p.id+'\')">'+imgTag(p.img,p.name,'w-10 h-10 rounded-lg object-cover')+'<div class="flex-1"><p class="text-xs font-bold">'+esc(p.name)+'</p><p class="text-[10px] text-gray-500">'+esc(p.category)+'</p></div></div>';}).join(''):'';
-}
-
-async function openProduct(id){
-  try{
-    var p=await apiFetch('/api/product/'+id);
-    currentProduct=p;
-    document.getElementById('pmImg').src=p.img||FALLBACK_IMG;
-    document.getElementById('pmName').textContent=p.name;
-    document.getElementById('pmGame').textContent=p.category||'';
-    document.getElementById('pmDesc').textContent=p.description||'Premium undetected cheat with full features.';
-    var avg=(p.reviews||[]).length?(p.reviews.reduce(function(s,r){return s+r.rating;},0)/p.reviews.length).toFixed(1):'0.0';
-    document.getElementById('pmRating').textContent='⭐ '+avg+' / 5.0 ('+(p.reviews?p.reviews.length:0)+' reviews)';
-    var vw=document.getElementById('pmVideoWrap');
-    if(p.video){vw.classList.remove('hidden');document.getElementById('pmVideo').src=p.video;}else vw.classList.add('hidden');
-    document.getElementById('pmPlans').innerHTML=p.plans.map(function(pl){
-      return '<div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700"><div class="flex justify-between items-center mb-2"><span class="text-sm font-bold">'+esc(pl.name)+'</span><span class="text-xs text-purple-400 font-black">'+money(pl.price)+'</span></div>' +
-        '<div class="flex gap-2"><button class="btn-primary flex-1 py-2 text-xs" onclick="buyNow(\''+pl.id+'\')">Buy Now → Payment</button><button class="btn-ghost text-xs px-3" onclick="addToCart(\''+pl.id+'\')">+ Cart</button></div></div>';
-    }).join('');
-    document.getElementById('pmReviews').innerHTML=(p.reviews||[]).map(function(r){return '<div class="bg-gray-800/50 p-2 rounded-lg border border-gray-700"><p class="text-[10px] text-gray-400">'+esc(r.email)+' · '+'★'.repeat(r.rating||5)+'</p><p class="text-xs text-gray-200">'+esc(r.comment)+'</p></div>';}).join('')||'<p class="text-xs text-gray-500">No reviews yet.</p>';
-    openModal('productModal');
-  }catch(e){toast(e.message,'err');}
-}
-
-async function buyNow(planId){ if(!ALIF.isLoggedIn()){location.href='/login.html';return;} try{await apiFetch('/api/cart',{method:'POST',body:JSON.stringify({plan_id:planId})});location.href='/cart.html?plan='+planId+'&buy=1';}catch(e){toast(e.message,'err');} }
-async function submitReview(){ if(!ALIF.isLoggedIn()){location.href='/login.html';return;} var c=document.getElementById('pmReviewText').value.trim(); if(!c)return toast('Write a review','err'); try{await apiFetch('/api/review',{method:'POST',body:JSON.stringify({product_id:currentProduct.id,rating:5,comment:c})});toast('Review posted');document.getElementById('pmReviewText').value='';openProduct(currentProduct.id);}catch(e){toast(e.message,'err');} }
-async function addToCart(planId){ if(!ALIF.isLoggedIn()){location.href='/login.html';return;} try{await apiFetch('/api/cart',{method:'POST',body:JSON.stringify({plan_id:planId})});toast('Added to cart');loadCartBadge();}catch(e){toast(e.message,'err');} }
-async function toggleWishlist(id){ if(!ALIF.isLoggedIn()){location.href='/login.html';return;} try{await apiFetch('/api/wishlist',{method:'POST',body:JSON.stringify({product_id:id})});toast('Wishlist updated');}catch(e){toast(e.message,'err');} }
-
-async function loadUpdates(){
-  try{
-    var list = await (await fetch('/api/updates')).json();
-    document.getElementById('updatesPreview').innerHTML=(list||[]).slice(0,3).map(function(u){
-      var st=u.type==='new_product'?'badge-green':u.type==='promo'?'badge-yellow':'badge-blue';
-      var lbl=u.type==='new_product'?'NEW':u.type==='promo'?'PROMO':'UPDATE';
-      return '<div class="upd-card flex gap-3 items-center"><img src="'+esc(u.img||FALLBACK_IMG)+'" class="upd-thumb" onerror="this.src=\''+FALLBACK_IMG+'\'"><div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-1"><span class="badge '+st+'">'+lbl+'</span><span class="text-xs font-bold truncate">'+esc(u.title||u.game)+'</span></div><p class="text-[11px] text-gray-300 truncate">'+esc(u.note)+'</p></div></div>';
-    }).join('')||'<p class="text-xs text-gray-500">No updates yet.</p>';
-  }catch(e){}
-}
-
-async function loadSiteInfo(){
-  try{
-    var c = await (await fetch('/api/site-info')).json();
-    if(c.logo){var im=document.getElementById('siteLogoImg');im.src=c.logo;im.classList.remove('hidden');document.getElementById('siteLogoTile').classList.add('hidden');}
-    if(c.hero_title)document.getElementById('heroTitle').innerHTML=esc(c.hero_title);
-    if(c.hero_subtitle)document.getElementById('heroSub').textContent=c.hero_subtitle;
-    if(c.hero_image){var hi=document.getElementById('heroImg');hi.src=c.hero_image;hi.classList.remove('hidden');}
-    if(c.telegram){document.getElementById('heroTelegram').href=c.telegram;}
-    if(c.announcement){var mq=document.querySelector('.animate-marquee');if(mq)mq.innerHTML='<span class="mx-5"><i class="fa-solid fa-bolt"></i> '+esc(c.announcement)+'</span><span class="mx-5"><i class="fa-solid fa-bolt"></i> '+esc(c.announcement)+'</span>';}
-  }catch(e){}
-}
-
-document.addEventListener('DOMContentLoaded',function(){loadSiteInfo();loadAll();loadUpdates();});
-</script>
+<!-- ============ SCRIPTS ============ -->
+<script src="/js/core/sound.js"></script>
+<script src="/js/core/api.js"></script>
+<script src="/js/core/utils.js"></script>
+<script src="/js/index.js"></script>
 </body>
 </html>
