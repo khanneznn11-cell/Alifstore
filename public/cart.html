@@ -3,203 +3,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Cart | ALIFSTORE</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/css/style.css?v=9">
-</head>
-<body>
+<meta name="theme-color" content="#050a18">
+<title>Cart — ALIF STORE</title>
 
-<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
-  <div class="flex items-center gap-2">
-    <button id="navAdminBtn" class="hidden bg-red-600/20 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg text-xs font-bold" onclick="location.href='/admin.html'">Admin</button>
-    <a href="/profile.html" class="btn-ghost text-xs">Profile</a>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/responsive.css">
+
+<style>
+.pm-card { display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card-bg);border:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:800;font-size:12px; }
+.pm-card.active { border-color:var(--accent); background:rgba(56,189,248,.10); }
+.pm-ic { width:32px;height:32px;border-radius:8px;background:var(--key-bg);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;font-size:13px; }
+.pm-ic img { width:18px;height:18px;object-fit:contain; }
+.cart-thumb { width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--bg-elev); }
+.copy-row { display:flex;gap:6px;align-items:center; }
+</style>
+</head>
+<body class="page-enter" style="padding-bottom:24px">
+
+<div class="marquee-container">
+  <div class="animate-marquee">
+    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+    <span><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
+    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="/index.html" class="icon-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="brand" onclick="location.href='/index.html'">
+      <div class="brand-tile">A</div>
+      <span class="brand-name">ALIFSTORE</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" data-sound-toggle aria-label="Toggle sound">
+      <i class="fa-solid fa-volume-high"></i>
+    </button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span id="cartBadge" class="cart-badge hidden">0</span>
+    </a>
+    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile">
+      <img id="navAvatar" src="" alt="profile" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover">
+    </a>
   </div>
 </header>
 
-<div class="px-4 pt-5 pb-24">
-  <h2 class="text-xl font-black mb-3">Checkout</h2>
-
-  <div id="cartList" class="space-y-3 mb-4"></div>
-
-  <div id="walletCard" class="glass p-4 rounded-2xl mb-4">
-    <div class="flex justify-between items-center mb-2">
-      <span class="text-xs font-bold text-purple-400">WALLET BALANCE</span>
-      <span id="walletBal" class="text-lg font-black text-green-400">$0.00</span>
-    </div>
-    <p class="text-[10px] text-gray-400 mb-2">Add money using any method, then pay instantly from wallet.</p>
-    <div class="flex gap-2 mb-2">
-      <input id="topupAmt" type="number" min="1" step="0.5" class="input-box mb-0 flex-1" placeholder="Total value ($)">
-      <select id="topupMethod" class="input-box mb-0 w-36 text-xs"></select>
-    </div>
-    <div id="giftHint" class="hidden text-[10px] text-yellow-400 mb-2">
-      Binance Gift Card: enter total card value above, paste codes below (one per line, max 8).
-    </div>
-    <textarea id="topupRef" class="input-box h-20 text-xs font-mono" placeholder="Payment reference / TXID / UTR / gift card codes"></textarea>
-    <button class="btn-primary w-full py-2 text-sm" onclick="submitTopup()">Add Funds to Wallet</button>
+<main style="max-width:920px;margin:0 auto;padding:20px 16px 40px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <h1 style="font-size:20px;font-weight:900">Your Cart</h1>
+    <a href="/index.html" class="section-link">Continue shopping →</a>
   </div>
 
-  <div class="glass p-4 rounded-2xl mb-4">
-    <h3 class="text-xs font-bold text-gray-300 uppercase mb-2">Or Pay Directly</h3>
-    <div id="pmGrid" class="pm-grid mb-3"></div>
-    <div id="pmDetails"></div>
+  <div id="cartEmpty" class="empty-state hidden">
+    <i class="fa-solid fa-cart-shopping"></i>
+    Your cart is empty
+    <div style="margin-top:14px"><a href="/index.html" class="btn-primary btn-shine" style="padding:10px 18px">Browse Products</a></div>
   </div>
 
-  <div class="glass p-4 rounded-2xl">
-    <div class="flex gap-2 mb-3">
-      <input id="couponInput" class="input-box mb-0 flex-1 uppercase" placeholder="Promo code (ALIF10)">
-      <button class="btn-ghost" onclick="applyCoupon()">Apply</button>
+  <div id="cartLayout" style="display:grid;grid-template-columns:1fr;gap:16px">
+    <div id="cartItems" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    <div class="glass-strong" style="border-radius:20px;padding:18px">
+      <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">Order Summary</h3>
+
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--text-muted)">Subtotal</span>
+        <span id="sumSubtotal" style="font-weight:800">$0</span>
+      </div>
+      <div id="sumDiscountRow" class="hidden" style="justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--green-soft)">
+        <span>Discount</span>
+        <span id="sumDiscount">-$0</span>
+      </div>
+
+      <div style="display:flex;gap:8px;margin:10px 0">
+        <input id="couponInput" class="input-box" style="margin-bottom:0;flex:1;text-transform:uppercase" placeholder="Coupon code (e.g. ALIF10)">
+        <button class="btn-ghost" style="padding:10px 14px" onclick="applyCoupon()">Apply</button>
+      </div>
+      <p id="couponMsg" style="font-size:11px;margin:-4px 0 8px;min-height:14px"></p>
+
+      <div style="border-top:1px solid var(--border);margin:10px 0 12px"></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900">
+        <span>Total</span>
+        <span id="sumTotal" style="color:var(--accent)">$0</span>
+      </div>
+
+      <h3 style="font-size:14px;font-weight:800;margin:18px 0 10px">Payment Method</h3>
+      <div id="payMethods" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
+
+      <div id="payDetail" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--stat-bg)"></div>
+
+      <button id="checkoutBtn" class="btn-primary btn-shine" style="width:100%;padding:13px;margin-top:16px" onclick="placeOrder()">
+        <i class="fa-solid fa-lock"></i> Place Order
+      </button>
+      <p style="font-size:10px;color:var(--text-dim);text-align:center;margin-top:8px">
+        Server-side pricing · Instant key delivery after verified payment
+      </p>
     </div>
-    <div class="flex justify-between text-sm mb-1"><span class="text-gray-400">Subtotal</span><span id="subEl">$0.00</span></div>
-    <div class="flex justify-between text-sm text-green-400 mb-2"><span>Discount</span><span id="discEl">-$0.00</span></div>
-    <div class="flex justify-between font-bold text-lg mb-2"><span>Total</span><span id="totalEl" class="text-purple-400">$0.00</span></div>
-    <button class="btn-primary w-full py-3 text-sm" onclick="payWallet()">Pay from Wallet</button>
+  </div>
+</main>
+
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-box" style="text-align:center">
+    <div id="omIcon" style="width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px"></div>
+    <h3 id="omTitle" style="font-size:18px;font-weight:900;margin-bottom:6px"></h3>
+    <p id="omMsg" style="font-size:12px;color:var(--text-muted);margin-bottom:16px"></p>
+    <div id="omDetails" style="text-align:left;font-size:12px;margin-bottom:16px"></div>
+    <a href="/profile.html" class="btn-primary btn-shine" style="width:100%;padding:11px">View My Orders</a>
+    <button class="btn-ghost" style="width:100%;margin-top:8px;padding:11px" onclick="closeModal('orderModal')">Close</button>
   </div>
 </div>
-<nav class="bottom-nav flex justify-around items-center h-[70px]">
-  <a href="/index.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars text-lg"></i></div><span class="text-[10px] font-bold">Menu</span></a>
-  <a href="/index.html#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad text-lg"></i></div><span class="text-[10px] font-bold">Games</span></a>
-  <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question text-lg"></i></div><span class="text-[10px] font-bold">Help</span></a>
-  <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell text-lg"></i></div><span class="text-[10px] font-bold">Updates</span></a>
-  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user text-lg"></i></div><span class="text-[10px] font-bold">Profile</span></a>
-</nav>
 
-<script src="/js/app.js?v=9"></script>
-<script>
-var cartItems = [], methods = [], selected = null, discount = 0, couponCode = '', walletBalance = 0;
-if (!requireAuth()) throw new Error('auth');
-
-document.addEventListener('DOMContentLoaded', init);
-
-async function init(){
-  var qp = new URLSearchParams(location.search);
-  var plan = qp.get('plan');
-  if (plan){
-    try{ await apiFetch('/api/cart', { method:'POST', body: JSON.stringify({ plan_id: plan }) }); }catch(e){}
-    history.replaceState(null, '', '/cart.html');
-  }
-  try{ methods = await (await fetch('/api/payment-methods')).json(); }catch(e){ methods = []; }
-  selected = methods.length ? methods[0].code : null;
-  document.getElementById('topupMethod').innerHTML = methods.map(function(m){ return '<option value="' + esc(m.code) + '">' + esc(m.name) + '</option>'; }).join('');
-  document.getElementById('topupMethod').addEventListener('change', function(){
-    var isGift = this.value === 'binance_gift_card';
-    document.getElementById('giftHint').classList.toggle('hidden', !isGift);
-  });
-  await Promise.all([loadCart(), loadWallet()]);
-}
-
-async function loadWallet(){
-  try{ var w = await apiFetch('/api/wallet'); walletBalance = Number(w.balance || 0); document.getElementById('walletBal').textContent = money(walletBalance); }catch(e){}
-}
-async function loadCart(){
-  try{ cartItems = await apiFetch('/api/cart'); renderCart(); renderMethods(); loadCartBadge(); }catch(e){ toast(e.message,'err'); }
-}
-function getTotal(){ var sub = cartItems.reduce(function(s,c){ return s + c.price * c.quantity; }, 0); return Math.max(0, sub - discount); }
-
-function renderCart(){
-  var list = document.getElementById('cartList');
-  if (!cartItems.length){
-    list.innerHTML = '<div class="glass p-5 rounded-2xl text-center text-sm text-gray-400">Cart empty. <a href="/index.html" class="text-purple-400 font-bold">Browse cheats</a></div>';
-    updateTotals(); return;
-  }
-  list.innerHTML = cartItems.map(function(c){
-    return '<div class="bg-gray-900 p-3 rounded-2xl border border-gray-800 flex items-center gap-2">' +
-      '<img src="' + esc(c.img || '') + '" class="w-11 h-11 rounded-xl object-cover bg-gray-800" onerror="this.style.display=\'none\'">' +
-      '<div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">' + esc(c.product_name) + '</p>' +
-      '<p class="text-[10px] text-gray-400">' + esc(c.plan_name) + ' · ' + money(c.price) + '</p></div>' +
-      '<div class="flex items-center gap-1"><button class="qty-btn" onclick="qty(\'' + c.id + '\',' + (c.quantity - 1) + ')">−</button>' +
-      '<span class="text-xs font-bold w-5 text-center">' + c.quantity + '</span>' +
-      '<button class="qty-btn" onclick="qty(\'' + c.id + '\',' + (c.quantity + 1) + ')">+</button></div>' +
-      '<button class="text-red-500 ml-1" onclick="removeItem(\'' + c.id + '\')"><i class="fa-solid fa-trash"></i></button></div>';
-  }).join('');
-  updateTotals();
-}
-function updateTotals(){
-  var sub = cartItems.reduce(function(s,c){ return s + c.price * c.quantity; }, 0), t = Math.max(0, sub - discount);
-  document.getElementById('subEl').textContent = money(sub);
-  document.getElementById('discEl').textContent = '-' + money(discount);
-  document.getElementById('totalEl').textContent = money(t);
-}
-async function qty(id, q){ if (q < 1) return; try{ await apiFetch('/api/cart/' + id, { method:'PATCH', body: JSON.stringify({ quantity: q }) }); loadCart(); }catch(e){} }
-async function removeItem(id){ try{ await apiFetch('/api/cart/' + id, { method:'DELETE' }); loadCart(); }catch(e){} }
-async function applyCoupon(){
-  var code = document.getElementById('couponInput').value.trim().toUpperCase(); if (!code) return;
-  var sub = cartItems.reduce(function(s,c){ return s + c.price * c.quantity; }, 0); if (!sub) return toast('Cart empty','err');
-  try{
-    var d = await apiFetch('/api/coupon', { method:'POST', body: JSON.stringify({ code: code, total: sub }) });
-    discount = d.discount; couponCode = code; updateTotals(); toast('Coupon applied: -' + money(d.discount));
-  }catch(e){ toast(e.message,'err'); }
-}
-
-async function submitTopup(){
-  var amount = Number(document.getElementById('topupAmt').value || 0);
-  var method = document.getElementById('topupMethod').value;
-  var ref = document.getElementById('topupRef').value.trim();
-  if (!(amount >= 1)) return toast('Enter valid amount ($1+)','err');
-  if (!ref) return toast('Enter reference / codes','err');
-  if (method === 'binance_gift_card'){
-    var codes = ref.split(/\s+/).filter(Boolean);
-    if (codes.length > 8) return toast('Max 8 gift card codes','err');
-    ref = codes.join('\n');
-  }
-  try{
-    var r = await apiFetch('/api/wallet/topup', { method:'POST', body: JSON.stringify({ amount: amount, method: method, reference: ref }) });
-    toast(r.message);
-    document.getElementById('topupAmt').value = ''; document.getElementById('topupRef').value = '';
-    loadWallet();
-  }catch(e){ toast(e.message,'err'); }
-}
-
-function renderMethods(){
-  document.getElementById('pmGrid').innerHTML = methods.map(function(m){
-    var ico = (m.icon || '').startsWith('http') ? '<img src="' + esc(m.icon) + '">' : '<i class="' + esc(m.icon || 'fa-solid fa-coins') + '"></i>';
-    return '<div class="pm-card ' + (selected === m.code ? 'active' : '') + '" onclick="pick(\'' + m.code + '\')"><div class="pm-ic">' + ico + '</div><span>' + esc(m.name) + '</span></div>';
-  }).join('');
-  renderDetails();
-}
-function pick(c){ selected = c; renderMethods(); }
-function renderDetails(){
-  var m = methods.find(function(x){ return x.code === selected; });
-  var box = document.getElementById('pmDetails'); if (!m){ box.innerHTML = ''; return; }
-  var isAuto = m.type === 'auto';
-  var isGift = m.code === 'binance_gift_card';
-  box.innerHTML = '<div class="key-box flex justify-between items-center gap-2 mb-2"><span class="truncate">' + esc(m.address || '') + '</span>' +
-    '<button onclick="copyAddress(\'' + esc(m.address || '') + '\')" class="text-gray-400"><i class="fa-regular fa-copy"></i></button></div>' +
-    '<p class="text-[11px] text-gray-400 mb-2">' + esc(m.instructions || '') + '</p>' +
-    (isGift ? '<textarea id="refInput" class="input-box font-mono text-xs h-20" placeholder="Paste gift card codes (one per line, max 8)"></textarea>'
-            : '<input id="refInput" class="input-box font-mono text-xs" placeholder="' + (isAuto ? 'Paste 64-char TXID' : 'Enter UTR / Order ID / Reference') + '">') +
-    '<button class="btn-primary w-full py-2 text-sm" id="payBtn" onclick="payDirect()">' + (isAuto ? 'Verify & Deliver' : 'Submit Payment') + '</button>';
-}
-function copyAddress(t){ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast('Copied'); }); }
-
-async function payWallet(){
-  if (!cartItems.length) return toast('Cart empty','err');
-  var total = getTotal();
-  if (walletBalance < total) return toast('Insufficient wallet balance — add funds first','err');
-  try{
-    var r = await apiFetch('/api/checkout', { method:'POST', body: JSON.stringify({ method:'wallet', total_amount: total, coupon_code: couponCode || null }) });
-    toast(r.message); setTimeout(function(){ location.href = '/profile.html#orders'; }, 700);
-  }catch(e){ toast(e.message,'err'); }
-}
-
-async function payDirect(){
-  if (!cartItems.length) return toast('Cart empty','err');
-  var m = methods.find(function(x){ return x.code === selected; }); if (!m) return toast('Select payment method','err');
-  var ref = document.getElementById('refInput').value.trim(); if (!ref) return toast('Enter reference','err');
-  if (m.type === 'auto' && m.code === 'usdt_trc20' && !/^[0-9a-fA-F]{64}$/.test(ref)) return toast('TXID must be 64 hex chars','err');
-  if (m.code === 'binance_gift_card'){
-    var codes = ref.split(/\s+/).filter(Boolean);
-    if (codes.length > 8) return toast('Max 8 gift card codes','err');
-    ref = codes.join('\n');
-  }
-  var btn = document.getElementById('payBtn'); btn.disabled = true; btn.textContent = 'Processing...';
-  try{
-    var r = await apiFetch('/api/checkout', { method:'POST', body: JSON.stringify({ method: selected, reference: ref, total_amount: getTotal(), coupon_code: couponCode || null }) });
-    toast(r.message); setTimeout(function(){ location.href = '/profile.html#orders'; }, 700);
-  }catch(e){ toast(e.message,'err'); btn.disabled = false; btn.textContent = m.type === 'auto' ? 'Verify & Deliver' : 'Submit Payment'; }
-}
-</script>
+<script src="/js/core/sound.js"></script>
+<script src="/js/core/api.js"></script>
+<script src="/js/core/utils.js"></script>
+<script src="/js/cart.js"></script>
 </body>
 </html>
