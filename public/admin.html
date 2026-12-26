@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#050a18">
+<meta name="theme-color" content="#050d1a">
 <title>Admin — ALIF STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,93 +14,87 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/admin.css">
 <style>
-.adm-shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 64px)}
-@media(max-width:767px){.adm-shell{grid-template-columns:1fr}.adm-side{position:fixed;top:64px;left:0;right:0;bottom:0;z-index:60;display:none}.adm-side.open{display:block}}
-.adm-side{background:var(--bg-glass-strong);border-right:1px solid var(--border);padding:10px 8px;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto}
-.adm-side .grp{font-size:9px;text-transform:uppercase;color:var(--text-dim);font-weight:800;letter-spacing:.6px;padding:10px 10px 4px}
-.adm-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;color:var(--text-muted);cursor:pointer;transition:.15s;margin-bottom:2px}
-.adm-item:hover{background:rgba(56,189,248,.10);color:var(--text)}
-.adm-item.active{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(139,92,246,.18));color:var(--text);border:1px solid rgba(56,189,248,.35)}
-.adm-item i{width:14px;text-align:center;font-size:11px}
-.adm-main{padding:16px;min-width:0;overflow-x:hidden}
-.adm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
-.adm-head h2{font-size:18px;font-weight:900}
-.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
-@media(min-width:640px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
-.kpi{background:var(--bg-glass);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
-.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.kpi-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-dim);font-weight:800}
-.kpi-ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px}
-.kpi-val{font-size:20px;font-weight:900;line-height:1.1}
-.kpi-sub{font-size:10px;color:var(--text-dim);margin-top:4px}
-.chart-card{background:var(--bg-glass);border:1px solid var(--border);border-radius:16px;padding:14px}
-.chart-title{font-size:12px;font-weight:800;color:var(--text-sec);margin-bottom:10px}
-.chart-wrap{position:relative;height:180px}
-.form-inline{background:var(--bg-glass);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px}
-.form-inline h3{font-size:13px;font-weight:800;margin-bottom:10px}
-.upload-btn{display:block;width:100%;padding:8px;font-size:11px;text-align:center;border:1px dashed var(--border-strong);border-radius:8px;color:var(--text-muted);cursor:pointer;margin-bottom:10px;background:rgba(0,0,0,.2)}
-.upload-btn:hover{border-color:var(--accent);color:var(--accent)}
-.plan-row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:var(--stat-bg);margin-bottom:6px}
-.toggle-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;background:var(--stat-bg);border:1px solid var(--border);cursor:pointer}
-.toggle-pill.on{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:var(--green-soft)}
+body.adm-body { color-scheme: dark; }
+@media (max-width: 640px) {
+  .ent-top { flex-wrap: wrap; }
+  .ent-search { order: 10; flex-basis: 100%; }
+}
 </style>
 </head>
-<body class="page-enter">
+<body class="adm-body">
 
-<header class="site-header">
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="icon-btn" onclick="ADM.toggleSide()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-    <div class="brand" onclick="location.href='/index.html'">
-      <div class="brand-tile">A</div>
-      <span class="brand-name">ALIFSTORE</span>
-      <span class="badge badge-red" style="margin-left:4px">ADMIN</span>
+<div class="ent-shell">
+  <aside class="ent-side" id="entSide">
+    <div class="ent-brand">
+      <div class="ent-brand-tile">A</div>
+      <div>
+        <div class="ent-brand-name">ALIFSTORE</div>
+        <div class="ent-brand-sub">Admin Panel</div>
+      </div>
     </div>
-  </div>
-  <div class="header-actions">
-    <span id="admUser" style="font-size:11px;color:var(--text-muted);display:none"></span>
-    <a href="/index.html" class="btn-ghost" style="padding:6px 10px;font-size:11px">Store</a>
-    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
-    <button class="icon-btn" onclick="ADM.logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
-  </div>
-</header>
 
-<div class="adm-shell">
-  <aside class="adm-side" id="admSide">
-    <div class="grp">Overview</div>
-    <div class="adm-item active" data-sec="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
-    <div class="grp">Catalog</div>
-    <div class="adm-item" data-sec="products"><i class="fa-solid fa-box"></i> Products</div>
-    <div class="adm-item" data-sec="games"><i class="fa-solid fa-gamepad"></i> Games</div>
-    <div class="adm-item" data-sec="categories"><i class="fa-solid fa-folder"></i> Categories</div>
-    <div class="adm-item" data-sec="brands"><i class="fa-solid fa-star"></i> Brands</div>
-    <div class="adm-item" data-sec="videos"><i class="fa-solid fa-video"></i> Videos</div>
-    <div class="grp">Sales</div>
-    <div class="adm-item" data-sec="orders"><i class="fa-solid fa-receipt"></i> Orders</div>
-    <div class="adm-item" data-sec="topups"><i class="fa-solid fa-wallet"></i> Top-ups</div>
-    <div class="adm-item" data-sec="keys"><i class="fa-solid fa-key"></i> Inventory</div>
-    <div class="adm-item" data-sec="coupons"><i class="fa-solid fa-tags"></i> Coupons</div>
-    <div class="adm-item" data-sec="payment-methods"><i class="fa-solid fa-credit-card"></i> Payments</div>
-    <div class="grp">Users</div>
-    <div class="adm-item" data-sec="users"><i class="fa-solid fa-users"></i> Users</div>
-    <div class="adm-item" data-sec="reviews"><i class="fa-solid fa-star-half-stroke"></i> Reviews</div>
-    <div class="adm-item" data-sec="tickets"><i class="fa-solid fa-headset"></i> Tickets</div>
-    <div class="adm-item" data-sec="staff"><i class="fa-solid fa-user-shield"></i> Staff</div>
-    <div class="grp">Content</div>
-    <div class="adm-item" data-sec="updates"><i class="fa-solid fa-bell"></i> Updates</div>
-    <div class="adm-item" data-sec="faqs"><i class="fa-solid fa-circle-question"></i> FAQs</div>
-    <div class="adm-item" data-sec="banners"><i class="fa-solid fa-image"></i> Banners</div>
-    <div class="adm-item" data-sec="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</div>
-    <div class="adm-item" data-sec="settings"><i class="fa-solid fa-gear"></i> Settings</div>
-    <div class="grp">System</div>
-    <div class="adm-item" data-sec="logs"><i class="fa-solid fa-list"></i> Logs</div>
-    <div class="adm-item" data-sec="backups"><i class="fa-solid fa-database"></i> Backups</div>
+    <div class="ent-grp">Overview</div>
+    <div class="ent-item active" data-sec="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
+
+    <div class="ent-grp">Catalog</div>
+    <div class="ent-item" data-sec="products"><i class="fa-solid fa-box"></i> Products</div>
+    <div class="ent-item" data-sec="games"><i class="fa-solid fa-gamepad"></i> Games</div>
+    <div class="ent-item" data-sec="categories"><i class="fa-solid fa-folder"></i> Categories</div>
+    <div class="ent-item" data-sec="brands"><i class="fa-solid fa-star"></i> Brands</div>
+    <div class="ent-item" data-sec="videos"><i class="fa-solid fa-video"></i> Videos</div>
+    <div class="ent-item" data-sec="inventory"><i class="fa-solid fa-key"></i> Inventory</div>
+
+    <div class="ent-grp">Sales</div>
+    <div class="ent-item" data-sec="orders"><i class="fa-solid fa-receipt"></i> Orders</div>
+    <div class="ent-item" data-sec="topups"><i class="fa-solid fa-wallet"></i> Top-ups</div>
+    <div class="ent-item" data-sec="coupons"><i class="fa-solid fa-tags"></i> Coupons</div>
+    <div class="ent-item" data-sec="payments"><i class="fa-solid fa-credit-card"></i> Payments</div>
+    <div class="ent-item" data-sec="reconciliation"><i class="fa-solid fa-scale-balanced"></i> Reconciliation</div>
+
+    <div class="ent-grp">Users</div>
+    <div class="ent-item" data-sec="users"><i class="fa-solid fa-users"></i> Users</div>
+    <div class="ent-item" data-sec="reviews"><i class="fa-solid fa-star-half-stroke"></i> Reviews</div>
+    <div class="ent-item" data-sec="tickets"><i class="fa-solid fa-headset"></i> Tickets</div>
+    <div class="ent-item" data-sec="staff"><i class="fa-solid fa-user-shield"></i> Staff</div>
+
+    <div class="ent-grp">Content</div>
+    <div class="ent-item" data-sec="updates"><i class="fa-solid fa-bell"></i> Updates</div>
+    <div class="ent-item" data-sec="faqs"><i class="fa-solid fa-circle-question"></i> FAQs</div>
+    <div class="ent-item" data-sec="banners"><i class="fa-solid fa-image"></i> Banners</div>
+    <div class="ent-item" data-sec="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</div>
+    <div class="ent-item" data-sec="notifications"><i class="fa-solid fa-paper-plane"></i> Notifications</div>
+    <div class="ent-item" data-sec="email-templates"><i class="fa-solid fa-envelope"></i> Email Templates</div>
+
+    <div class="ent-grp">System</div>
+    <div class="ent-item" data-sec="security"><i class="fa-solid fa-shield-halved"></i> Security</div>
+    <div class="ent-item" data-sec="logs"><i class="fa-solid fa-list"></i> Logs</div>
+    <div class="ent-item" data-sec="backups"><i class="fa-solid fa-database"></i> Backups</div>
+    <div class="ent-item" data-sec="reports"><i class="fa-solid fa-file-csv"></i> Reports</div>
+    <div class="ent-item" data-sec="settings"><i class="fa-solid fa-gear"></i> Settings</div>
   </aside>
-  <main class="adm-main"><div id="admPanel"><p style="padding:20px;color:var(--text-dim);font-size:12px">Loading...</p></div></main>
+  <div class="ent-backdrop" id="entBackdrop" onclick="ADM.toggleSide()"></div>
+
+  <main class="ent-main">
+    <header class="ent-top">
+      <button class="ent-ico" onclick="ADM.toggleSide()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="ent-search">
+        <i class="fa-solid fa-magnifying-glass" style="color:var(--text-dim);font-size:12px"></i>
+        <input id="admSearch" placeholder="Search anything..." onkeydown="if(event.key==='Enter') ADM.globalSearch(this.value)">
+      </div>
+      <button class="ent-ico" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+      <a href="/index.html" class="ent-ico" title="Store"><i class="fa-solid fa-store"></i></a>
+      <button class="ent-ico" onclick="ADM.showSection('notifications')" title="Notifications"><i class="fa-solid fa-bell"></i></button>
+      <button class="ent-ico" onclick="ADM.logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+      <img id="admAvatar" class="ent-avatar" src="" alt="" onerror="this.style.display='none'">
+    </header>
+    <div id="admPanel"></div>
+  </main>
 </div>
 
 <div class="modal-overlay" id="editModal">
-  <div class="modal-box" style="max-width:520px">
+  <div class="modal-box" style="max-width:540px;max-height:92vh">
     <button class="modal-close" onclick="closeModal('editModal')">✕</button>
     <h3 id="editTitle" style="font-size:16px;font-weight:900;margin-bottom:14px">Edit</h3>
     <div id="editForm"></div>
