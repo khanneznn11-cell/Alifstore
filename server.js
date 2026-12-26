@@ -93,7 +93,13 @@ app.use((req, res, next) => {
   const d = rl.get(k) || { c: 0, t: now };
   if (now - d.t > 60000) { d.c = 0; d.t = now; }
   d.c++; rl.set(k, d);
-  if (d.c > 600) return res.status(429).json({ error: 'Too many requests' });
+  if (d.c > 600) {
+    try {
+      run(`INSERT INTO activity_logs (action,meta,ip) VALUES (?,?,?)`,
+        ['rate_limit', JSON.stringify({ path: req.path }), String(req.ip || '')]).catch(() => {});
+    } catch (e) {}
+    return res.status(429).json({ error: 'Too many requests' });
+  }
   next();
 });
 
@@ -903,14 +909,16 @@ app.get('/api/games', wrap(async (req, res) => {
         (SELECT p.img FROM products p
          WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!=''
          LIMIT 1)) as cover_resolved
-    FROM games g ORDER BY g.featured DESC, g.id ASC
+    FROM games g
+    WHERE COALESCE(g.status,'active')='active'
+    ORDER BY g.featured DESC, g.id ASC
   `);
   res.json(rows);
 }));
 
 app.get('/api/game/:slug', wrap(async (req, res) => {
   const key = String(req.params.slug || '').trim();
-  const g = await get(`SELECT * FROM games WHERE slug=? OR lower(name)=lower(?)`, [key, key]);
+  const g = await get(`SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?)) AND COALESCE(status,'active')='active'`, [key, key]);
   if (!g) return res.status(404).json({ error: 'Game not found' });
   const products = await all(`
     SELECT * FROM products
@@ -1064,6 +1072,10 @@ app.post('/api/coupon', auth, wrap(async (req, res) => {
   if (!c) return res.status(400).json({ error: 'Invalid coupon' });
   if (Number(c.used_count) >= Number(c.max_uses)) return res.status(400).json({ error: 'Limit reached' });
   if (c.expires_at && c.expires_at < Date.now()) return res.status(400).json({ error: 'Coupon expired' });
+  if (c.starts_at && c.starts_at > Date.now()) return res.status(400).json({ error: 'Coupon not started' });
+  if (typeof global.couponUsable === 'function' && !(await global.couponUsable(c, req.user.id))) {
+    return res.status(400).json({ error: 'Coupon not applicable to your cart' });
+  }
 
   const cart = await all(`
     SELECT c.quantity, p.price FROM cart c JOIN plans p ON c.plan_id=p.id WHERE c.user_id=?`, [req.user.id]);
@@ -1147,16 +1159,18 @@ app.post('/api/checkout', auth, wrap(async (req, res) => {
   let appliedCoupon = null;
   let discount = 0;
 
-  if (couponInput) {
-    const c = await get(`SELECT * FROM coupons WHERE code=? AND enabled=1`, [couponInput]);
-    if (c && Number(c.used_count) < Number(c.max_uses) &&
-        (!c.expires_at || c.expires_at > Date.now()) &&
-        total >= Number(c.min_order)) {
-      discount = c.type === 'percent' ? total * (Number(c.value) / 100) : Number(c.value);
-      total = Math.max(0, total - discount);
-      appliedCoupon = c.code;
-    }
+ if (couponInput) {
+  const c = await get(`SELECT * FROM coupons WHERE code=? AND enabled=1`, [couponInput]);
+  if (c && Number(c.used_count) < Number(c.max_uses) &&
+      (!c.starts_at || c.starts_at < Date.now()) &&
+      (!c.expires_at || c.expires_at > Date.now()) &&
+      total >= Number(c.min_order) &&
+      (typeof global.couponUsable !== 'function' || await global.couponUsable(c, req.user.id))) {
+    discount = c.type === 'percent' ? total * (Number(c.value) / 100) : Number(c.value);
+    total = Math.max(0, total - discount);
+    appliedCoupon = c.code;
   }
+ }
   total    = Math.round(total    * 100) / 100;
   subtotal = Math.round(subtotal * 100) / 100;
   discount = Math.round(discount * 100) / 100;
@@ -2429,6 +2443,9 @@ app.post('/api/admin/staff', auth, isSuperAdmin, wrap(async (req, res) => {
   await logActivity(req.user.id, 'staff_create', em, { role }, req.ip);
   res.json({ message: 'Staff created' });
 }));
+
+// ============ ENTERPRISE ADMIN EXTENSION (admin_api.js) ============
+require('./admin_api')(app, { run, get, all, tx, wrap, auth, logActivity, sha256, bcrypt, crypto });
 
 // ============ HEALTH CHECK ============
 app.get('/healthz', wrap(async (req, res) => {
