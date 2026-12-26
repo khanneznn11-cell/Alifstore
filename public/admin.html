@@ -8,16 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="/css/variables.css">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/animations.css">
-<link rel="stylesheet" href="/css/responsive.css">
 <style>
 .adm-shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 64px)}
-@media(max-width:767px){.adm-shell{grid-template-columns:1fr}.adm-side{display:none;position:fixed;top:64px;left:0;right:0;bottom:0;z-index:40;overflow-y:auto}.adm-side.open{display:block}}
-.adm-side{background:var(--bg-glass-strong);border-right:1px solid var(--border);padding:12px 8px;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto}
+@media(max-width:767px){.adm-shell{grid-template-columns:1fr}.adm-side{position:fixed;top:64px;left:0;right:0;bottom:0;z-index:60;display:none}.adm-side.open{display:block}}
+.adm-side{background:var(--bg-glass-strong);border-right:1px solid var(--border);padding:10px 8px;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto}
 .adm-side .grp{font-size:9px;text-transform:uppercase;color:var(--text-dim);font-weight:800;letter-spacing:.6px;padding:10px 10px 4px}
 .adm-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;color:var(--text-muted);cursor:pointer;transition:.15s;margin-bottom:2px}
 .adm-item:hover{background:rgba(56,189,248,.10);color:var(--text)}
@@ -33,19 +33,33 @@
 .kpi-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-dim);font-weight:800}
 .kpi-ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px}
 .kpi-val{font-size:20px;font-weight:900;line-height:1.1}
+.kpi-sub{font-size:10px;color:var(--text-dim);margin-top:4px}
+.chart-card{background:var(--bg-glass);border:1px solid var(--border);border-radius:16px;padding:14px}
+.chart-title{font-size:12px;font-weight:800;color:var(--text-sec);margin-bottom:10px}
+.chart-wrap{position:relative;height:180px}
+.form-inline{background:var(--bg-glass);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px}
+.form-inline h3{font-size:13px;font-weight:800;margin-bottom:10px}
+.upload-btn{display:block;width:100%;padding:8px;font-size:11px;text-align:center;border:1px dashed var(--border-strong);border-radius:8px;color:var(--text-muted);cursor:pointer;margin-bottom:10px;background:rgba(0,0,0,.2)}
+.upload-btn:hover{border-color:var(--accent);color:var(--accent)}
 .plan-row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:var(--stat-bg);margin-bottom:6px}
+.toggle-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;background:var(--stat-bg);border:1px solid var(--border);cursor:pointer}
+.toggle-pill.on{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:var(--green-soft)}
 </style>
 </head>
 <body class="page-enter">
 
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
-    <button class="icon-btn drawer-toggle" onclick="ADM.toggleSide()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-    <div class="brand" onclick="location.href='/index.html'"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
-    <span class="badge badge-blue">ADMIN</span>
+    <button class="icon-btn" onclick="ADM.toggleSide()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="brand" onclick="location.href='/index.html'">
+      <div class="brand-tile">A</div>
+      <span class="brand-name">ALIFSTORE</span>
+      <span class="badge badge-red" style="margin-left:4px">ADMIN</span>
+    </div>
   </div>
   <div class="header-actions">
     <span id="admUser" style="font-size:11px;color:var(--text-muted);display:none"></span>
+    <a href="/index.html" class="btn-ghost" style="padding:6px 10px;font-size:11px">Store</a>
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
     <button class="icon-btn" onclick="ADM.logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
   </div>
@@ -66,7 +80,7 @@
     <div class="adm-item" data-sec="topups"><i class="fa-solid fa-wallet"></i> Top-ups</div>
     <div class="adm-item" data-sec="keys"><i class="fa-solid fa-key"></i> Inventory</div>
     <div class="adm-item" data-sec="coupons"><i class="fa-solid fa-tags"></i> Coupons</div>
-    <div class="adm-item" data-sec="payment-methods"><i class="fa-solid fa-credit-card"></i> Payment Methods</div>
+    <div class="adm-item" data-sec="payment-methods"><i class="fa-solid fa-credit-card"></i> Payments</div>
     <div class="grp">Users</div>
     <div class="adm-item" data-sec="users"><i class="fa-solid fa-users"></i> Users</div>
     <div class="adm-item" data-sec="reviews"><i class="fa-solid fa-star-half-stroke"></i> Reviews</div>
@@ -79,10 +93,10 @@
     <div class="adm-item" data-sec="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</div>
     <div class="adm-item" data-sec="settings"><i class="fa-solid fa-gear"></i> Settings</div>
     <div class="grp">System</div>
-    <div class="adm-item" data-sec="logs"><i class="fa-solid fa-list"></i> Activity Logs</div>
+    <div class="adm-item" data-sec="logs"><i class="fa-solid fa-list"></i> Logs</div>
     <div class="adm-item" data-sec="backups"><i class="fa-solid fa-database"></i> Backups</div>
   </aside>
-  <main class="adm-main"><div id="admPanel"></div></main>
+  <main class="adm-main"><div id="admPanel"><p style="padding:20px;color:var(--text-dim);font-size:12px">Loading...</p></div></main>
 </div>
 
 <div class="modal-overlay" id="editModal">
@@ -90,7 +104,7 @@
     <button class="modal-close" onclick="closeModal('editModal')">✕</button>
     <h3 id="editTitle" style="font-size:16px;font-weight:900;margin-bottom:14px">Edit</h3>
     <div id="editForm"></div>
-    <div style="display:flex;gap:8px;margin-top:16px">
+    <div id="editActions" style="display:flex;gap:8px;margin-top:16px">
       <button class="btn-primary btn-shine" style="flex:1;padding:11px" onclick="ADM.saveEdit()">Save</button>
       <button class="btn-ghost" style="padding:11px 16px" onclick="closeModal('editModal')">Cancel</button>
     </div>
