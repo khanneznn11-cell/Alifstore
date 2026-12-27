@@ -485,10 +485,8 @@ if (!adm) {
     contact_email:  'sayhxn.x@gmail.com'
   };
   for (const [k, v] of Object.entries(defaults)) {
-    const row = await get(`SELECT key FROM settings WHERE key=?`, [k]);
-    if (!row) await run(`INSERT INTO settings (key,value) VALUES (?,?)`, [k, v]);
+  await run(`INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)`, [k, v]);
   }
-
   // ============ ANNOUNCEMENTS SEED ============
   const annc = await get(`SELECT COUNT(*) as c FROM announcements`);
 if (annc.c === 0) {
