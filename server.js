@@ -463,14 +463,13 @@ async function initDb() {
 
   // ============ ADMIN SEED ============
   const adm = await get(`SELECT id, role FROM users WHERE email=?`, [ADMIN_EMAIL]);
-  if (!adm) {
-    const h = await bcrypt.hash(ADMIN_PASSWORD, 10);
-    await run(`INSERT INTO users (email,password,username,role,email_verified) VALUES (?,?,?,?,1)`,
-      [ADMIN_EMAIL, h, 'Admin', 'admin']);
-  } else if (adm.role !== 'admin') {
-    await run(`UPDATE users SET role='admin' WHERE email=?`, [ADMIN_EMAIL]);
-  }
-
+if (!adm) {
+  const h = await bcrypt.hash(ADMIN_PASSWORD, 10);
+  await run(`INSERT OR IGNORE INTO users (email,password,username,role,email_verified) VALUES (?,?,?,?,1)`,
+    [ADMIN_EMAIL, h, 'Admin', 'admin']);
+} else if (adm.role !== 'admin') {
+  await run(`UPDATE users SET role='admin' WHERE email=?`, [ADMIN_EMAIL]);
+}
   // ============ SETTINGS DEFAULTS ============
   const defaults = {
     maintenance:    'false',
@@ -492,15 +491,15 @@ async function initDb() {
 
   // ============ ANNOUNCEMENTS SEED ============
   const annc = await get(`SELECT COUNT(*) as c FROM announcements`);
-  if (annc.c === 0) {
-    await run(`INSERT INTO announcements (message, active, sort) VALUES (?,1,1)`,
-      ['Instant Auto-Delivery — USDT / UPI / Binance Pay']);
-    await run(`INSERT INTO announcements (message, active, sort) VALUES (?,1,2)`,
-      ['Use ALIF10 for 10% OFF on all products']);
-    await run(`INSERT INTO announcements (message, active, sort) VALUES (?,1,3)`,
-      ['24/7 support · Telegram: @alifstore']);
-  }
-} // end initDb
+if (annc.c === 0) {
+  await run(`INSERT OR IGNORE INTO announcements (message, active, sort) VALUES (?,1,1)`,
+    ['Instant Auto-Delivery — USDT / UPI / Binance Pay']);
+  await run(`INSERT OR IGNORE INTO announcements (message, active, sort) VALUES (?,1,2)`,
+    ['Use ALIF10 for 10% OFF on all products']);
+  await run(`INSERT OR IGNORE INTO announcements (message, active, sort) VALUES (?,1,3)`,
+    ['24/7 support · Telegram: @alifstore']);
+}
+  // end initDb
 // ============ AUTH MIDDLEWARE ============
 const auth = wrap(async (req, res, next) => {
   const hdr = req.headers.authorization || '';
