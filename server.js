@@ -501,7 +501,6 @@ async function initDb() {
       ['24/7 support · Telegram: @alifstore']);
   }
 } // end initDb
-
 // ============ AUTH MIDDLEWARE ============
 const auth = wrap(async (req, res, next) => {
   const hdr = req.headers.authorization || '';
@@ -527,7 +526,6 @@ const auth = wrap(async (req, res, next) => {
   next();
 });
 
-const isAdmin = (req, res, next) => {
 const isAdmin = wrap(async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
   const u = await get(`SELECT id,role,staff_role,permissions,status FROM users WHERE id=?`, [req.user.id]);
@@ -2473,7 +2471,74 @@ app.post('/api/admin/staff', auth, isSuperAdmin, wrap(async (req, res) => {
   res.json({ message: 'Staff created' });
 }));
 // ============ ADMIN EXTENSION ============
-try { require('./admin_api')(app, { run, get, all, tx, wrap, auth, logActivity, sha256, bcrypt, crypto }); } catch (e) { console.error('[admin_api]', e.message); }
+try {
+  require('./admin_api')(app, { run, get, all, tx, wrap, auth, logActivity, sha256, bcrypt, crypto });
+} catch (e) {
+  console.error('[admin_api]', e.message);
+}
+
+// ============ HEALTH CHECK ============
+app.get('/healthz', wrap(async (req, res) => {
+  try {
+    await get(`SELECT 1 as ok`);
+    res.json({ ok: true, db: 'up', ts: new Date().toISOString() });
+  } catch (e) {
+    res.status(503).json({ ok: false, db: 'down', error: e.message });
+  }
+}));
+
+// ============ 404 + ERROR HANDLERS ============
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+app.use((req, res) => {
+  if (/\.(css|js|png|jpg|jpeg|webp|mp4|ico|svg|woff2?)$/i.test(req.path)) {
+    return res.status(404).end();
+  }
+  if (/\.html$/i.test(req.path)) {
+    const nf = path.join(PUB, '404.html');
+    if (fs.existsSync(nf)) return res.status(404).sendFile(nf);
+    return res.status(404).send('Page not found');
+  }
+  const idx = path.join(PUB, 'index.html');
+  if (fs.existsSync(idx)) return res.sendFile(idx);
+  res.status(404).send('Not found');
+});
+
+app.use((err, req, res, next) => {
+  console.error('[error]', req.method, req.path, '—', err.message);
+  if (NODE_ENV !== 'production') console.error(err.stack);
+  if (res.headersSent) return next(err);
+  if (err.message && err.message.startsWith('CORS blocked')) {
+    return res.status(403).json({ error: 'Origin not allowed' });
+  }
+  res.status(500).json({ error: 'Server error' });
+});
+
+// ============ GRACEFUL SHUTDOWN ============
+function shutdown(sig) {
+  console.log('[' + sig + '] shutting down...');
+  try { db.close(); } catch (e) {}
+  process.exit(0);
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT',  () => shutdown('SIGINT'));
+
+// ============ BOOT ============
+initDb()
+  .then(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log('=============================================');
+      console.log('  ALIF STORE — server running on :' + PORT);
+      console.log('  NODE_ENV: ' + NODE_ENV);
+      console.log('  DB: ' + DB_PATH);
+      console.log('  Health: /healthz');
+      console.log('=============================================');
+    });
+  })
+  .catch(err => {
+    console.error('[boot] DB init failed:', err);
+    process.exit(1);
+  });
 
 // ============ HEALTH CHECK ============
 app.get('/healthz', wrap(async (req, res) => {
