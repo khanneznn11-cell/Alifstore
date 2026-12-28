@@ -1,27 +1,31 @@
-// ALIF STORE — cart page logic
-// Part 1: state, load, render, qty, remove, coupon
+'use strict';
 (function () {
-  'use strict';
-
   const state = {
-    items: [],
-    subtotal: 0,
-    discount: 0,
-    total: 0,
-    couponCode: null,
-    methods: [],
-    selectedMethod: null,
-    walletBalance: 0,
-    loading: false
+    items: [], subtotal: 0, discount: 0, total: 0,
+    couponCode: null, methods: [], selectedMethod: 'wallet',
+    walletBalance: 0, loading: false, authed: false
   };
+  const el = id => document.getElementById(id);
 
-  function el(id) { return document.getElementById(id); }
-
-  async function loadCart() {
-    if (!window.ALIF.isLoggedIn()) {
-      location.href = '/login.html?next=/cart.html';
+  async function boot() {
+    window.initHeaderAuth();
+    state.authed = !!(await window.validateSession());
+    if (!state.authed) {
+      el('cartEmpty').classList.remove('hidden');
+      el('cartEmpty').innerHTML =
+        '<i class="fa-solid fa-lock"></i>Login required to view cart' +
+        '<div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+          '<a href="/login.html?next=/cart.html" class="btn-primary btn-shine" style="padding:10px 18px">Log in</a>' +
+          '<a href="/index.html" class="btn-ghost" style="padding:10px 18px">Browse</a>' +
+        '</div>';
+      el('cartLayout').classList.add('hidden');
       return;
     }
+    await loadCart();
+    await loadMethodsAndWallet();
+  }
+
+  async function loadCart() {
     try {
       const data = await window.apiFetch('/api/cart');
       state.items = data.items || [];
@@ -34,6 +38,11 @@
       renderCart();
       updateTotals();
     } catch (e) {
+      if (e.status === 401) {
+        state.authed = false;
+        boot();
+        return;
+      }
       window.toast(e.message || 'Failed to load cart', 'err');
     }
   }
@@ -43,7 +52,6 @@
     el('cartEmpty').classList.toggle('hidden', !empty);
     el('cartLayout').classList.toggle('hidden', empty);
     if (empty) return;
-
     el('cartItems').innerHTML = state.items.map(function (it) {
       const lineTotal = Number(it.price) * Number(it.quantity);
       return '<div class="glass" style="border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center">' +
@@ -66,33 +74,20 @@
   function updateTotals() {
     el('sumSubtotal').textContent = window.money(state.subtotal);
     const discRow = el('sumDiscountRow');
-    if (state.discount > 0) {
-      discRow.classList.remove('hidden');
-      discRow.style.display = 'flex';
-      el('sumDiscount').textContent = '-' + window.money(state.discount);
-    } else {
-      discRow.classList.add('hidden');
-    }
+    if (state.discount > 0) { discRow.classList.remove('hidden'); discRow.style.display = 'flex'; el('sumDiscount').textContent = '-' + window.money(state.discount); }
+    else discRow.classList.add('hidden');
     el('sumTotal').textContent = window.money(state.total);
     if (state.selectedMethod) renderPayDetail();
   }
 
   window.changeQty = async function (cartId, qty) {
     if (qty < 1) return;
-    try {
-      await window.apiFetch('/api/cart/' + cartId, { method: 'PATCH', body: JSON.stringify({ quantity: qty }) });
-      await loadCart();
-      window.loadCartBadge();
-    } catch (e) { window.toast(e.message, 'err'); }
+    try { await window.apiFetch('/api/cart/' + cartId, { method: 'PATCH', body: JSON.stringify({ quantity: qty }) }); await loadCart(); window.loadCartBadge(); }
+    catch (e) { window.toast(e.message, 'err'); }
   };
-
   window.removeItem = async function (cartId) {
-    try {
-      await window.apiFetch('/api/cart/' + cartId, { method: 'DELETE' });
-      window.toast('Removed', 'ok');
-      await loadCart();
-      window.loadCartBadge();
-    } catch (e) { window.toast(e.message, 'err'); }
+    try { await window.apiFetch('/api/cart/' + cartId, { method: 'DELETE' }); window.toast('Removed', 'ok'); await loadCart(); window.loadCartBadge(); }
+    catch (e) { window.toast(e.message, 'err'); }
   };
 
   window.applyCoupon = async function () {
@@ -109,19 +104,10 @@
       msg.style.color = 'var(--green-soft)';
       window.toast('Coupon applied', 'ok');
     } catch (e) {
-      state.couponCode = null;
-      state.discount = 0;
-      state.total = state.subtotal;
-      updateTotals();
-      msg.textContent = e.message || 'Invalid coupon';
-      msg.style.color = '#fca5a5';
+      state.couponCode = null; state.discount = 0; state.total = state.subtotal; updateTotals();
+      msg.textContent = e.message || 'Invalid coupon'; msg.style.color = '#fca5a5';
     }
   };
-
-  // ============================================================
-  //  PART 1 END — PART 2 IMMEDIATELY BELOW (closes IIFE)
-  // ============================================================
-    // Part 2: payment methods, pay detail, place order, modal, init
 
   async function loadMethodsAndWallet() {
     try {
@@ -132,162 +118,73 @@
       state.methods = Array.isArray(methods) ? methods : [];
       state.walletBalance = Number((wallet && wallet.balance) || 0);
       if (!state.selectedMethod) state.selectedMethod = 'wallet';
-      renderMethods();
-      renderPayDetail();
+      renderMethods(); renderPayDetail();
     } catch (e) {}
   }
 
   function renderMethods() {
-    const cards = [];
-
-    cards.push(
-      '<div class="pm-card ' + (state.selectedMethod === 'wallet' ? 'active' : '') + '" onclick="selectMethod(\'wallet\')" style="' + (state.walletBalance <= 0 ? 'opacity:.6' : '') + '">' +
-        '<div class="pm-ic"><i class="fa-solid fa-wallet"></i></div>' +
-        '<div style="flex:1;min-width:0"><div style="font-size:12px">Wallet</div>' +
-        '<div style="font-size:10px;color:var(--text-muted);font-weight:600">Bal ' + window.money(state.walletBalance) + '</div></div>' +
-      '</div>'
-    );
-
+    const cards = ['<div class="pm-card ' + (state.selectedMethod === 'wallet' ? 'active' : '') + '" onclick="selectMethod(\'wallet\')" style="' + (state.walletBalance <= 0 ? 'opacity:.6' : '') + '"><div class="pm-ic"><i class="fa-solid fa-wallet"></i></div><div style="flex:1;min-width:0"><div style="font-size:12px">Wallet</div><div style="font-size:10px;color:var(--text-muted);font-weight:600">Bal ' + window.money(state.walletBalance) + '</div></div></div>'];
     state.methods.forEach(function (m) {
-      const ic = (m.icon && m.icon.indexOf('http') === 0)
-        ? '<img src="' + window.esc(m.icon) + '" alt="">'
-        : '<i class="' + window.esc(m.icon || 'fa-solid fa-coins') + '"></i>';
-      cards.push(
-        '<div class="pm-card ' + (state.selectedMethod === m.code ? 'active' : '') + '" onclick="selectMethod(\'' + window.esc(m.code) + '\')">' +
-          '<div class="pm-ic">' + ic + '</div>' +
-          '<div style="flex:1;min-width:0;font-size:12px">' + window.esc(m.name) + '</div>' +
-        '</div>'
-      );
+      const ic = (m.icon && m.icon.indexOf('http') === 0) ? '<img src="' + window.esc(m.icon) + '" alt="">' : '<i class="' + window.esc(m.icon || 'fa-solid fa-coins') + '"></i>';
+      cards.push('<div class="pm-card ' + (state.selectedMethod === m.code ? 'active' : '') + '" onclick="selectMethod(\'' + window.esc(m.code) + '\')"><div class="pm-ic">' + ic + '</div><div style="flex:1;min-width:0;font-size:12px">' + window.esc(m.name) + '</div></div>');
     });
-
     el('payMethods').innerHTML = cards.join('');
   }
 
-  window.selectMethod = function (code) {
-    state.selectedMethod = code;
-    renderMethods();
-    renderPayDetail();
-  };
+  window.selectMethod = function (code) { state.selectedMethod = code; renderMethods(); renderPayDetail(); };
 
   function renderPayDetail() {
-    const box = el('payDetail');
-    const code = state.selectedMethod;
+    const box = el('payDetail'); const code = state.selectedMethod;
     if (!code) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
-
     if (code === 'wallet') {
       const enough = state.walletBalance >= state.total;
-      box.innerHTML =
-        '<p style="font-size:12px;font-weight:800;margin-bottom:4px">Pay from wallet</p>' +
+      box.innerHTML = '<p style="font-size:12px;font-weight:800;margin-bottom:4px">Pay from wallet</p>' +
         '<p style="font-size:11px;color:var(--text-muted)">Balance: <b>' + window.money(state.walletBalance) + '</b> · Total: <b>' + window.money(state.total) + '</b></p>' +
-        (enough ? '' : '<p style="font-size:11px;color:#fca5a5;margin-top:6px">Insufficient balance — top up in Profile → Wallet or pick another method.</p>');
+        (enough ? '' : '<p style="font-size:11px;color:#fca5a5;margin-top:6px">Insufficient balance — top up in Profile → Wallet.</p>');
       return;
     }
-
-    const m = state.methods.find(function (x) { return x.code === code; });
+    const m = state.methods.find(x => x.code === code);
     if (!m) { box.innerHTML = ''; return; }
-
     const isAuto = m.type === 'auto' && code === 'usdt_trc20';
-    const refLabel = isAuto ? 'TXID (64-char transaction hash)' : 'Payment reference / UTR / Order ID';
-
     let html = '';
-    if (m.address) {
-      html +=
-        '<p style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:4px">' + (isAuto ? 'Send USDT (TRC20) to' : 'Pay to') + '</p>' +
-        '<div class="copy-row" style="margin-bottom:10px">' +
-          '<code style="flex:1;font-size:11px;background:var(--key-bg);padding:8px 10px;border-radius:8px;color:var(--key-color);word-break:break-all">' + window.esc(m.address) + '</code>' +
-          '<button class="btn-ghost" style="padding:8px 10px" onclick="copyText(\'' + window.esc(m.address) + '\')"><i class="fa-solid fa-copy"></i></button>' +
-        '</div>';
-    }
-    if (m.instructions) {
-      html += '<p style="font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:10px">' + window.esc(m.instructions) + '</p>';
-    }
-    html +=
-      '<label class="form-label">' + refLabel + '</label>' +
-      '<input id="payRef" class="input-box" style="margin-bottom:0" placeholder="' + (isAuto ? 'Paste transaction hash' : 'Enter reference') + '">';
-
+    if (m.address) html += '<p style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Send to</p>' +
+      '<div class="copy-row" style="margin-bottom:10px"><code style="flex:1;font-size:11px;background:var(--key-bg);padding:8px 10px;border-radius:8px;color:var(--key-color);word-break:break-all">' + window.esc(m.address) + '</code>' +
+      '<button class="btn-ghost" style="padding:8px 10px" onclick="copyText(\'' + window.esc(m.address) + '\')"><i class="fa-solid fa-copy"></i></button></div>';
+    if (m.instructions) html += '<p style="font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:10px">' + window.esc(m.instructions) + '</p>';
+    html += '<label class="form-label">' + (isAuto ? 'TXID (64-char hash)' : 'Payment reference / UTR') + '</label><input id="payRef" class="input-box" style="margin-bottom:0" placeholder="' + (isAuto ? 'Paste transaction hash' : 'Enter reference') + '">';
     box.innerHTML = html;
   }
 
-  window.copyText = function (t) {
-    try {
-      navigator.clipboard.writeText(t).then(function () { window.toast('Copied', 'ok'); });
-    } catch (e) { window.toast('Copy failed', 'err'); }
-  };
-
-  function setLoading(btnId, loading, text) {
-    const b = el(btnId);
-    if (!b) return;
-    b.disabled = !!loading;
-    if (loading) {
-      b.dataset.orig = b.innerHTML;
-      b.innerHTML = '<span class="spinner"></span> ' + (text || 'Please wait...');
-    } else if (b.dataset.orig) {
-      b.innerHTML = b.dataset.orig;
-    }
-  }
+  window.copyText = function (t) { try { navigator.clipboard.writeText(t).then(() => window.toast('Copied', 'ok')); } catch (e) { window.toast('Copy failed', 'err'); } };
 
   window.placeOrder = async function () {
     if (state.loading) return;
     const method = state.selectedMethod;
     if (!method) return window.toast('Select a payment method', 'err');
-    if (method === 'wallet' && state.walletBalance < state.total) {
-      return window.toast('Insufficient wallet balance', 'err');
-    }
-
+    if (method === 'wallet' && state.walletBalance < state.total) return window.toast('Insufficient wallet balance', 'err');
     let reference = '';
     if (method !== 'wallet') {
-      const refInput = el('payRef');
-      reference = refInput ? refInput.value.trim() : '';
+      const refInput = el('payRef'); reference = refInput ? refInput.value.trim() : '';
       if (!reference) return window.toast('Payment reference required', 'err');
     }
-
     state.loading = true;
-    setLoading('checkoutBtn', true, 'Placing order...');
-
+    const b = el('checkoutBtn'); b.disabled = true; const orig = b.innerHTML; b.innerHTML = '<span class="spinner"></span> Placing order...';
     try {
-      const res = await window.apiFetch('/api/checkout', {
-        method: 'POST',
-        body: JSON.stringify({
-          method: method,
-          coupon_code: state.couponCode || undefined,
-          reference: reference || undefined
-        })
-      });
-      showOrderModal(res);
+      const res = await window.apiFetch('/api/checkout', { method: 'POST', body: JSON.stringify({ method, coupon_code: state.couponCode || undefined, reference: reference || undefined }) });
+      const ok = res.status === 'Paid';
+      el('omIcon').style.background = ok ? 'rgba(34,197,94,.15)' : 'rgba(250,204,21,.15)';
+      el('omIcon').style.color = ok ? 'var(--green)' : 'var(--yellow)';
+      el('omIcon').innerHTML = ok ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-clock"></i>';
+      el('omTitle').textContent = ok ? 'Order Paid — Keys Delivered' : 'Order Submitted';
+      el('omMsg').textContent = res.message || '';
+      el('omDetails').innerHTML = '<div style="background:var(--stat-bg);border-radius:10px;padding:10px 12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--text-muted)">Order ID</span><b>#' + window.esc(res.orderId) + '</b></div><div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Total</span><b>' + window.money(res.total) + '</b></div></div>';
+      window.openModal('orderModal');
       window.loadCartBadge();
-    } catch (e) {
-      window.toast(e.message || 'Checkout failed', 'err');
-    } finally {
-      state.loading = false;
-      setLoading('checkoutBtn', false);
-    }
+      loadCart();
+    } catch (e) { window.toast(e.message || 'Checkout failed', 'err'); }
+    finally { state.loading = false; b.disabled = false; b.innerHTML = orig; }
   };
 
-  function showOrderModal(res) {
-    const ok = res.status === 'Paid';
-    const icon = el('omIcon');
-    icon.style.background = ok ? 'rgba(34,197,94,.15)' : 'rgba(250,204,21,.15)';
-    icon.style.color = ok ? 'var(--green)' : 'var(--yellow)';
-    icon.innerHTML = ok ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-clock"></i>';
-
-    el('omTitle').textContent = ok ? 'Order Paid — Keys Delivered' : 'Order Submitted';
-    el('omMsg').textContent = res.message || '';
-    el('omDetails').innerHTML =
-      '<div style="background:var(--stat-bg);border-radius:10px;padding:10px 12px">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--text-muted)">Order ID</span><b>#' + window.esc(res.orderId) + '</b></div>' +
-        '<div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Total</span><b>' + window.money(res.total) + '</b></div>' +
-      '</div>';
-
-    window.openModal('orderModal');
-    loadCart();
-  }
-
-  document.addEventListener('DOMContentLoaded', async function () {
-    window.initHeaderAuth();
-    await loadCart();
-    await loadMethodsAndWallet();
-    window.initReveal();
-  });
+  document.addEventListener('DOMContentLoaded', boot);
 })();
-  
