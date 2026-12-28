@@ -1,1 +1,163 @@
 
+/* ALIF STORE — Christmas theme + reference-style gaming UI */
+:root {
+  --gaming-bg: #060918;
+  --gaming-purple: #7c3aed;
+  --gaming-pink: #ec4899;
+  --gaming-cyan: #22d3ee;
+  --xmas-red: #dc2626;
+  --xmas-green: #16a34a;
+}
+
+/* ---------- SANTA ON HORSE TOP RIDE ---------- */
+.xmas-ride-track {
+  position: fixed;
+  top: 34px;
+  left: 0; right: 0;
+  height: 54px;
+  pointer-events: none;
+  z-index: 45;
+  overflow: hidden;
+}
+.xmas-rider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 112px;
+  height: 52px;
+  animation: santaRide 16s linear infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+@keyframes santaRide {
+  0%   { transform: translateX(-130px) translateY(0); }
+  45%  { transform: translateX(50vw) translateY(-6px); }
+  55%  { transform: translateX(56vw) translateY(0); }
+  100% { transform: translateX(calc(100vw + 130px)) translateY(-4px); }
+}
+
+/* snow sparkle dots */
+.xmas-snow::before, .xmas-snow::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 44;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.8), transparent),
+    radial-gradient(2px 2px at 30% 40%, rgba(255,255,255,.6), transparent),
+    radial-gradient(3px 3px at 55% 15%, rgba(255,255,255,.7), transparent),
+    radial-gradient(2px 2px at 75% 60%, rgba(255,255,255,.6), transparent),
+    radial-gradient(2px 2px at 90% 30%, rgba(255,255,255,.8), transparent);
+  animation: snowDrift 10s linear infinite;
+  opacity: .45;
+}
+@keyframes snowDrift {
+  0% { transform: translateY(-10px); }
+  100% { transform: translateY(20px); }
+}
+
+/* ---------- SANTA CAP ON LOGO ---------- */
+.brand-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.xmas-cap {
+  position: absolute;
+  top: -13px;
+  right: -11px;
+  width: 28px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 3;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.45));
+}
+html[data-xmas="off"] .xmas-cap,
+html[data-xmas="off"] .xmas-ride-track,
+html[data-xmas="off"] .xmas-snow::before,
+html[data-xmas="off"] .xmas-snow::after { display: none !important; }
+
+/* ---------- REFERENCE GAMING BENTO HERO ---------- */
+.gaming-hero {
+  position: relative;
+  margin: 14px 12px 16px;
+  padding: 28px 20px 22px;
+  border-radius: 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(600px 260px at 85% 10%, rgba(168,85,247,.38), transparent 62%),
+    radial-gradient(520px 260px at 8% 95%, rgba(34,211,238,.26), transparent 62%),
+    linear-gradient(155deg, #140b2e 0%, #070b1c 55%, #121438 100%);
+  border: 1px solid rgba(168,85,247,.32);
+  box-shadow: 0 26px 64px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.gaming-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at 50% 40%, black, transparent 78%);
+  pointer-events: none;
+}
+.g-hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(236,72,153,.15); border: 1px solid rgba(236,72,153,.4);
+  color: #f9a8d4; font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.g-hero-title {
+  font-size: clamp(26px, 6vw, 44px);
+  font-weight: 900; line-height: 1.05; letter-spacing: -.02em;
+  color: #fff; margin-bottom: 10px;
+}
+.g-hero-title .pink-grad {
+  background: linear-gradient(90deg, #f472b6, #c084fc, #38bdf8);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.g-hero-desc { font-size: 13px; color: #cbd5e1; max-width: 460px; margin-bottom: 18px; line-height: 1.55; }
+.g-stars-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); flex-wrap: wrap; }
+.g-avatars { display: flex; }
+.g-avatars span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0b1024; margin-left: -8px; display: grid; place-items: center; font-size: 10px; font-weight: 900; background: linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; }
+.g-avatars span:first-child { margin-left: 0; }
+.g-trust-text { font-size: 11px; color: var(--text-sec); font-weight: 700; }
+.g-trust-text b { color: #facc15; font-size: 13px; }
+
+/* promos / tournament banner like ref 2 */
+.g-promo-banner {
+  position: relative; margin: 0 12px 18px; padding: 18px 16px;
+  border-radius: 22px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(120deg, #2e1065 0%, #1e1b4b 45%, #0f172a 100%);
+  border: 1px solid rgba(192,132,252,.35);
+  box-shadow: 0 16px 40px rgba(88,28,135,.4);
+}
+.g-promo-banner::after {
+  content: ''; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(236,72,153,.45), transparent 70%);
+}
+.g-promo-eyebrow { font-size: 9px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; color: #f0abfc; margin-bottom: 4px; }
+.g-promo-title { font-size: 16px; font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 4px; }
+.g-promo-sub { font-size: 11px; color: #cbd5e1; }
+.g-promo-btn { position: relative; z-index: 2; white-space: nowrap; padding: 9px 14px; border-radius: 12px; background: linear-gradient(90deg,#ec4899,#8b5cf6); color:#fff; font-size:11px; font-weight:900; }
+
+/* trust/testimonial strip */
+.g-testimonial {
+  margin: 0 12px 18px; padding: 16px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(30,27,75,.75), rgba(8,14,32,.92));
+  border: 1px solid rgba(96,165,250,.2);
+}
+.g-testi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.g-testi-quote { font-size: 12px; color: var(--text-sec); line-height: 1.55; margin-bottom: 10px; }
+.g-testi-meta { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--text-muted); }
+
+@media (min-width: 900px) {
+  .gaming-hero, .g-promo-banner, .g-testimonial { max-width: 1100px; margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-rider, .xmas-snow::before, .xmas-snow::after { animation: none !important; }
+  .xmas-rider { display: none; }
+}
