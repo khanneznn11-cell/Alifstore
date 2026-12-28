@@ -2,19 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){
+  var V = 'alif-2026-12-28-c4';
+  try {
+    if (localStorage.getItem('alif_ver') !== V) {
+      localStorage.removeItem('alif_token');
+      localStorage.removeItem('alif_user');
+      localStorage.setItem('alif_ver', V);
+    }
+  } catch(e){}
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+  }
+  if (window.caches && caches.keys) {
+    caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#060918">
 <title>ALIF STORE — Premium Digital Marketplace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css">
-<link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/layout.css">
-<link rel="stylesheet" href="/css/components.css">
-<link rel="stylesheet" href="/css/animations.css">
-<link rel="stylesheet" href="/css/responsive.css">
-<link rel="stylesheet" href="/css/xmas.css">
+<link rel="stylesheet" href="/css/variables.css?v=4">
+<link rel="stylesheet" href="/css/base.css?v=4">
+<link rel="stylesheet" href="/css/layout.css?v=4">
+<link rel="stylesheet" href="/css/components.css?v=4">
+<link rel="stylesheet" href="/css/animations.css?v=4">
+<link rel="stylesheet" href="/css/responsive.css?v=4">
+<link rel="stylesheet" href="/css/xmas.css?v=4">
 <style>
 .reveal { opacity: 1 !important; transform: none !important; }
 @media (max-width: 899px) {
@@ -37,26 +55,20 @@
 </head>
 <body class="page-enter xmas-snow" data-xmas="on">
 
-<!-- SANTA RIDING HORSE ACROSS TOP -->
 <div class="xmas-ride-track" aria-hidden="true">
   <svg class="xmas-rider" viewBox="0 0 120 56" xmlns="http://www.w3.org/2000/svg">
-    <!-- horse body -->
     <path d="M16 34 Q26 22 48 24 Q66 25 82 28 Q94 24 104 30 L108 36 L98 37 L92 43 L86 36 L48 38 L42 45 L36 38 L24 38 L20 45 L14 37 Z" fill="#7c4a21"/>
     <path d="M86 26 Q100 20 108 26 L104 31 Q94 28 84 31 Z" fill="#5c3415"/>
-    <path d="M22 26 Q12 28 10 36 Q16 38 22 34" fill="#3f240e"/> <!-- tail -->
-    <!-- saddle -->
+    <path d="M22 26 Q12 28 10 36 Q16 38 22 34" fill="#3f240e"/>
     <path d="M44 24 Q56 22 68 25 L66 30 Q54 28 44 29 Z" fill="#b91c1c"/>
-    <!-- santa body -->
     <path d="M46 18 Q54 6 66 10 L74 22 L58 26 L44 24 Z" fill="#dc2626"/>
     <path d="M50 22 L70 22 L68 27 L48 26 Z" fill="#111827"/>
-    <!-- sack -->
     <circle cx="36" cy="20" r="9" fill="#16a34a"/>
     <circle cx="34" cy="16" r="3" fill="#fde047" opacity=".8"/>
-    <!-- santa head + hat -->
     <circle cx="68" cy="12" r="6.5" fill="#fde68a"/>
     <path d="M62 9 Q68 1 77 7 L74 12 Z" fill="#dc2626"/>
     <circle cx="77" cy="7" r="2.2" fill="#fff"/>
-    <path d="M65 15 Q70 21 75 15 Q71 17 65 15 Z" fill="#fff"/> <!-- beard -->
+    <path d="M65 15 Q70 21 75 15 Q71 17 65 15 Z" fill="#fff"/>
   </svg>
 </div>
 
@@ -77,7 +89,6 @@
       <span class="brand-logo-wrap">
         <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
         <div id="siteLogoTile" class="brand-tile">A</div>
-        <!-- Santa cap on logo (works for both default tile and uploaded logo) -->
         <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
           <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
           <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
@@ -120,7 +131,6 @@
   <div id="searchResults" style="max-width:520px;margin:12px auto 0;display:flex;flex-direction:column;gap:8px"></div>
 </div>
 
-<!-- GAMING BENTO HERO -->
 <section class="gaming-hero">
   <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2" alt="">
   <div class="g-hero-badge"><i class="fa-solid fa-fire"></i> Trusted by 5,000+ Gamers · Christmas Drop</div>
@@ -137,7 +147,6 @@
   </div>
 </section>
 
-<!-- PROMO BANNER (ref 2 style) -->
 <div class="g-promo-banner">
   <div>
     <div class="g-promo-eyebrow">Featured Offer</div>
@@ -147,7 +156,6 @@
   <a href="#cheatsSection" class="g-promo-btn">Get Key →</a>
 </div>
 
-<!-- KPI STRIP -->
 <section class="bento-kpis">
   <div class="bento-kpi"><div class="lbl">Games</div><div class="val" id="statGames" style="color:var(--accent)">0</div></div>
   <div class="bento-kpi"><div class="lbl">Products</div><div class="val" id="statCheats" style="color:var(--purple)">0</div></div>
@@ -175,7 +183,6 @@
   <div class="swipe-row" id="cheatList" style="margin-top:8px"><div class="skel-card"><div class="skel skel-img"></div></div></div>
 </section>
 
-<!-- TESTIMONIAL / TRUST (ref 1 style) -->
 <section class="g-testimonial">
   <div class="g-testi-head">
     <h3 style="font-size:14px;font-weight:900"><i class="fa-solid fa-quote-left" style="color:var(--accent)"></i> Customer Testimonials</h3>
@@ -266,9 +273,9 @@
   </div>
 </div>
 
-<script src="/js/core/sound.js"></script>
-<script src="/js/core/api.js"></script>
-<script src="/js/core/utils.js"></script>
-<script src="/js/index.js"></script>
+<script src="/js/core/sound.js?v=4"></script>
+<script src="/js/core/api.js?v=4"></script>
+<script src="/js/core/utils.js?v=4"></script>
+<script src="/js/index.js?v=4"></script>
 </body>
 </html>
