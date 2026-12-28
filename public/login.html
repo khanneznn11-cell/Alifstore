@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
 <title>Login — ALIF STORE</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-<link rel="stylesheet" href="/css/variables.css">
-<link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/layout.css">
-<link rel="stylesheet" href="/css/components.css">
-<link rel="stylesheet" href="/css/animations.css">
-<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/variables.css"><link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css"><link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/animations.css"><link rel="stylesheet" href="/css/responsive.css">
+<style>
+body.auth-body { padding-bottom: 24px; }
+.auth-wrap { min-height: calc(100vh - 130px); display: flex; align-items: center; justify-content: center; padding: 20px 16px; position: relative; overflow: hidden; }
+.auth-card { width: 100%; max-width: 430px; border-radius: 24px; padding: 26px 22px; position: relative; z-index: 1; }
+.auth-title { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 4px; }
+.auth-title span { background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
 </head>
-<body class="page-enter" style="padding-bottom:24px">
+<body class="page-enter auth-body">
 
 <div class="marquee-container">
   <div class="animate-marquee">
@@ -39,50 +40,40 @@
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" data-sound-toggle aria-label="Toggle sound">
-      <i class="fa-solid fa-volume-high"></i>
-    </button>
+    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
   </div>
 </header>
 
-<main style="min-height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center;padding:20px 16px;position:relative;overflow:hidden">
+<main class="auth-wrap">
   <div class="liquid-blob b1" style="top:-40px;left:-40px"></div>
   <div class="liquid-blob b2" style="bottom:-60px;right:-60px"></div>
 
-  <div class="glass-strong" style="width:100%;max-width:420px;border-radius:24px;padding:24px;position:relative;z-index:1">
-    <div style="text-align:center;margin-bottom:20px">
-      <div class="brand-tile" style="margin:0 auto 10px;width:44px;height:44px;font-size:18px">A</div>
-      <h1 style="font-size:20px;font-weight:900">Welcome to <span style="background:var(--grad-primary);-webkit-background-clip:text;background-clip:text;color:transparent">ALIFSTORE</span></h1>
-      <p style="font-size:12px;color:var(--text-muted);margin-top:4px" id="authSubtitle">Sign in to your account</p>
+  <div class="glass-strong auth-card">
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="brand-tile" style="margin:0 auto 10px;width:46px;height:46px;font-size:19px">A</div>
+      <h1 class="auth-title">Welcome to <span>ALIFSTORE</span></h1>
+      <p id="authSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:4px">Sign in to your account</p>
     </div>
 
-    <!-- Tabs -->
-    <div class="tabs" id="authTabs" style="justify-content:center;margin-bottom:20px">
-      <button class="tab-btn active" data-tab="login" onclick="showTab('login')">Login</button>
-      <button class="tab-btn" data-tab="register" onclick="showTab('register')">Register</button>
+    <div class="tabs" id="authTabs" style="justify-content:center;margin-bottom:18px">
+      <button type="button" class="tab-btn active" data-tab="login" onclick="showTab('login')">Login</button>
+      <button type="button" class="tab-btn" data-tab="register" onclick="showTab('register')">Register</button>
     </div>
 
-    <!-- LOGIN FORM -->
     <form id="loginForm" class="tab-panel active" onsubmit="return handleLogin(event)">
       <label class="form-label">Email</label>
       <input id="loginEmail" type="email" class="input-box" placeholder="you@example.com" required autocomplete="email">
-
       <label class="form-label">Password</label>
       <div style="position:relative">
         <input id="loginPassword" type="password" class="input-box" placeholder="Your password" required autocomplete="current-password" style="padding-right:44px">
-        <button type="button" onclick="togglePass('loginPassword')" style="position:absolute;right:12px;top:12px;color:var(--text-muted)">
-          <i class="fa-solid fa-eye"></i>
-        </button>
+        <button type="button" onclick="togglePass('loginPassword')" style="position:absolute;right:12px;top:12px;color:var(--text-muted);background:none;border:0"><i class="fa-solid fa-eye"></i></button>
       </div>
-
       <div style="display:flex;justify-content:flex-end;margin:-4px 0 14px">
-        <button type="button" style="font-size:11px;color:var(--accent);font-weight:700" onclick="showTab('forgot')">Forgot password?</button>
+        <button type="button" style="font-size:11px;color:var(--accent);font-weight:700;background:none;border:0" onclick="showTab('forgot')">Forgot password?</button>
       </div>
-
       <button type="submit" id="loginBtn" class="btn-primary btn-shine" style="width:100%;padding:12px">
         <i class="fa-solid fa-right-to-bracket"></i> Sign In
       </button>
-
       <div id="googleWrap" class="hidden" style="margin-top:16px">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
           <div style="flex:1;height:1px;background:var(--border)"></div>
@@ -91,60 +82,42 @@
         </div>
         <div id="googleBtn" style="display:flex;justify-content:center"></div>
       </div>
-
       <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px">
-        New here? <button type="button" style="color:var(--accent);font-weight:800" onclick="showTab('register')">Create account</button>
+        New here? <button type="button" style="color:var(--accent);font-weight:800;background:none;border:0" onclick="showTab('register')">Create account</button>
       </p>
     </form>
 
-    <!-- REGISTER FORM -->
     <form id="registerForm" class="tab-panel" onsubmit="return handleRegister(event)">
       <label class="form-label">Email</label>
       <input id="regEmail" type="email" class="input-box" placeholder="you@example.com" required autocomplete="email">
-
       <label class="form-label">Password</label>
       <input id="regPassword" type="password" class="input-box" placeholder="Min 6 characters" minlength="6" required autocomplete="new-password">
-
       <label class="form-label">Confirm Password</label>
       <input id="regConfirm" type="password" class="input-box" placeholder="Repeat password" minlength="6" required autocomplete="new-password">
-
       <button type="submit" id="regBtn" class="btn-primary btn-shine" style="width:100%;padding:12px;margin-top:4px">
         <i class="fa-solid fa-user-plus"></i> Create Account
       </button>
-
       <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px">
-        Already registered? <button type="button" style="color:var(--accent);font-weight:800" onclick="showTab('login')">Sign in</button>
+        Already registered? <button type="button" style="color:var(--accent);font-weight:800;background:none;border:0" onclick="showTab('login')">Sign in</button>
       </p>
     </form>
 
-    <!-- FORGOT FORM -->
     <form id="forgotForm" class="tab-panel" onsubmit="return handleForgot(event)">
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
-        Enter your email and we'll generate a reset link.
-      </p>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Enter your email and we'll generate a reset link.</p>
       <label class="form-label">Email</label>
       <input id="forgotEmail" type="email" class="input-box" placeholder="you@example.com" required>
-
       <button type="submit" id="forgotBtn" class="btn-primary btn-shine" style="width:100%;padding:12px">
         <i class="fa-solid fa-paper-plane"></i> Send Reset Link
       </button>
-
-      <button type="button" class="btn-ghost" style="width:100%;margin-top:10px" onclick="showTab('login')">
-        Back to Login
-      </button>
+      <button type="button" class="btn-ghost" style="width:100%;margin-top:10px" onclick="showTab('login')">Back to Login</button>
     </form>
 
-    <!-- RESET FORM -->
     <form id="resetForm" class="tab-panel" onsubmit="return handleReset(event)">
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
-        Set your new password.
-      </p>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Set your new password.</p>
       <label class="form-label">New Password</label>
       <input id="resetPass" type="password" class="input-box" placeholder="Min 6 characters" minlength="6" required>
-
       <label class="form-label">Confirm New Password</label>
       <input id="resetConfirm" type="password" class="input-box" placeholder="Repeat new password" minlength="6" required>
-
       <button type="submit" id="resetBtn" class="btn-primary btn-shine" style="width:100%;padding:12px">
         <i class="fa-solid fa-key"></i> Reset Password
       </button>
