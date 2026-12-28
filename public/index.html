@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 (function(){
-  var V = 'alif-2026-12-28-c4';
+  var V = 'alif-2026-12-28-c5';
   try {
     if (localStorage.getItem('alif_ver') !== V) {
       localStorage.removeItem('alif_token');
@@ -26,13 +26,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=4">
-<link rel="stylesheet" href="/css/base.css?v=4">
-<link rel="stylesheet" href="/css/layout.css?v=4">
-<link rel="stylesheet" href="/css/components.css?v=4">
-<link rel="stylesheet" href="/css/animations.css?v=4">
-<link rel="stylesheet" href="/css/responsive.css?v=4">
-<link rel="stylesheet" href="/css/xmas.css?v=4">
+<link rel="stylesheet" href="/css/variables.css?v=5">
+<link rel="stylesheet" href="/css/base.css?v=5">
+<link rel="stylesheet" href="/css/layout.css?v=5">
+<link rel="stylesheet" href="/css/components.css?v=5">
+<link rel="stylesheet" href="/css/animations.css?v=5">
+<link rel="stylesheet" href="/css/responsive.css?v=5">
+<link rel="stylesheet" href="/css/xmas.css?v=5">
 <style>
 .reveal { opacity: 1 !important; transform: none !important; }
 @media (max-width: 899px) {
@@ -40,35 +40,26 @@
   .sidebar { transform: translateX(-105%) !important; }
   .sidebar.open { transform: none !important; }
 }
-.bento-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding:0 12px 16px; max-width:1100px; margin:0 auto; }
-@media(min-width:700px){ .bento-kpis { grid-template-columns:repeat(4,1fr); } }
-.bento-kpi { background:linear-gradient(180deg, rgba(20,20,56,.82), rgba(8,14,32,.94)); border:1px solid rgba(168,85,247,.22); border-radius:18px; padding:14px 16px; position:relative; overflow:hidden; }
-.bento-kpi .val { font-size:22px; font-weight:900; line-height:1; }
-.bento-kpi .lbl { font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-dim); font-weight:800; margin-bottom:6px; }
-.feature-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-@media(min-width:700px){ .feature-grid { grid-template-columns:repeat(4,1fr); } }
-.feature-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:14px; }
-.feature-ico { width:34px; height:34px; border-radius:10px; background:rgba(168,85,247,.16); border:1px solid rgba(168,85,247,.3); color:#c084fc; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
-.swipe-row { padding-left: 0; padding-right: 0; }
-.section { max-width: 1100px; margin-left: auto; margin-right: auto; }
 </style>
 </head>
 <body class="page-enter xmas-snow" data-xmas="on">
 
+<!-- SANTA ON HORSE -->
 <div class="xmas-ride-track" aria-hidden="true">
-  <svg class="xmas-rider" viewBox="0 0 120 56" xmlns="http://www.w3.org/2000/svg">
-    <path d="M16 34 Q26 22 48 24 Q66 25 82 28 Q94 24 104 30 L108 36 L98 37 L92 43 L86 36 L48 38 L42 45 L36 38 L24 38 L20 45 L14 37 Z" fill="#7c4a21"/>
-    <path d="M86 26 Q100 20 108 26 L104 31 Q94 28 84 31 Z" fill="#5c3415"/>
-    <path d="M22 26 Q12 28 10 36 Q16 38 22 34" fill="#3f240e"/>
-    <path d="M44 24 Q56 22 68 25 L66 30 Q54 28 44 29 Z" fill="#b91c1c"/>
-    <path d="M46 18 Q54 6 66 10 L74 22 L58 26 L44 24 Z" fill="#dc2626"/>
-    <path d="M50 22 L70 22 L68 27 L48 26 Z" fill="#111827"/>
-    <circle cx="36" cy="20" r="9" fill="#16a34a"/>
-    <circle cx="34" cy="16" r="3" fill="#fde047" opacity=".8"/>
-    <circle cx="68" cy="12" r="6.5" fill="#fde68a"/>
-    <path d="M62 9 Q68 1 77 7 L74 12 Z" fill="#dc2626"/>
-    <circle cx="77" cy="7" r="2.2" fill="#fff"/>
-    <path d="M65 15 Q70 21 75 15 Q71 17 65 15 Z" fill="#fff"/>
+  <svg class="xmas-rider" viewBox="0 0 130 60" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 36 Q28 24 50 26 Q68 27 86 30 Q98 26 108 32 L112 38 L102 39 L96 46 L90 38 L50 41 L44 48 L38 41 L26 41 L22 48 L16 39 Z" fill="#8b5a2b"/>
+    <path d="M90 28 Q104 22 112 28 L108 33 Q98 30 88 33 Z" fill="#5c3415"/>
+    <path d="M24 28 Q14 30 12 38 Q18 40 24 36" fill="#3f240e"/>
+    <path d="M46 26 Q58 24 70 27 L68 32 Q56 30 46 31 Z" fill="#b91c1c"/>
+    <path d="M48 20 Q56 8 68 12 L76 24 L60 28 L46 26 Z" fill="#dc2626"/>
+    <path d="M52 24 L72 24 L70 29 L50 28 Z" fill="#111827"/>
+    <circle cx="38" cy="22" r="9" fill="#16a34a"/>
+    <circle cx="36" cy="18" r="3" fill="#fde047" opacity=".85"/>
+    <circle cx="70" cy="14" r="6.5" fill="#fde68a"/>
+    <path d="M64 11 Q70 3 79 9 L76 14 Z" fill="#dc2626"/>
+    <circle cx="79" cy="9" r="2.2" fill="#fff"/>
+    <path d="M67 17 Q72 23 77 17 Q73 19 67 17 Z" fill="#fff"/>
+    <path d="M50 40 L44 47 M90 38 L96 46" stroke="#5c3415" stroke-width="2"/>
   </svg>
 </div>
 
@@ -79,6 +70,7 @@
     <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
     <span><i class="fa-solid fa-headset"></i> 24/7 Support</span>
     <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
   </div>
 </div>
 
@@ -110,7 +102,15 @@
 
 <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleDrawer()"></div>
 <aside id="sidebar" class="sidebar">
-  <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:18px"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
+  <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:18px">
+    <span class="brand-logo-wrap"><div class="brand-tile">A</div>
+      <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
+        <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
+        <circle cx="28" cy="9" r="4" fill="#ffffff"/>
+      </svg></span>
+    <span class="brand-name">ALIFSTORE</span>
+  </div>
   <nav class="sidebar-nav">
     <a href="/index.html" class="active"><i class="fa-solid fa-house"></i> Home</a>
     <a href="/games.html"><i class="fa-solid fa-gamepad"></i> Games</a>
@@ -132,11 +132,11 @@
 </div>
 
 <section class="gaming-hero">
-  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2" alt="">
+  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18;z-index:0" alt="">
   <div class="g-hero-badge"><i class="fa-solid fa-fire"></i> Trusted by 5,000+ Gamers · Christmas Drop</div>
   <h1 class="g-hero-title" id="heroTitle">Undetected <span class="pink-grad">Cheats</span> For Pro Players</h1>
   <p class="g-hero-desc" id="heroSub">Instant delivery · Auto key system · 24/7 support · Undetected builds updated daily</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
+  <div style="position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-bolt"></i> Shop Now</button>
     <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-gamepad"></i> Explore Games</button>
     <a id="heroTelegram" href="https://t.me/alifstore" target="_blank" class="btn-ghost"><i class="fa-brands fa-telegram"></i> Telegram</a>
@@ -162,7 +162,6 @@
   <div class="bento-kpi"><div class="lbl">Delivery</div><div class="val" style="color:var(--green)">Instant</div></div>
   <div class="bento-kpi"><div class="lbl">Support</div><div class="val" style="color:var(--yellow)">24/7</div></div>
 </section>
-
 <section class="section" id="gamesSection">
   <div class="section-head">
     <h3 class="section-title"><span class="live-dot"></span> Featured Games</h3>
@@ -227,11 +226,11 @@
 </footer>
 
 <nav class="bottom-nav">
-  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars"></i></div><span>Menu</span></a>
-  <a href="#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad"></i></div><span>Games</span></a>
+  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-house"></i></div><span>Home</span></a>
+  <a href="/games.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad"></i></div><span>Games</span></a>
   <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question"></i></div><span>Help</span></a>
   <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell"></i></div><span>Updates</span></a>
-  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user"></i></div><span>Profile</span></a>
+  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user"></i></div><span>Account</span></a>
 </nav>
 
 <div class="modal-overlay" id="productModal">
@@ -273,9 +272,10 @@
   </div>
 </div>
 
-<script src="/js/core/sound.js?v=4"></script>
-<script src="/js/core/api.js?v=4"></script>
-<script src="/js/core/utils.js?v=4"></script>
-<script src="/js/index.js?v=4"></script>
+<script src="/js/core/sound.js?v=5"></script>
+<script src="/js/core/api.js?v=5"></script>
+<script src="/js/core/utils.js?v=5"></script>
+<script src="/js/index.js?v=5"></script>
+<script src="/js/xmas-ui.js?v=5"></script>
 </body>
 </html>
