@@ -29,6 +29,7 @@ try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); } catch (e) {}
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -37,6 +38,7 @@ app.use((req, res, next) => {
   if (NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
+
 const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
   origin: (origin, cb) => {
@@ -45,6 +47,7 @@ app.use(cors({
   },
   credentials: true
 }));
+
 const jsonSmall = express.json({ limit: '2mb' });
 const jsonBig = express.json({ limit: '120mb' });
 app.use((req, res, next) => req.path === '/api/upload' ? jsonBig(req, res, next) : jsonSmall(req, res, next));
@@ -56,6 +59,7 @@ const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => e ? no
 const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => e ? no(e) : ok(r)));
 const wrap = fn => (req, res, next) => fn(req, res, next).catch(next);
 const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+
 let txBusy = Promise.resolve();
 const tx = (fn) => {
   const next = txBusy.then(async () => {
@@ -85,11 +89,13 @@ const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
 const cssDir = fs.existsSync(path.join(PUB, 'css')) ? path.join(PUB, 'css') : PUB;
 const jsDir = fs.existsSync(path.join(PUB, 'js')) ? path.join(PUB, 'js') : PUB;
-app.use('/css', express.static(cssDir, { maxAge: '7d' }));
-app.use('/js', express.static(jsDir, { maxAge: '7d' }));
+
+const noCache = (res) => res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+app.use('/css', express.static(cssDir, { maxAge: 0, setHeaders: noCache }));
+app.use('/js', express.static(jsDir, { maxAge: 0, setHeaders: noCache }));
 app.use('/assets', express.static(path.join(PUB, 'assets'), { maxAge: '30d' }));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
-app.use(express.static(PUB, { maxAge: '1d', setHeaders: (res, p) => { if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); } }));
+app.use(express.static(PUB, { maxAge: 0, setHeaders: noCache }));
 
 module.exports = {
   express, sqlite3, bcrypt, jwt, crypto, path, fs, cors,
