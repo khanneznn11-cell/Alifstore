@@ -2,266 +2,178 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{localStorage.setItem('alif_ver','v7');}catch(e){}</script>
+<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#060918">
-<title>ALIF STORE — Premium Digital Marketplace</title>
+<meta name="theme-color" content="#050d1a">
+<title>Admin — ALIF STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=7">
-<link rel="stylesheet" href="/css/base.css?v=7">
-<link rel="stylesheet" href="/css/layout.css?v=7">
-<link rel="stylesheet" href="/css/components.css?v=7">
-<link rel="stylesheet" href="/css/animations.css?v=7">
-<link rel="stylesheet" href="/css/responsive.css?v=7">
-<link rel="stylesheet" href="/css/xmas.css?v=7">
-<link rel="stylesheet" href="/css/xmas-bg.css?v=7">
+<link rel="stylesheet" href="/css/variables.css?v=8">
+<link rel="stylesheet" href="/css/base.css?v=8">
+<link rel="stylesheet" href="/css/components.css?v=8">
 <style>
-.reveal { opacity: 1 !important; transform: none !important; }
-@media (max-width: 899px) {
-  body { padding-left: 0 !important; }
-  .sidebar { transform: translateX(-105%) !important; }
-  .sidebar.open { transform: none !important; }
-}
+body { padding:0 !important; background:#050d1a; color:#e8f1ff; }
+.ent-shell { display:grid; grid-template-columns:230px minmax(0,1fr); gap:14px; padding:14px; max-width:1400px; margin:0 auto; }
+@media (max-width:900px){ .ent-shell{ grid-template-columns:1fr; padding:10px; } }
+.ent-side { position:sticky; top:14px; align-self:start; max-height:calc(100vh - 28px); overflow-y:auto; background:linear-gradient(180deg, rgba(13,34,64,.94), rgba(7,20,40,.96)); border:1px solid rgba(96,165,250,.22); border-radius:20px; padding:14px 10px; scrollbar-width:none; }
+.ent-side::-webkit-scrollbar { display:none; }
+@media (max-width:900px){ .ent-side{ position:fixed; inset:0 auto 0 0; width:250px; z-index:120; border-radius:0 20px 20px 0; transform:translateX(-105%); transition:transform .25s; } .ent-side.open{ transform:none; } }
+.ent-backdrop { position:fixed; inset:0; background:rgba(2,6,14,.66); z-index:110; opacity:0; pointer-events:none; transition:.2s; }
+.ent-backdrop.open { opacity:1; pointer-events:auto; }
+.ent-brand { display:flex; align-items:center; gap:10px; padding:4px 8px 12px; }
+.ent-brand-tile { width:34px; height:34px; border-radius:11px; background:linear-gradient(135deg,#38bdf8,#3b82f6 55%,#8b5cf6); display:grid; place-items:center; font-weight:900; color:#fff; }
+.ent-brand-name { font-size:14px; font-weight:900; }
+.ent-brand-sub { font-size:9px; text-transform:uppercase; letter-spacing:1.2px; color:#38bdf8; font-weight:800; }
+.ent-grp { font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#64748b; font-weight:800; padding:10px 10px 4px; }
+.ent-item { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:11px; font-size:12.5px; font-weight:700; color:#94a3b8; cursor:pointer; margin-bottom:2px; border:1px solid transparent; }
+.ent-item i { width:15px; text-align:center; font-size:11px; }
+.ent-item:hover { color:#fff; background:rgba(56,189,248,.08); }
+.ent-item.active { color:#fff; background:linear-gradient(90deg, rgba(56,189,248,.22), rgba(99,102,241,.2)); border-color:rgba(96,165,250,.4); }
+.ent-main { min-width:0; }
+.ent-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; position:sticky; top:10px; z-index:60; background:rgba(7,18,36,.78); backdrop-filter:blur(14px); border:1px solid rgba(96,165,250,.18); border-radius:15px; padding:9px 11px; }
+.ent-ico { width:36px; height:36px; border-radius:11px; display:inline-grid; place-items:center; background:rgba(14,33,60,.8); border:1px solid rgba(96,165,250,.22); color:#cbd5e1; cursor:pointer; }
+.ent-head { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.ent-crumb { font-size:10px; color:#64748b; }
+.ent-h1 { font-size:19px; font-weight:900; }
+.ent-filters { display:flex; gap:6px; flex-wrap:wrap; }
+.ent-pill { padding:6px 12px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(14,33,60,.7); border:1px solid rgba(96,165,250,.2); color:#94a3b8; cursor:pointer; }
+.ent-pill.active { background:linear-gradient(90deg,#38bdf8,#3b82f6); color:#fff; border-color:transparent; }
+.ent-card { background:linear-gradient(180deg, rgba(14,34,62,.78), rgba(8,20,40,.9)); border:1px solid rgba(96,165,250,.18); border-radius:16px; padding:14px; margin-bottom:14px; }
+.ent-card-title { font-size:12px; font-weight:800; color:#cbd5e1; margin-bottom:10px; }
+.ent-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+@media (min-width:700px){ .ent-kpis{ grid-template-columns:repeat(4,1fr); } }
+.ent-kpi { background:linear-gradient(180deg, rgba(14,34,62,.82), rgba(8,20,40,.92)); border:1px solid rgba(96,165,250,.18); border-radius:14px; padding:12px 14px; }
+.kpi-lbl { font-size:9px; text-transform:uppercase; letter-spacing:.7px; color:#64748b; font-weight:800; }
+.kpi-val { font-size:21px; font-weight:900; margin-top:4px; }
+.ent-tbl-wrap { overflow-x:auto; border:1px solid rgba(96,165,250,.14); border-radius:13px; }
+.ent-tbl { width:100%; border-collapse:collapse; font-size:12px; min-width:540px; }
+.ent-tbl th { text-align:left; padding:9px 11px; font-size:9px; text-transform:uppercase; letter-spacing:.7px; color:#64748b; border-bottom:1px solid rgba(96,165,250,.16); white-space:nowrap; background:rgba(8,22,44,.6); }
+.ent-tbl td { padding:10px 11px; border-bottom:1px solid rgba(96,165,250,.08); color:#b9d2f2; vertical-align:middle; }
+.ent-b { display:inline-flex; padding:3px 9px; border-radius:999px; font-size:10px; font-weight:800; border:1px solid transparent; }
+.ent-b.green { background:rgba(34,197,94,.14); color:#6ee7a0; border-color:rgba(34,197,94,.3); }
+.ent-b.yellow { background:rgba(250,204,21,.12); color:#fde047; border-color:rgba(250,204,21,.3); }
+.ent-b.red { background:rgba(239,68,68,.14); color:#fca5a5; border-color:rgba(239,68,68,.3); }
+.ent-b.blue { background:rgba(56,189,248,.14); color:#7dd3fc; border-color:rgba(56,189,248,.3); }
+.ent-b.gray { background:rgba(148,163,184,.14); color:#cbd5e1; border-color:rgba(148,163,184,.25); }
+.ent-form { background:rgba(8,22,44,.6); border:1px solid rgba(96,165,250,.16); border-radius:15px; padding:14px; margin-bottom:14px; }
+.ent-form h3 { font-size:12.5px; font-weight:800; margin-bottom:10px; }
+.ent-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(96,165,250,.1); }
+.ent-row:last-child { border-bottom:0; }
+.ent-row-main { flex:1; min-width:0; }
+.ent-row-title { font-size:12px; font-weight:800; color:#e8f1ff; }
+.ent-row-sub { font-size:10px; color:#64748b; }
+.ent-empty { text-align:center; padding:30px 10px; color:#64748b; font-size:12px; }
+.ent-skel { background:linear-gradient(90deg, rgba(14,34,62,.7) 25%, rgba(22,48,86,.8) 37%, rgba(14,34,62,.7) 63%); background-size:840px 100%; animation:sk 1.2s linear infinite; border-radius:12px; }
+@keyframes sk { 0%{background-position:-420px 0} 100%{background-position:420px 0} }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.85); backdrop-filter:blur(8px); z-index:1000; display:none; align-items:center; justify-content:center; padding:16px; }
+.modal-overlay.active { display:flex; }
+.modal-box { background:#0a1d36; border:1px solid rgba(96,165,250,.28); border-radius:20px; width:100%; max-width:540px; padding:20px; position:relative; max-height:92vh; overflow-y:auto; color:#e8f1ff; }
+.modal-close { position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; background:rgba(148,163,184,.15); color:#cbd5e1; border:0; cursor:pointer; }
+.input-box { width:100%; padding:11px 13px; background:#0c1f3a; border:1px solid rgba(96,165,250,.3); border-radius:11px; color:#e8f1ff; font-size:13px; outline:none; margin-bottom:10px; }
+.form-row { margin-bottom:12px; }
+.form-label { display:block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:#94a3b8; margin-bottom:5px; }
+.ent-check { display:flex; align-items:center; gap:7px; font-size:12px; cursor:pointer; }
+.ent-check input { width:auto; margin:0; accent-color:#38bdf8; }
+.btn-primary { background:linear-gradient(135deg,#38bdf8,#3b82f6 55%,#8b5cf6); color:#fff; border:0; border-radius:11px; font-weight:800; font-size:12.5px; padding:10px 16px; cursor:pointer; }
+.btn-ghost { background:rgba(148,163,184,.08); color:#e8f1ff; border:1px solid rgba(96,165,250,.3); border-radius:11px; font-weight:700; font-size:12px; padding:10px 14px; cursor:pointer; }
+.btn-danger { background:#ef4444; color:#fff; border:0; border-radius:10px; font-weight:700; font-size:12px; padding:8px 12px; cursor:pointer; }
+.btn-ok { background:#16a34a; color:#fff; border:0; border-radius:10px; font-weight:700; font-size:12px; padding:8px 12px; cursor:pointer; }
 </style>
 </head>
-<body class="page-enter xmas-snow" data-xmas="on">
+<body>
 
-<!-- SANTA RIDING HORSE (top) -->
-<div class="xmas-ride-track" aria-hidden="true">
-  <svg class="xmas-rider" viewBox="0 0 130 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M18 36 Q28 24 50 26 Q68 27 86 30 Q98 26 108 32 L112 38 L102 39 L96 46 L90 38 L50 41 L44 48 L38 41 L26 41 L22 48 L16 39 Z" fill="#8b5a2b"/>
-    <path d="M90 28 Q104 22 112 28 L108 33 Q98 30 88 33 Z" fill="#5c3415"/>
-    <path d="M24 28 Q14 30 12 38 Q18 40 24 36" fill="#3f240e"/>
-    <path d="M46 26 Q58 24 70 27 L68 32 Q56 30 46 31 Z" fill="#b91c1c"/>
-    <path d="M48 20 Q56 8 68 12 L76 24 L60 28 L46 26 Z" fill="#dc2626"/>
-    <path d="M52 24 L72 24 L70 29 L50 28 Z" fill="#111827"/>
-    <circle cx="38" cy="22" r="9" fill="#16a34a"/>
-    <circle cx="36" cy="18" r="3" fill="#fde047" opacity=".85"/>
-    <circle cx="70" cy="14" r="6.5" fill="#fde68a"/>
-    <path d="M64 11 Q70 3 79 9 L76 14 Z" fill="#dc2626"/>
-    <circle cx="79" cy="9" r="2.2" fill="#fff"/>
-    <path d="M67 17 Q72 23 77 17 Q73 19 67 17 Z" fill="#fff"/>
-    <path d="M50 40 L44 47 M90 38 L96 46" stroke="#5c3415" stroke-width="2"/>
-  </svg>
-</div>
-
-<div class="marquee-container">
-  <div class="animate-marquee">
-    <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-    <span><i class="fa-solid fa-headset"></i> 24/7 Support</span>
-    <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-  </div>
-</div>
-
-<header class="site-header">
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="icon-btn drawer-toggle" onclick="toggleDrawer()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-    <div class="brand" onclick="location.href='/index.html'">
-      <span class="brand-logo-wrap">
-        <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
-        <div id="siteLogoTile" class="brand-tile">A</div>
-        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
-          <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
-          <circle cx="28" cy="9" r="4" fill="#ffffff"/>
-        </svg>
-      </span>
-      <span class="brand-name">ALIFSTORE</span>
+<div class="ent-shell">
+  <aside class="ent-side" id="entSide">
+    <div class="ent-brand">
+      <div class="ent-brand-tile">A</div>
+      <div><div class="ent-brand-name">ALIFSTORE</div><div class="ent-brand-sub">Admin Panel</div></div>
     </div>
-  </div>
-  <div class="header-actions">
-    <button class="icon-btn" onclick="openSearch()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
-    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
-    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin"><i class="fa-solid fa-shield-halved"></i></button>
-    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 15px;font-size:12px">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile"><img id="navAvatar" src="" alt="" style="width:38px;height:38px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
-  </div>
-</header>
+    <div class="ent-grp">Overview</div>
+    <div class="ent-item active" data-sec="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
+    <div class="ent-grp">Catalog</div>
+    <div class="ent-item" data-sec="products"><i class="fa-solid fa-box"></i> Products</div>
+    <div class="ent-item" data-sec="games"><i class="fa-solid fa-gamepad"></i> Games</div>
+    <div class="ent-item" data-sec="categories"><i class="fa-solid fa-folder"></i> Categories</div>
+    <div class="ent-item" data-sec="brands"><i class="fa-solid fa-star"></i> Brands</div>
+    <div class="ent-item" data-sec="videos"><i class="fa-solid fa-video"></i> Videos</div>
+    <div class="ent-item" data-sec="inventory"><i class="fa-solid fa-key"></i> Inventory</div>
+    <div class="ent-grp">Sales</div>
+    <div class="ent-item" data-sec="orders"><i class="fa-solid fa-receipt"></i> Orders</div>
+    <div class="ent-item" data-sec="topups"><i class="fa-solid fa-wallet"></i> Top-ups</div>
+    <div class="ent-item" data-sec="coupons"><i class="fa-solid fa-tags"></i> Coupons</div>
+    <div class="ent-item" data-sec="payment-methods"><i class="fa-solid fa-credit-card"></i> Payment Methods</div>
+    <div class="ent-item" data-sec="payments"><i class="fa-solid fa-money-check-dollar"></i> Payment Events</div>
+    <div class="ent-item" data-sec="reconciliation"><i class="fa-solid fa-scale-balanced"></i> Reconciliation</div>
+    <div class="ent-grp">Users</div>
+    <div class="ent-item" data-sec="users"><i class="fa-solid fa-users"></i> Users</div>
+    <div class="ent-item" data-sec="reviews"><i class="fa-solid fa-star-half-stroke"></i> Reviews</div>
+    <div class="ent-item" data-sec="tickets"><i class="fa-solid fa-headset"></i> Tickets</div>
+    <div class="ent-item" data-sec="staff"><i class="fa-solid fa-user-shield"></i> Staff</div>
+    <div class="ent-grp">Content</div>
+    <div class="ent-item" data-sec="updates"><i class="fa-solid fa-bell"></i> Updates</div>
+    <div class="ent-item" data-sec="faqs"><i class="fa-solid fa-circle-question"></i> FAQs</div>
+    <div class="ent-item" data-sec="banners"><i class="fa-solid fa-image"></i> Banners</div>
+    <div class="ent-item" data-sec="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</div>
+    <div class="ent-item" data-sec="notifications"><i class="fa-solid fa-paper-plane"></i> Notifications</div>
+    <div class="ent-item" data-sec="email-templates"><i class="fa-solid fa-envelope"></i> Email Templates</div>
+    <div class="ent-grp">System</div>
+    <div class="ent-item" data-sec="security"><i class="fa-solid fa-shield-halved"></i> Security</div>
+    <div class="ent-item" data-sec="logs"><i class="fa-solid fa-list"></i> Logs</div>
+    <div class="ent-item" data-sec="backups"><i class="fa-solid fa-database"></i> Backups</div>
+    <div class="ent-item" data-sec="reports"><i class="fa-solid fa-file-csv"></i> Reports</div>
+    <div class="ent-item" data-sec="settings"><i class="fa-solid fa-gear"></i> Settings</div>
+    <div style="padding:12px 10px;font-size:10px;color:#475569">v8 · admin core</div>
+  </aside>
+  <div class="ent-backdrop" id="entBackdrop" onclick="ADM.toggleSide()"></div>
 
-<div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleDrawer()"></div>
-<aside id="sidebar" class="sidebar">
-  <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:18px">
-    <span class="brand-logo-wrap"><div class="brand-tile">A</div>
-      <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
-        <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
-        <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
-        <circle cx="28" cy="9" r="4" fill="#ffffff"/>
-      </svg></span>
-    <span class="brand-name">ALIFSTORE</span>
-  </div>
-  <nav class="sidebar-nav">
-    <a href="/index.html" class="active"><i class="fa-solid fa-house"></i> Home</a>
-    <a href="/games.html"><i class="fa-solid fa-gamepad"></i> Games</a>
-    <a href="#cheatsSection"><i class="fa-solid fa-tags"></i> Shop</a>
-    <a href="/updates.html"><i class="fa-solid fa-bell"></i> Latest Updates</a>
-    <a href="/help.html"><i class="fa-solid fa-circle-question"></i> Help</a>
-    <a href="/contact.html"><i class="fa-solid fa-headset"></i> Support</a>
-    <a href="/profile.html"><i class="fa-solid fa-user"></i> My Account</a>
-    <a href="/cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
-  </nav>
-</aside>
-
-<div id="searchOverlay" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);padding:16px">
-  <div class="glass-strong" style="border-radius:20px;padding:12px;max-width:520px;margin:0 auto;display:flex;gap:8px">
-    <input id="searchInput" oninput="if(window.renderCheats)renderCheats()" placeholder="Search games or cheats..." class="input-box" style="margin-bottom:0;flex:1">
-    <button class="btn-ghost" onclick="closeSearch()">✕</button>
-  </div>
-  <div id="searchResults" style="max-width:520px;margin:12px auto 0;display:flex;flex-direction:column;gap:8px"></div>
+  <main class="ent-main">
+    <header class="ent-top">
+      <button class="ent-ico" onclick="ADM.toggleSide()"><i class="fa-solid fa-bars"></i></button>
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:rgba(10,26,50,.9);border:1px solid rgba(96,165,250,.22);border-radius:999px;padding:8px 14px">
+        <i class="fa-solid fa-magnifying-glass" style="font-size:12px;color:#64748b"></i>
+        <input placeholder="Search anything..." style="flex:1;background:none;border:0;outline:0;color:#e8f1ff;font-size:12.5px">
+      </div>
+      <a href="/index.html" class="ent-ico" title="Store"><i class="fa-solid fa-store"></i></a>
+      <button class="ent-ico" onclick="ADM.showSection('settings')" title="Settings"><i class="fa-solid fa-gear"></i></button>
+      <button class="ent-ico" onclick="ADM.logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </header>
+    <div id="admPanel"><div class="ent-card"><div class="ent-skel" style="height:100px"></div></div></div>
+  </main>
 </div>
 
-<section class="gaming-hero">
-  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18;z-index:0" alt="">
-  <div class="g-hero-badge"><i class="fa-solid fa-fire"></i> Trusted by 5,000+ Gamers · Christmas Drop</div>
-  <h1 class="g-hero-title" id="heroTitle">Undetected <span class="pink-grad">Cheats</span> For Pro Players</h1>
-  <p class="g-hero-desc" id="heroSub">Instant delivery · Auto key system · 24/7 support · Undetected builds updated daily</p>
-  <div style="position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-bolt"></i> Shop Now</button>
-    <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-gamepad"></i> Explore Games</button>
-    <a id="heroTelegram" href="https://t.me/alifstore" target="_blank" class="btn-ghost"><i class="fa-brands fa-telegram"></i> Telegram</a>
-  </div>
-  <div class="g-stars-row">
-    <div class="g-avatars"><span>A</span><span>M</span><span>R</span><span>K</span><span>+</span></div>
-    <div class="g-trust-text"><b>★ 150,000+</b> Happy Customers · Instant delivery</div>
-  </div>
-</section>
-
-<div class="g-promo-banner">
-  <div>
-    <div class="g-promo-eyebrow">Featured Offer</div>
-    <div class="g-promo-title">Competitive Cheats · Undetected Builds</div>
-    <div class="g-promo-sub">USDT · UPI · Binance Pay · Instant key drop</div>
-  </div>
-  <a href="#cheatsSection" class="g-promo-btn">Get Key →</a>
-</div>
-
-<section class="bento-kpis">
-  <div class="bento-kpi"><div class="lbl">Games</div><div class="val" id="statGames" style="color:var(--accent)">0</div></div>
-  <div class="bento-kpi"><div class="lbl">Products</div><div class="val" id="statCheats" style="color:var(--purple)">0</div></div>
-  <div class="bento-kpi"><div class="lbl">Delivery</div><div class="val" style="color:var(--green)">Instant</div></div>
-  <div class="bento-kpi"><div class="lbl">Support</div><div class="val" style="color:var(--yellow)">24/7</div></div>
-</section>
-
-<!-- xmas-ui.js yahan 3D game cascade + 3D winter background inject karega -->
-<section class="section" id="gamesSection">
-  <div class="section-head">
-    <h3 class="section-title"><span class="live-dot"></span> Featured Games</h3>
-    <a href="/games.html" class="section-link">View all →</a>
-  </div>
-  <div class="game-grid" id="gameGrid">
-    <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div></div>
-    <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div></div>
-  </div>
-</section>
-
-<section class="section" id="cheatsSection">
-  <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-fire" style="color:var(--red)"></i> Trending Cheats</h3>
-    <span style="font-size:11px;color:var(--text-dim)" id="cheatsCount">0</span>
-  </div>
-  <div class="filter-chips" id="filterChips"></div>
-  <div class="swipe-row" id="cheatList" style="margin-top:8px"><div class="skel-card"><div class="skel skel-img"></div></div></div>
-</section>
-
-<section class="g-testimonial">
-  <div class="g-testi-head">
-    <h3 style="font-size:14px;font-weight:900"><i class="fa-solid fa-quote-left" style="color:var(--accent)"></i> Customer Testimonials</h3>
-    <span class="badge badge-green">Trusted by 150,000+</span>
-  </div>
-  <div class="g-testi-quote">"The person who helped me with some of my concerns was Lina. They did an amazing job at helping me understand and fixing my problems with the product."</div>
-  <div class="g-testi-meta"><span class="badge badge-blue">Verified Buyer</span> · 4.9 ★ average rating · Instant key delivery</div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-bell" style="color:var(--accent)"></i> Latest Updates</h3>
-    <a href="/updates.html" class="section-link">View all →</a>
-  </div>
-  <div id="updatesPreview" style="display:flex;flex-direction:column;gap:8px"></div>
-</section>
-
-<section class="section">
-  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> Why ALIF STORE</h3></div>
-  <div class="feature-grid">
-    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-bolt"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Instant Delivery</p><p style="font-size:11px;color:var(--text-muted)">Keys delivered the second payment verifies.</p></div>
-    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-shield-halved"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Undetected</p><p style="font-size:11px;color:var(--text-muted)">Updated against latest anti-cheat patches.</p></div>
-    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-credit-card"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Verified Payments</p><p style="font-size:11px;color:var(--text-muted)">USDT auto-verify, UPI, Binance, Wallet.</p></div>
-    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-headset"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">24/7 Support</p><p style="font-size:11px;color:var(--text-muted)">Device transfers & replacements handled.</p></div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-circle-question" style="color:var(--accent)"></i> Frequently Asked</h3></div>
-  <div id="faqList"></div>
-</section>
-
-<footer class="site-footer">
-  <div class="brand" style="justify-content:center;margin-bottom:14px"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
-  <p style="text-align:center;font-size:12px;color:var(--text-muted);max-width:340px;margin:0 auto 18px">Premium undetected gaming cheats with instant delivery and 24/7 support.</p>
-  <div class="footer-cols">
-    <div><h5>Shop</h5><a href="/index.html">Home</a><a href="/games.html">Games</a><a href="/updates.html">Updates</a><a href="/cart.html">Cart</a></div>
-    <div><h5>Account</h5><a href="/login.html">Login</a><a href="/profile.html">Profile</a><a href="/help.html">Help</a><a href="/contact.html">Contact</a></div>
-    <div><h5>Legal</h5><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refund</a></div>
-  </div>
-  <p class="footer-bottom">© 2026 ALIF STORE. All rights reserved.</p>
-</footer>
-
-<nav class="bottom-nav">
-  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-house"></i></div><span>Home</span></a>
-  <a href="/games.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad"></i></div><span>Games</span></a>
-  <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question"></i></div><span>Help</span></a>
-  <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell"></i></div><span>Updates</span></a>
-  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user"></i></div><span>Account</span></a>
-</nav>
-
-<div class="modal-overlay" id="productModal">
+<div class="modal-overlay" id="editModal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('productModal')">✕</button>
-    <img id="pmImg" src="" class="cc-img" style="height:180px;width:100%" alt="">
-    <h3 id="pmName" style="font-size:18px;font-weight:900;margin-bottom:4px">Product</h3>
-    <p id="pmGame" style="font-size:11px;color:var(--accent);font-weight:800;margin-bottom:6px"></p>
-    <div id="pmRating" style="font-size:12px;color:var(--yellow);margin-bottom:10px"></div>
-    <div id="pmVideoWrap" class="hidden" style="margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--border)"><video id="pmVideo" controls playsinline style="width:100%;height:170px;object-fit:cover"></video></div>
-    <p id="pmDesc" style="font-size:12px;color:var(--text-sec);margin-bottom:16px;line-height:1.5"></p>
-    <div id="pmPlans" style="margin-bottom:20px"></div>
-    <div style="border-top:1px solid var(--border);padding-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <span style="font-size:12px;font-weight:800">Reviews</span>
-        <button style="font-size:11px;color:var(--accent);font-weight:800" onclick="document.getElementById('pmReviewForm').classList.toggle('hidden')">+ Write</button>
-      </div>
-      <div id="pmReviewForm" class="hidden" style="margin-bottom:12px">
-        <textarea id="pmReviewText" class="input-box" style="height:64px;min-height:64px" placeholder="Your review..."></textarea>
-        <button class="btn-primary btn-shine" style="width:100%;padding:8px;font-size:12px" onclick="submitReview()">Post Review</button>
-      </div>
-      <div id="pmReviews" style="max-height:200px;overflow-y:auto" class="hide-scrollbar"></div>
+    <button class="modal-close" onclick="ADM.closeM('editModal')">✕</button>
+    <h3 id="editTitle" style="font-size:16px;font-weight:900;margin-bottom:14px">Edit</h3>
+    <div id="editForm"></div>
+    <div id="editActions" style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn-primary" style="flex:1;padding:11px" onclick="ADM.saveEdit()">Save</button>
+      <button class="btn-ghost" style="padding:11px 16px" onclick="ADM.closeM('editModal')">Cancel</button>
     </div>
   </div>
 </div>
 
-<div class="modal-overlay" id="gameModal">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('gameModal')">✕</button>
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <img id="gmCover" src="" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--bg-elev)">
-      <div style="min-width:0">
-        <h3 id="gmName" style="font-size:17px;font-weight:900;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Game</h3>
-        <p style="font-size:10px;color:var(--text-muted)"><span id="gmCount">0</span> products · <span style="color:var(--green);font-weight:800">● Undetected</span></p>
-      </div>
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box" style="max-width:380px;text-align:center">
+    <h3 style="font-size:16px;font-weight:900;margin-bottom:8px">Confirm</h3>
+    <p id="confirmMsg" style="font-size:12px;color:#94a3b8;margin-bottom:16px"></p>
+    <div style="display:flex;gap:8px">
+      <button class="btn-danger" style="flex:1;padding:11px" onclick="ADM.confirmYes()">Confirm</button>
+      <button class="btn-ghost" style="flex:1;padding:11px" onclick="ADM.closeM('confirmModal')">Cancel</button>
     </div>
-    <div id="gmCheats" style="display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow-y:auto" class="hide-scrollbar"></div>
-    <div id="gmVideos" style="margin-top:16px"></div>
   </div>
 </div>
 
-<script src="/js/core/sound.js?v=7"></script>
-<script src="/js/core/api.js?v=7"></script>
-<script src="/js/core/utils.js?v=7"></script>
-<script src="/js/index.js?v=7"></script>
-<script src="/js/xmas-ui.js?v=7"></script>
+<script src="/js/core/sound.js?v=8"></script>
+<script src="/js/core/api.js?v=8"></script>
+<script src="/js/core/utils.js?v=8"></script>
+<script src="/js/admin/core.js?v=8"></script>
+<script src="/js/admin/dashboard.js?v=8"></script>
+<script src="/js/admin/catalog.js?v=8"></script>
+<script src="/js/admin/sales.js?v=8"></script>
+<script src="/js/admin/users.js?v=8"></script>
+<script src="/js/admin/content.js?v=8"></script>
+<script src="/js/admin/system.js?v=8"></script>
 </body>
 </html>
