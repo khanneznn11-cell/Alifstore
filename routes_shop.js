@@ -2,30 +2,45 @@
 module.exports = function registerShopRoutes(app, ctx) {
   const { run, get, all, wrap } = ctx;
 
-  app.get('/api/games', wrap(async (req, res) => {
-    const rows = await all(`
-      SELECT g.*,
-        (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count,
-        COALESCE(NULLIF(g.cover,''), NULLIF(g.icon,''),
-          (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1)) as cover_resolved
-      FROM games g WHERE COALESCE(g.status,'active')='active'
-      ORDER BY g.featured DESC, g.id ASC`);
-    res.json(rows);
-  }));
+  app.get('/api/migrate/games-status', wrap(async (req, res) => {
+  let added = false;
+  try { await run(`ALTER TABLE games ADD COLUMN status TEXT DEFAULT 'active'`); added = true; } catch (e) {}
+  res.json({ ok: true, added });
+}));
 
-  app.get('/api/game/:slug', wrap(async (req, res) => {
-    const key = String(req.params.slug || '').trim();
-    const g = await get(`SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?)) AND COALESCE(status,'active')='active'`, [key, key]);
-    if (!g) return res.status(404).json({ error: 'Game not found' });
-    const products = await all(`SELECT * FROM products WHERE status='active' AND (game_id=? OR lower(trim(category))=lower(?)) ORDER BY featured DESC, id DESC`, [g.id, g.name]);
-    for (const p of products) {
-      p.plans = await all(`SELECT * FROM plans WHERE product_id=? ORDER BY sort ASC, id ASC`, [p.id]);
-      const r = await get(`SELECT AVG(rating) as avg, COUNT(*) as cnt FROM reviews WHERE product_id=? AND status='approved'`, [p.id]);
-      p.rating = { avg: r.avg || 0, count: r.cnt || 0 };
-    }
-    g.products = products;
-    res.json(g);
-  }));
+app.get('/api/games', wrap(async (req, res) => {
+  const base = `SELECT g.*,
+      (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count,
+      COALESCE(NULLIF(g.cover,''), NULLIF(g.icon,''),
+        (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1)) as cover_resolved
+    FROM games g`;
+  let rows;
+  try {
+    rows = await all(base + ` WHERE COALESCE(g.status,'active')='active' ORDER BY g.featured DESC, g.id ASC`);
+  } catch (e) {
+    rows = await all(base + ` ORDER BY g.featured DESC, g.id ASC`);
+  }
+  res.json(rows);
+}));
+
+app.get('/api/game/:slug', wrap(async (req, res) => {
+  const key = String(req.params.slug || '').trim();
+  let g;
+  try {
+    g = await get(`SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?)) AND COALESCE(status,'active')='active'`, [key, key]);
+  } catch (e) {
+    g = await get(`SELECT * FROM games WHERE slug=? OR lower(name)=lower(?)`, [key, key]);
+  }
+  if (!g) return res.status(404).json({ error: 'Game not found' });
+  const products = await all(`SELECT * FROM products WHERE status='active' AND (game_id=? OR lower(trim(category))=lower(?)) ORDER BY featured DESC, id DESC`, [g.id, g.name]);
+  for (const p of products) {
+    p.plans = await all(`SELECT * FROM plans WHERE product_id=? ORDER BY sort ASC, id ASC`, [p.id]);
+    const r = await get(`SELECT AVG(rating) as avg, COUNT(*) as cnt FROM reviews WHERE product_id=? AND status='approved'`, [p.id]);
+    p.rating = { avg: r.avg || 0, count: r.cnt || 0 };
+  }
+  g.products = products;
+  res.json(g);
+}));
 
   app.get('/api/products', wrap(async (req, res) => {
     const m = await get(`SELECT value FROM settings WHERE key='maintenance'`);
