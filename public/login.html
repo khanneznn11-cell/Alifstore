@@ -5,7 +5,7 @@
 <script>try{localStorage.setItem('alif_ver','v7');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
-<title>Cart — ALIF STORE</title>
+<title>Login — ALIF STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -17,15 +17,14 @@
 <link rel="stylesheet" href="/css/responsive.css?v=7">
 <link rel="stylesheet" href="/css/xmas.css?v=7">
 <style>
-.pm-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card-bg);border:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:800;font-size:12px}
-.pm-card.active{border-color:var(--accent);background:rgba(56,189,248,.10)}
-.pm-ic{width:32px;height:32px;border-radius:8px;background:var(--key-bg);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;font-size:13px}
-.pm-ic img{width:18px;height:18px;object-fit:contain}
-.cart-thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--bg-elev)}
-.copy-row{display:flex;gap:6px;align-items:center}
+body.auth-body { padding-bottom: 24px; }
+.auth-wrap { min-height: calc(100vh - 130px); display: flex; align-items: center; justify-content: center; padding: 20px 16px; position: relative; overflow: hidden; }
+.auth-card { width: 100%; max-width: 430px; border-radius: 24px; padding: 26px 22px; position: relative; z-index: 1; }
+.auth-title { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 4px; }
+.auth-title span { background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent; }
 </style>
 </head>
-<body class="page-enter" style="padding-bottom:24px">
+<body class="page-enter auth-body">
 
 <div class="marquee-container"><div class="animate-marquee">
   <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
@@ -51,82 +50,93 @@
   </div>
   <div class="header-actions">
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
-    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
-    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile">
-      <img id="navAvatar" src="" alt="profile" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover">
-    </a>
   </div>
 </header>
 
-<main style="max-width:920px;margin:0 auto;padding:20px 16px 40px">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-    <h1 style="font-size:20px;font-weight:900">Your Cart</h1>
-    <a href="/index.html" class="section-link">Continue shopping →</a>
-  </div>
+<main class="auth-wrap">
+  <div class="liquid-blob b1" style="top:-40px;left:-40px"></div>
+  <div class="liquid-blob b2" style="bottom:-60px;right:-60px"></div>
 
-  <div id="cartEmpty" class="empty-state hidden">
-    <i class="fa-solid fa-cart-shopping"></i>
-    Your cart is empty
-    <div style="margin-top:14px"><a href="/index.html" class="btn-primary btn-shine" style="padding:10px 18px">Browse Products</a></div>
-  </div>
-
-  <div id="cartLayout" style="display:grid;grid-template-columns:1fr;gap:16px">
-    <div id="cartItems" style="display:flex;flex-direction:column;gap:10px"></div>
-
-    <div class="glass-strong" style="border-radius:20px;padding:18px">
-      <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">Order Summary</h3>
-
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
-        <span style="color:var(--text-muted)">Subtotal</span>
-        <span id="sumSubtotal" style="font-weight:800">$0</span>
-      </div>
-      <div id="sumDiscountRow" class="hidden" style="justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--green-soft)">
-        <span>Discount</span>
-        <span id="sumDiscount">-$0</span>
-      </div>
-
-      <div style="display:flex;gap:8px;margin:10px 0">
-        <input id="couponInput" class="input-box" style="margin-bottom:0;flex:1;text-transform:uppercase" placeholder="Coupon code (e.g. ALIF10)">
-        <button class="btn-ghost" style="padding:10px 14px" onclick="applyCoupon()">Apply</button>
-      </div>
-      <p id="couponMsg" style="font-size:11px;margin:-4px 0 8px;min-height:14px"></p>
-
-      <div style="border-top:1px solid var(--border);margin:10px 0 12px"></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900">
-        <span>Total</span>
-        <span id="sumTotal" style="color:var(--accent)">$0</span>
-      </div>
-
-      <h3 style="font-size:14px;font-weight:800;margin:18px 0 10px">Payment Method</h3>
-      <div id="payMethods" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
-
-      <div id="payDetail" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--stat-bg)"></div>
-
-      <button id="checkoutBtn" class="btn-primary btn-shine" style="width:100%;padding:13px;margin-top:16px" onclick="placeOrder()">
-        <i class="fa-solid fa-lock"></i> Place Order
-      </button>
-      <p style="font-size:10px;color:var(--text-dim);text-align:center;margin-top:8px">
-        Server-side pricing · Instant key delivery after verified payment
-      </p>
+  <div class="glass-strong auth-card">
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="brand-tile" style="margin:0 auto 10px;width:46px;height:46px;font-size:19px">A</div>
+      <h1 class="auth-title">Welcome to <span>ALIFSTORE</span></h1>
+      <p id="authSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:4px">Sign in to your account</p>
     </div>
+
+    <div class="tabs" id="authTabs" style="justify-content:center;margin-bottom:18px">
+      <button type="button" class="tab-btn active" data-tab="login" onclick="showTab('login')">Login</button>
+      <button type="button" class="tab-btn" data-tab="register" onclick="showTab('register')">Register</button>
+    </div>
+
+    <form id="loginForm" class="tab-panel active" onsubmit="return handleLogin(event)">
+      <label class="form-label">Email</label>
+      <input id="loginEmail" type="email" class="input-box" placeholder="you@example.com" required autocomplete="email">
+      <label class="form-label">Password</label>
+      <div style="position:relative">
+        <input id="loginPassword" type="password" class="input-box" placeholder="Your password" required autocomplete="current-password" style="padding-right:44px">
+        <button type="button" onclick="togglePass('loginPassword')" style="position:absolute;right:12px;top:12px;color:var(--text-muted);background:none;border:0"><i class="fa-solid fa-eye"></i></button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 14px">
+        <button type="button" style="font-size:11px;color:var(--accent);font-weight:700;background:none;border:0" onclick="showTab('forgot')">Forgot password?</button>
+      </div>
+      <button type="submit" id="loginBtn" class="btn-primary btn-shine" style="width:100%;padding:12px">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+      <div id="googleWrap" class="hidden" style="margin-top:16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">or continue with</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <div id="googleBtn" style="display:flex;justify-content:center"></div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px">
+        New here? <button type="button" style="color:var(--accent);font-weight:800;background:none;border:0" onclick="showTab('register')">Create account</button>
+      </p>
+    </form>
+
+    <form id="registerForm" class="tab-panel" onsubmit="return handleRegister(event)">
+      <label class="form-label">Email</label>
+      <input id="regEmail" type="email" class="input-box" placeholder="you@example.com" required autocomplete="email">
+      <label class="form-label">Password</label>
+      <input id="regPassword" type="password" class="input-box" placeholder="Min 6 characters" minlength="6" required autocomplete="new-password">
+      <label class="form-label">Confirm Password</label>
+      <input id="regConfirm" type="password" class="input-box" placeholder="Repeat password" minlength="6" required autocomplete="new-password">
+      <button type="submit" id="regBtn" class="btn-primary btn-shine" style="width:100%;padding:12px;margin-top:4px">
+        <i class="fa-solid fa-user-plus"></i> Create Account
+      </button>
+      <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px">
+        Already registered? <button type="button" style="color:var(--accent);font-weight:800;background:none;border:0" onclick="showTab('login')">Sign in</button>
+      </p>
+    </form>
+
+    <form id="forgotForm" class="tab-panel" onsubmit="return handleForgot(event)">
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Enter your email and we'll generate a reset link.</p>
+      <label class="form-label">Email</label>
+      <input id="forgotEmail" type="email" class="input-box" placeholder="you@example.com" required>
+      <button type="submit" id="forgotBtn" class="btn-primary btn-shine" style="width:100%;padding:12px">
+        <i class="fa-solid fa-paper-plane"></i> Send Reset Link
+      </button>
+      <button type="button" class="btn-ghost" style="width:100%;margin-top:10px" onclick="showTab('login')">Back to Login</button>
+    </form>
+
+    <form id="resetForm" class="tab-panel" onsubmit="return handleReset(event)">
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Set your new password.</p>
+      <label class="form-label">New Password</label>
+      <input id="resetPass" type="password" class="input-box" placeholder="Min 6 characters" minlength="6" required>
+      <label class="form-label">Confirm New Password</label>
+      <input id="resetConfirm" type="password" class="input-box" placeholder="Repeat new password" minlength="6" required>
+      <button type="submit" id="resetBtn" class="btn-primary btn-shine" style="width:100%;padding:12px">
+        <i class="fa-solid fa-key"></i> Reset Password
+      </button>
+    </form>
   </div>
 </main>
-
-<div class="modal-overlay" id="orderModal">
-  <div class="modal-box" style="text-align:center">
-    <div id="omIcon" style="width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px"></div>
-    <h3 id="omTitle" style="font-size:18px;font-weight:900;margin-bottom:6px"></h3>
-    <p id="omMsg" style="font-size:12px;color:var(--text-muted);margin-bottom:16px"></p>
-    <div id="omDetails" style="text-align:left;font-size:12px;margin-bottom:16px"></div>
-    <a href="/profile.html" class="btn-primary btn-shine" style="width:100%;padding:11px">View My Orders</a>
-    <button class="btn-ghost" style="width:100%;margin-top:8px;padding:11px" onclick="closeModal('orderModal')">Close</button>
-  </div>
-</div>
 
 <script src="/js/core/sound.js?v=7"></script>
 <script src="/js/core/api.js?v=7"></script>
 <script src="/js/core/utils.js?v=7"></script>
-<script src="/js/cart.js?v=7"></script>
+<script src="/js/login.js?v=7"></script>
 </body>
 </html>
