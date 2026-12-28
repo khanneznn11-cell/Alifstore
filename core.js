@@ -1,105 +1,218 @@
 'use strict';
-require('dotenv').config();
-const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
-const path = require('path');
-const fs = require('fs');
-const cors = require('cors');
+// ALIF STORE — admin core (v7)
+(function () {
+  const A = window.ADM = window.ADM || {};
+  A.state = A.state || { section: 'dashboard', form: null, confirmCb: null };
+  A.renderers = A.renderers || {};
+  A.cruds = A.cruds || {};
+  A.cache = A.cache || {};
 
-for (const k of ['ADMIN_EMAIL','ADMIN_PASSWORD','JWT_SECRET','TRC20_ADDRESS']) {
-  if (!process.env[k]) { console.error('[boot] missing required env: ' + k); process.exit(1); }
-}
-const PORT = Number(process.env.PORT || 3000);
-const NODE_ENV = process.env.NODE_ENV || 'development';
-const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL).toLowerCase().trim();
-const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD);
-const TRC20_ADDRESS = String(process.env.TRC20_ADDRESS).trim();
-const USDT_CONTRACT = process.env.USDT_CONTRACT || 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
-const USDT_DECIMALS = 6;
-const JWT_SECRET = String(process.env.JWT_SECRET);
-const DATA_DIR = process.env.DATA_DIR || '/tmp';
-const UPLOAD_DIR = path.join(DATA_DIR, 'alif_uploads');
-const DB_PATH = path.join(DATA_DIR, 'alif_live.db');
-try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
-try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); } catch (e) {}
+  window.el = function (id) { return document.getElementById(id); };
+  const el = window.el;
+  A.el = el;
 
-const app = express();
-app.set('trust proxy', 1);
-app.disable('x-powered-by');
+  A.esc = function (s) {
+    if (window.esc) return window.esc(s);
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  A.money = function (v) { return window.money ? window.money(v) : '$' + Number(v || 0); };
+  A.toast = function (m, t) { if (window.toast) window.toast(m, t); else console.log(m); };
+  const esc = A.esc, money = A.money, toast = A.toast;
 
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
-  if (NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  next();
-});
+  A.openM = function (id) { const m = el(id); if (m) m.classList.add('active'); };
+  A.closeM = function (id) { const m = el(id); if (m) m.classList.remove('active'); };
+  A.toggleSide = function () {
+    const s = el('entSide'), b = el('entBackdrop');
+    if (s) s.classList.toggle('open');
+    if (b) b.classList.toggle('open');
+  };
 
-const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin || NODE_ENV !== 'production' || allowedOrigins.includes(origin)) return cb(null, true);
-    return cb(new Error('CORS blocked: ' + origin));
-  },
-  credentials: true
-}));
+  A.head = function (title, extra) {
+    return '<div class="ent-head"><div><div class="ent-crumb">Pages / ' + esc(A.state.section) + '</div>' +
+      '<div class="ent-h1">' + title + '</div></div><div class="ent-filters">' + (extra || '') + '</div></div>';
+  };
 
-const jsonSmall = express.json({ limit: '2mb' });
-const jsonBig = express.json({ limit: '120mb' });
-app.use((req, res, next) => req.path === '/api/upload' ? jsonBig(req, res, next) : jsonSmall(req, res, next));
+  A.table = function (headers, rows) {
+    if (!rows || !rows.length) return '<div class="ent-empty"><i class="fa-solid fa-inbox"></i><br>No records</div>';
+    return '<div class="ent-tbl-wrap"><table class="ent-tbl"><thead><tr>' +
+      headers.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  };
 
-const db = new sqlite3.Database(DB_PATH);
-db.configure('busyTimeout', 5000);
-const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
-const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => e ? no(e) : ok(r)));
-const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => e ? no(e) : ok(r)));
-const wrap = fn => (req, res, next) => fn(req, res, next).catch(next);
-const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+  A.badge = function (st) {
+    const m = { Paid:'green', Pending:'yellow', Cancelled:'red', Completed:'green', Rejected:'red',
+      active:'green', blocked:'red', Open:'blue', Closed:'green', approved:'green', pending:'yellow',
+      rejected:'red', available:'green', sold:'blue', disabled:'gray',
+      admin:'red', staff:'blue', user:'gray', high:'red', urgent:'red', normal:'gray', low:'gray',
+      update:'blue', new_product:'green', promo:'yellow' };
+    return '<span class="ent-b ' + (m[st] || 'gray') + '">' + esc(st || '—') + '</span>';
+  };
 
-let txBusy = Promise.resolve();
-const tx = (fn) => {
-  const next = txBusy.then(async () => {
-    await run('BEGIN IMMEDIATE');
-    try { const r = await fn(); await run('COMMIT'); return r; }
-    catch (e) { try { await run('ROLLBACK'); } catch (_) {} throw e; }
+  // ---- edit modal with image / video picker ----
+  A.openEdit = function (opts) {
+    A.state.form = opts;
+    if (el('editTitle')) el('editTitle').textContent = opts.title || 'Edit';
+    if (el('editActions')) el('editActions').style.display = 'flex';
+
+    el('editForm').innerHTML = (opts.fields || []).map(function (f) {
+      const val = f.value == null ? '' : f.value;
+      const name = f.name || '';
+      if (f.type === 'checkbox') {
+        return '<div class="form-row"><label class="ent-check"><input type="checkbox" name="' + name + '" ' + (val ? 'checked' : '') + '> ' + esc(f.label) + '</label></div>';
+      }
+      const isImage = f.type === 'image' || /icon|cover|img|logo|image|thumbnail/i.test(name);
+      const isVideo = f.type === 'video' || /video/i.test(name);
+      if (isImage || isVideo) {
+        return '<div class="form-row"><label class="form-label">' + esc(f.label) + '</label>' +
+          '<input name="' + name + '" id="f_' + name + '" class="input-box" value="' + esc(val) + '" placeholder="Upload or paste URL">' +
+          '<input type="file" id="ff_' + name + '" accept="' + (isVideo ? 'video/*' : 'image/*') + '" style="display:none">' +
+          '<button type="button" class="btn-ghost" style="width:100%;padding:8px;font-size:11px" onclick="ADM.pickFile(\'ff_' + name + '\',\'f_' + name + '\')"><i class="fa-solid fa-upload"></i> ' + (isVideo ? 'Choose video' : 'Choose image') + '</button></div>';
+      }
+      let inner;
+      if (f.type === 'textarea') inner = '<textarea name="' + name + '" class="input-box" style="min-height:60px">' + esc(val) + '</textarea>';
+      else if (f.type === 'select') inner = '<select name="' + name + '" class="input-box">' + (f.options || []).map(function (o) {
+        return '<option value="' + esc(o.value) + '"' + (String(o.value) === String(val) ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+      }).join('') + '</select>';
+      else inner = '<input type="' + (f.type || 'text') + '" name="' + name + '" class="input-box" value="' + esc(val) + '">';
+      return '<div class="form-row"><label class="form-label">' + esc(f.label) + '</label>' + inner + '</div>';
+    }).join('');
+    A.openM('editModal');
+  };
+
+  A.uploadFile = async function (file, targetId) {
+    if (!file) return;
+    const target = el(targetId); if (!target) return;
+    const old = target.value; target.value = 'Uploading...';
+    try {
+      const data = await new Promise(function (ok, no) {
+        const r = new FileReader();
+        r.onload = function () { ok(r.result); };
+        r.onerror = function () { no(new Error('Read failed')); };
+        r.readAsDataURL(file);
+      });
+      const res = await window.apiFetch('/api/upload', { method: 'POST', body: JSON.stringify({ filename: file.name, type: file.type, data: data }) });
+      target.value = res.url; A.toast('Uploaded', 'ok');
+    } catch (e) { target.value = old; A.toast(e.message || 'Upload failed', 'err'); }
+  };
+
+  A.pickFile = function (inputId, targetId) {
+    const inp = el(inputId); if (!inp) return;
+    inp.onchange = function () { A.uploadFile(inp.files[0], targetId); inp.value = ''; };
+    inp.click();
+  };
+
+  A.saveEdit = async function () {
+    if (!A.state.form || !A.state.form.onSave) return;
+    const data = {};
+    (A.state.form.fields || []).forEach(function (f) {
+      const i = el('editForm').querySelector('[name="' + f.name + '"]');
+      if (!i) return;
+      data[f.name] = f.type === 'checkbox' ? (i.checked ? 1 : 0) : i.value;
+    });
+    try { await A.state.form.onSave(data); A.closeM('editModal'); }
+    catch (e) { toast(e.message || 'Save failed', 'err'); }
+  };
+
+  A.askConfirm = function (msg, cb) {
+    if (el('confirmMsg')) el('confirmMsg').textContent = msg;
+    A.state.confirmCb = cb;
+    A.openM('confirmModal');
+  };
+  A.confirmYes = function () {
+    const cb = A.state.confirmCb; A.state.confirmCb = null;
+    A.closeM('confirmModal'); if (cb) cb();
+  };
+
+// === Part 2 below ===
+    A.showSection = async function (name) {
+    A.state.section = name;
+    document.querySelectorAll('.ent-item').forEach(function (n) {
+      n.classList.toggle('active', n.getAttribute('data-sec') === name);
+    });
+    const fn = A.renderers[name];
+    if (!fn) { el('admPanel').innerHTML = '<div class="ent-card"><p style="color:#fca5a5;font-size:12px">Module "' + esc(name) + '" missing</p></div>'; return; }
+    el('admPanel').innerHTML = '<div class="ent-card"><div class="ent-skel" style="height:90px"></div></div>';
+    try { await fn(); }
+    catch (e) { el('admPanel').innerHTML = '<div class="ent-card"><p style="color:#fca5a5;font-size:12px">Error: ' + esc(e.message) + '</p></div>'; }
+  };
+
+  // ---- CRUD system ----
+  A.regCrud = function (resource, cfg) {
+    A.cruds[resource] = cfg;
+    A.renderers[resource] = function () { return A.loadCrud(resource); };
+  };
+
+  A.loadCrud = async function (resource) {
+    const cfg = A.cruds[resource];
+    const base = cfg.endpoint || ('/api/admin/' + resource);
+    const list = await window.apiFetch(base);
+    A.cache[resource] = list || [];
+    const rows = (list || []).map(function (item) {
+      const tds = cfg.columns.map(function (c) {
+        return '<td>' + (c.render ? c.render(item) : esc(item[c.key])) + '</td>';
+      }).join('');
+      return '<tr>' + tds + '<td style="white-space:nowrap">' +
+        '<button class="ent-pill" style="padding:4px 8px;font-size:10px" onclick="ADM.crudEdit(\'' + resource + '\',' + item.id + ')">Edit</button> ' +
+        '<button class="btn-danger" style="padding:4px 8px;font-size:10px" onclick="ADM.crudDel(\'' + resource + '\',' + item.id + ')">Del</button></td></tr>';
+    });
+    el('admPanel').innerHTML = A.head(cfg.title,
+      '<button class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px" onclick="ADM.crudNew(\'' + resource + '\')">+ Add</button>') +
+      A.table(cfg.columns.map(function (c) { return c.label; }).concat(['Actions']), rows);
+  };
+
+  A.crudNew = function (resource) {
+    const cfg = A.cruds[resource];
+    const base = cfg.endpoint || ('/api/admin/' + resource);
+    A.openEdit({ title: 'Add ' + cfg.title, fields: cfg.fields,
+      onSave: async function (d) { await window.apiFetch(base, { method: 'POST', body: JSON.stringify(d) }); toast('Added', 'ok'); A.loadCrud(resource); }
+    });
+  };
+
+  A.crudEdit = function (resource, id) {
+    const cfg = A.cruds[resource];
+    const item = (A.cache[resource] || []).find(function (x) { return x.id === id; });
+    if (!item) return;
+    const base = cfg.endpoint || ('/api/admin/' + resource);
+    const fields = cfg.fields.map(function (f) { return Object.assign({}, f, { value: item[f.name] }); });
+    A.openEdit({ title: 'Edit ' + cfg.title + ' #' + id, fields,
+      onSave: async function (d) { await window.apiFetch(base + '/' + id, { method: 'PATCH', body: JSON.stringify(d) }); toast('Updated', 'ok'); A.loadCrud(resource); }
+    });
+  };
+
+  A.crudDel = function (resource, id) {
+    const cfg = A.cruds[resource];
+    const base = cfg.endpoint || ('/api/admin/' + resource);
+    A.askConfirm('Delete #' + id + '?', async function () {
+      try { await window.apiFetch(base + '/' + id, { method: 'DELETE' }); toast('Deleted', 'ok'); A.loadCrud(resource); }
+      catch (e) { toast(e.message, 'err'); }
+    });
+  };
+
+  A.logout = async function () {
+    try { await window.apiFetch('/api/logout', { method: 'POST' }); } catch (e) {}
+    if (window.ALIF) window.ALIF.logout();
+    location.href = '/login.html';
+  };
+
+  // ---- init ----
+  document.addEventListener('DOMContentLoaded', async function () {
+    // auto-migrate: games.status column (naya game store pe dikhne ke liye)
+    fetch('/api/migrate/games-status').catch(function () {});
+
+    if (!window.ALIF || !window.ALIF.isLoggedIn()) { location.href = '/login.html?next=/admin.html'; return; }
+    let me = null;
+    try { me = await window.apiFetch('/api/me'); } catch (e) {}
+    if (!me || (me.role !== 'admin' && me.role !== 'staff')) { location.href = '/index.html'; return; }
+
+    document.querySelectorAll('.ent-item').forEach(function (n) {
+      n.onclick = function () {
+        A.showSection(n.getAttribute('data-sec'));
+        if (window.innerWidth <= 900) A.toggleSide();
+      };
+    });
+    A.showSection('dashboard');
   });
-  txBusy = next.catch(() => {});
-  return next;
-};
-
-const rl = new Map();
-setInterval(() => { const cut = Date.now() - 120000; for (const [k, v] of rl) if (v.t < cut) rl.delete(k); }, 60000).unref();
-app.use((req, res, next) => {
-  const k = req.ip || '0'; const now = Date.now();
-  const d = rl.get(k) || { c: 0, t: now };
-  if (now - d.t > 60000) { d.c = 0; d.t = now; }
-  d.c++; rl.set(k, d);
-  if (d.c > 600) {
-    run(`INSERT INTO activity_logs (action,meta,ip) VALUES (?,?,?)`, ['rate_limit', JSON.stringify({ path: req.path }), String(req.ip || '')]).catch(() => {});
-    return res.status(429).json({ error: 'Too many requests' });
-  }
-  next();
-});
-
-const ROOT = __dirname;
-const PUB = path.join(ROOT, 'public');
-const cssDir = fs.existsSync(path.join(PUB, 'css')) ? path.join(PUB, 'css') : PUB;
-const jsDir = fs.existsSync(path.join(PUB, 'js')) ? path.join(PUB, 'js') : PUB;
-
-const noCache = (res) => res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-app.use('/css', express.static(cssDir, { maxAge: 0, setHeaders: noCache }));
-app.use('/js', express.static(jsDir, { maxAge: 0, setHeaders: noCache }));
-app.use('/assets', express.static(path.join(PUB, 'assets'), { maxAge: '30d' }));
-app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
-app.use(express.static(PUB, { maxAge: 0, setHeaders: noCache }));
-
-module.exports = {
-  express, sqlite3, bcrypt, jwt, crypto, path, fs, cors,
-  app, db, run, get, all, wrap, sha256, tx,
-  PORT, NODE_ENV, ADMIN_EMAIL, ADMIN_PASSWORD, TRC20_ADDRESS, USDT_CONTRACT, USDT_DECIMALS, JWT_SECRET,
-  DATA_DIR, UPLOAD_DIR, DB_PATH, ROOT, PUB
-};
+})();
+  
