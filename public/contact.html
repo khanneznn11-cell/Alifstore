@@ -1,24 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ABOUT | ALIFSTORE</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#050a18">
+<title>Contact — ALIF STORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/css/variables.css"><link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css"><link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/animations.css"><link rel="stylesheet" href="/css/responsive.css">
 </head>
-<body>
-<header class="sticky top-0 z-50 px-4 py-3 glass flex justify-between items-center">
-  <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 cursor-pointer" onclick="location.href='/index.html'">ALIFSTORE</h1>
-  <a href="/index.html" class="btn-ghost text-xs">Home</a>
-</header>
-<div class="page-container">
-  <h2 class="page-title">About ALIFSTORE</h2>
-  <div class="glass p-5 rounded-2xl text-sm text-gray-300 leading-relaxed space-y-3">
-    <p>ALIFSTORE provides digital gaming cheats with instant automated delivery, secure USDT payments, and 24/7 support.</p>
-    <p>All products are delivered as license keys after on-chain payment verification.</p>
-    <p>Support: <a href="https://t.me/alifstore" class="text-blue-400">Telegram</a></p>
+<body class="page-enter" style="padding-bottom:24px">
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="/index.html" class="icon-btn"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="brand" onclick="location.href='/index.html'"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
   </div>
-</div>
+  <div class="header-actions">
+    <button class="icon-btn" data-sound-toggle><i class="fa-solid fa-volume-high"></i></button>
+    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden"><img id="navAvatar" src="" alt="" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
+  </div>
+</header>
+<main style="max-width:720px;margin:0 auto;padding:20px 16px 40px">
+  <h1 style="font-size:22px;font-weight:900;margin-bottom:6px">Contact Us</h1>
+  <p style="font-size:12px;color:var(--text-muted);margin-bottom:18px">We're here 24/7</p>
+  <div class="glass-strong" style="border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="ent-row-ico" style="width:40px;height:40px"><i class="fa-brands fa-telegram"></i></div>
+      <div><p style="font-size:13px;font-weight:800">Telegram</p><p style="font-size:11px;color:var(--text-muted)">Fastest support</p></div>
+      <a id="tgLink" href="https://t.me/alifstore" target="_blank" class="btn-ghost" style="margin-left:auto;padding:8px 12px;font-size:11px">Open</a>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="ent-row-ico" style="width:40px;height:40px"><i class="fa-solid fa-envelope"></i></div>
+      <div><p style="font-size:13px;font-weight:800">Email</p><p style="font-size:11px;color:var(--text-muted)" id="contactEmail">—</p></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="ent-row-ico" style="width:40px;height:40px"><i class="fa-solid fa-headset"></i></div>
+      <div><p style="font-size:13px;font-weight:800">Support Ticket</p><p style="font-size:11px;color:var(--text-muted)">Login → Profile → Support</p></div>
+      <a href="/profile.html" class="btn-ghost" style="margin-left:auto;padding:8px 12px;font-size:11px">Open</a>
+    </div>
+  </div>
+</main>
+<script src="/js/core/sound.js"></script><script src="/js/core/api.js"></script><script src="/js/core/utils.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  window.initHeaderAuth();
+  try {
+    const c = await (await fetch('/api/site-info')).json();
+    if (c.telegram) document.getElementById('tgLink').href = c.telegram;
+    if (c.contact_email) document.getElementById('contactEmail').textContent = c.contact_email;
+  } catch (e) {}
+});
+</script>
 </body>
 </html>
