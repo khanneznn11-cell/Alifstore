@@ -3,79 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#050a18">
+<meta name="theme-color" content="#060918">
 <title>ALIF STORE — Premium Digital Marketplace</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
 <link rel="stylesheet" href="/css/variables.css">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/animations.css">
 <link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/xmas.css">
+<style>
+.reveal { opacity: 1 !important; transform: none !important; }
+@media (max-width: 899px) {
+  body { padding-left: 0 !important; }
+  .sidebar { transform: translateX(-105%) !important; }
+  .sidebar.open { transform: none !important; }
+}
+.bento-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding:0 12px 16px; max-width:1100px; margin:0 auto; }
+@media(min-width:700px){ .bento-kpis { grid-template-columns:repeat(4,1fr); } }
+.bento-kpi { background:linear-gradient(180deg, rgba(20,20,56,.82), rgba(8,14,32,.94)); border:1px solid rgba(168,85,247,.22); border-radius:18px; padding:14px 16px; position:relative; overflow:hidden; }
+.bento-kpi .val { font-size:22px; font-weight:900; line-height:1; }
+.bento-kpi .lbl { font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-dim); font-weight:800; margin-bottom:6px; }
+.feature-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+@media(min-width:700px){ .feature-grid { grid-template-columns:repeat(4,1fr); } }
+.feature-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:14px; }
+.feature-ico { width:34px; height:34px; border-radius:10px; background:rgba(168,85,247,.16); border:1px solid rgba(168,85,247,.3); color:#c084fc; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.swipe-row { padding-left: 0; padding-right: 0; }
+.section { max-width: 1100px; margin-left: auto; margin-right: auto; }
+</style>
 </head>
-<body class="page-enter">
+<body class="page-enter xmas-snow" data-xmas="on">
 
-<!-- ============ ANNOUNCEMENT MARQUEE ============ -->
+<!-- SANTA RIDING HORSE ACROSS TOP -->
+<div class="xmas-ride-track" aria-hidden="true">
+  <svg class="xmas-rider" viewBox="0 0 120 56" xmlns="http://www.w3.org/2000/svg">
+    <!-- horse body -->
+    <path d="M16 34 Q26 22 48 24 Q66 25 82 28 Q94 24 104 30 L108 36 L98 37 L92 43 L86 36 L48 38 L42 45 L36 38 L24 38 L20 45 L14 37 Z" fill="#7c4a21"/>
+    <path d="M86 26 Q100 20 108 26 L104 31 Q94 28 84 31 Z" fill="#5c3415"/>
+    <path d="M22 26 Q12 28 10 36 Q16 38 22 34" fill="#3f240e"/> <!-- tail -->
+    <!-- saddle -->
+    <path d="M44 24 Q56 22 68 25 L66 30 Q54 28 44 29 Z" fill="#b91c1c"/>
+    <!-- santa body -->
+    <path d="M46 18 Q54 6 66 10 L74 22 L58 26 L44 24 Z" fill="#dc2626"/>
+    <path d="M50 22 L70 22 L68 27 L48 26 Z" fill="#111827"/>
+    <!-- sack -->
+    <circle cx="36" cy="20" r="9" fill="#16a34a"/>
+    <circle cx="34" cy="16" r="3" fill="#fde047" opacity=".8"/>
+    <!-- santa head + hat -->
+    <circle cx="68" cy="12" r="6.5" fill="#fde68a"/>
+    <path d="M62 9 Q68 1 77 7 L74 12 Z" fill="#dc2626"/>
+    <circle cx="77" cy="7" r="2.2" fill="#fff"/>
+    <path d="M65 15 Q70 21 75 15 Q71 17 65 15 Z" fill="#fff"/> <!-- beard -->
+  </svg>
+</div>
+
 <div class="marquee-container">
   <div class="animate-marquee">
+    <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
     <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
     <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-    <span><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
     <span><i class="fa-solid fa-headset"></i> 24/7 Support</span>
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+    <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
   </div>
 </div>
 
-<!-- ============ HEADER ============ -->
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
-    <button class="icon-btn drawer-toggle" onclick="toggleDrawer()" aria-label="Menu">
-      <i class="fa-solid fa-bars"></i>
-    </button>
+    <button class="icon-btn drawer-toggle" onclick="toggleDrawer()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
     <div class="brand" onclick="location.href='/index.html'">
-      <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
-      <div id="siteLogoTile" class="brand-tile">A</div>
+      <span class="brand-logo-wrap">
+        <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
+        <div id="siteLogoTile" class="brand-tile">A</div>
+        <!-- Santa cap on logo (works for both default tile and uploaded logo) -->
+        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
+          <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
+          <circle cx="28" cy="9" r="4" fill="#ffffff"/>
+        </svg>
+      </span>
       <span class="brand-name">ALIFSTORE</span>
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" onclick="openSearch()" aria-label="Search">
-      <i class="fa-solid fa-magnifying-glass"></i>
-    </button>
-    <button class="icon-btn" data-sound-toggle aria-label="Toggle sound">
-      <i class="fa-solid fa-volume-high"></i>
-    </button>
-    <a href="/cart.html" class="icon-btn" aria-label="Cart">
-      <i class="fa-solid fa-cart-shopping"></i>
-      <span id="cartBadge" class="cart-badge hidden">0</span>
-    </a>
-    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin">
-      <i class="fa-solid fa-shield-halved"></i>
-    </button>
-    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 16px;font-size:12px">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile">
-      <img id="navAvatar" src="" alt="profile" style="width:38px;height:38px;border-radius:12px;border:2px solid var(--accent);object-fit:cover">
-    </a>
+    <button class="icon-btn" onclick="openSearch()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
+    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin"><i class="fa-solid fa-shield-halved"></i></button>
+    <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 15px;font-size:12px">Log in</a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile"><img id="navAvatar" src="" alt="" style="width:38px;height:38px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
   </div>
 </header>
 
-<!-- ============ SIDEBAR (desktop + mobile drawer) ============ -->
 <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleDrawer()"></div>
 <aside id="sidebar" class="sidebar">
-  <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:20px">
-    <div class="brand-tile">A</div>
-    <span class="brand-name">ALIFSTORE</span>
-  </div>
+  <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:18px"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
   <nav class="sidebar-nav">
     <a href="/index.html" class="active"><i class="fa-solid fa-house"></i> Home</a>
     <a href="/games.html"><i class="fa-solid fa-gamepad"></i> Games</a>
-    <a href="/index.html#cheatsSection"><i class="fa-solid fa-tags"></i> Shop</a>
+    <a href="#cheatsSection"><i class="fa-solid fa-tags"></i> Shop</a>
     <a href="/updates.html"><i class="fa-solid fa-bell"></i> Latest Updates</a>
     <a href="/help.html"><i class="fa-solid fa-circle-question"></i> Help</a>
     <a href="/contact.html"><i class="fa-solid fa-headset"></i> Support</a>
@@ -84,95 +112,80 @@
   </nav>
 </aside>
 
-<!-- ============ SEARCH OVERLAY ============ -->
 <div id="searchOverlay" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);padding:16px">
   <div class="glass-strong" style="border-radius:20px;padding:12px;max-width:520px;margin:0 auto;display:flex;gap:8px">
-    <input id="searchInput" oninput="renderCheats()" placeholder="Search games or cheats..." class="input-box" style="margin-bottom:0;flex:1">
+    <input id="searchInput" oninput="if(window.renderCheats)renderCheats()" placeholder="Search games or cheats..." class="input-box" style="margin-bottom:0;flex:1">
     <button class="btn-ghost" onclick="closeSearch()">✕</button>
   </div>
   <div id="searchResults" style="max-width:520px;margin:12px auto 0;display:flex;flex-direction:column;gap:8px"></div>
 </div>
 
-<!-- ============ HERO ============ -->
-<section class="hero reveal">
-  <div class="liquid-blob b1"></div>
-  <div class="liquid-blob b2"></div>
-  <div class="liquid-blob b3"></div>
-  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;z-index:-1" alt="">
-  <p class="hero-eyebrow">Trusted by 5,000+ gamers</p>
-  <h2 class="hero-title" id="heroTitle">Undetected <span class="grad">Cheats</span> For Pro Players</h2>
-  <p class="hero-sub" id="heroSub">Instant delivery · Auto key system · 24/7 support</p>
-  <div class="hero-cta">
-    <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})">
-      <i class="fa-solid fa-bolt"></i> Shop Now
-    </button>
-    <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})">
-      <i class="fa-solid fa-gamepad"></i> Explore Games
-    </button>
+<!-- GAMING BENTO HERO -->
+<section class="gaming-hero">
+  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2" alt="">
+  <div class="g-hero-badge"><i class="fa-solid fa-fire"></i> Trusted by 5,000+ Gamers · Christmas Drop</div>
+  <h1 class="g-hero-title" id="heroTitle">Undetected <span class="pink-grad">Cheats</span> For Pro Players</h1>
+  <p class="g-hero-desc" id="heroSub">Instant delivery · Auto key system · 24/7 support · Undetected builds updated daily</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-bolt"></i> Shop Now</button>
+    <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-gamepad"></i> Explore Games</button>
+    <a id="heroTelegram" href="https://t.me/alifstore" target="_blank" class="btn-ghost"><i class="fa-brands fa-telegram"></i> Telegram</a>
+  </div>
+  <div class="g-stars-row">
+    <div class="g-avatars"><span>A</span><span>M</span><span>R</span><span>K</span><span>+</span></div>
+    <div class="g-trust-text"><b>★ 150,000+</b> Happy Customers · Instant delivery</div>
   </div>
 </section>
 
-<!-- ============ STATS ============ -->
-<section class="stats-row reveal">
-  <div class="stat-tile">
-    <p class="stat-num" id="statGames" style="color:var(--accent)">0</p>
-    <p class="stat-lbl">Games</p>
+<!-- PROMO BANNER (ref 2 style) -->
+<div class="g-promo-banner">
+  <div>
+    <div class="g-promo-eyebrow">Featured Offer</div>
+    <div class="g-promo-title">Competitive Cheats · Undetected Builds</div>
+    <div class="g-promo-sub">USDT · UPI · Binance Pay · Instant key drop</div>
   </div>
-  <div class="stat-tile">
-    <p class="stat-num" id="statCheats" style="color:var(--purple)">0</p>
-    <p class="stat-lbl">Products</p>
-  </div>
-  <div class="stat-tile">
-    <p class="stat-num" style="color:var(--green)">24/7</p>
-    <p class="stat-lbl">Support</p>
-  </div>
+  <a href="#cheatsSection" class="g-promo-btn">Get Key →</a>
+</div>
+
+<!-- KPI STRIP -->
+<section class="bento-kpis">
+  <div class="bento-kpi"><div class="lbl">Games</div><div class="val" id="statGames" style="color:var(--accent)">0</div></div>
+  <div class="bento-kpi"><div class="lbl">Products</div><div class="val" id="statCheats" style="color:var(--purple)">0</div></div>
+  <div class="bento-kpi"><div class="lbl">Delivery</div><div class="val" style="color:var(--green)">Instant</div></div>
+  <div class="bento-kpi"><div class="lbl">Support</div><div class="val" style="color:var(--yellow)">24/7</div></div>
 </section>
 
-<!-- ============ FEATURED GAMES ============ -->
-<section class="section reveal" id="gamesSection">
+<section class="section" id="gamesSection">
   <div class="section-head">
     <h3 class="section-title"><span class="live-dot"></span> Featured Games</h3>
     <a href="/games.html" class="section-link">View all →</a>
   </div>
-  <div class="game-grid" id="gameGrid"></div>
-</section>
-
-<!-- ============ TRENDING ============ -->
-<section class="section reveal">
-  <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-fire" style="color:var(--red)"></i> Trending Now</h3>
+  <div class="game-grid" id="gameGrid">
+    <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div></div>
+    <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div></div>
   </div>
-  <div class="swipe-row" id="trendingRow"></div>
 </section>
 
-<!-- ============ NEW ARRIVALS ============ -->
-<section class="section reveal">
+<section class="section" id="cheatsSection">
   <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-sparkles" style="color:var(--yellow)"></i> New Arrivals</h3>
-  </div>
-  <div class="swipe-row" id="newRow"></div>
-</section>
-
-<!-- ============ FEATURED PRODUCTS ============ -->
-<section class="section reveal">
-  <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-star" style="color:var(--yellow)"></i> Featured Products</h3>
-  </div>
-  <div class="swipe-row" id="featuredRow"></div>
-</section>
-
-<!-- ============ ALL CHEATS ============ -->
-<section class="section reveal" id="cheatsSection">
-  <div class="section-head">
-    <h3 class="section-title">All Cheats</h3>
+    <h3 class="section-title"><i class="fa-solid fa-fire" style="color:var(--red)"></i> Trending Cheats</h3>
     <span style="font-size:11px;color:var(--text-dim)" id="cheatsCount">0</span>
   </div>
   <div class="filter-chips" id="filterChips"></div>
-  <div class="swipe-row" id="cheatList" style="margin-top:8px"></div>
+  <div class="swipe-row" id="cheatList" style="margin-top:8px"><div class="skel-card"><div class="skel skel-img"></div></div></div>
 </section>
 
-<!-- ============ LATEST UPDATES ============ -->
-<section class="section reveal">
+<!-- TESTIMONIAL / TRUST (ref 1 style) -->
+<section class="g-testimonial">
+  <div class="g-testi-head">
+    <h3 style="font-size:14px;font-weight:900"><i class="fa-solid fa-quote-left" style="color:var(--accent)"></i> Customer Testimonials</h3>
+    <span class="badge badge-green">Trusted by 150,000+</span>
+  </div>
+  <div class="g-testi-quote">"The person who helped me with some of my concerns was Lina. They did an amazing job at helping me understand and fixing my problems with the product."</div>
+  <div class="g-testi-meta"><span class="badge badge-blue">Verified Buyer</span> · 4.9 ★ average rating · Instant key delivery</div>
+</section>
+
+<section class="section">
   <div class="section-head">
     <h3 class="section-title"><i class="fa-solid fa-bell" style="color:var(--accent)"></i> Latest Updates</h3>
     <a href="/updates.html" class="section-link">View all →</a>
@@ -180,103 +193,40 @@
   <div id="updatesPreview" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
 
-<!-- ============ HOW IT WORKS ============ -->
-<section class="section reveal">
-  <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> How It Works</h3>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-    <div class="card" style="text-align:center;padding:16px 10px">
-      <div style="width:44px;height:44px;border-radius:12px;background:rgba(56,189,248,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);font-size:18px">
-        <i class="fa-solid fa-magnifying-glass"></i>
-      </div>
-      <p style="font-size:12px;font-weight:800;margin-bottom:4px">1. Browse</p>
-      <p style="font-size:10px;color:var(--text-muted)">Pick your game and plan</p>
-    </div>
-    <div class="card" style="text-align:center;padding:16px 10px">
-      <div style="width:44px;height:44px;border-radius:12px;background:rgba(34,197,94,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--green);font-size:18px">
-        <i class="fa-solid fa-credit-card"></i>
-      </div>
-      <p style="font-size:12px;font-weight:800;margin-bottom:4px">2. Pay</p>
-      <p style="font-size:10px;color:var(--text-muted)">USDT, UPI, Binance Pay</p>
-    </div>
-    <div class="card" style="text-align:center;padding:16px 10px">
-      <div style="width:44px;height:44px;border-radius:12px;background:rgba(139,92,246,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--purple);font-size:18px">
-        <i class="fa-solid fa-key"></i>
-      </div>
-      <p style="font-size:12px;font-weight:800;margin-bottom:4px">3. Get Key</p>
-      <p style="font-size:10px;color:var(--text-muted)">Instant auto-delivery</p>
-    </div>
+<section class="section">
+  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> Why ALIF STORE</h3></div>
+  <div class="feature-grid">
+    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-bolt"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Instant Delivery</p><p style="font-size:11px;color:var(--text-muted)">Keys delivered the second payment verifies.</p></div>
+    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-shield-halved"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Undetected</p><p style="font-size:11px;color:var(--text-muted)">Updated against latest anti-cheat patches.</p></div>
+    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-credit-card"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Verified Payments</p><p style="font-size:11px;color:var(--text-muted)">USDT auto-verify, UPI, Binance, Wallet.</p></div>
+    <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-headset"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">24/7 Support</p><p style="font-size:11px;color:var(--text-muted)">Device transfers & replacements handled.</p></div>
   </div>
 </section>
 
-<!-- ============ FAQ ============ -->
-<section class="section reveal">
-  <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-circle-question" style="color:var(--accent)"></i> Frequently Asked</h3>
-  </div>
+<section class="section">
+  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-circle-question" style="color:var(--accent)"></i> Frequently Asked</h3></div>
   <div id="faqList"></div>
 </section>
 
-<!-- ============ FOOTER ============ -->
 <footer class="site-footer">
-  <div class="brand" style="justify-content:center;margin-bottom:16px">
-    <div class="brand-tile">A</div>
-    <span class="brand-name">ALIFSTORE</span>
-  </div>
-  <p style="text-align:center;font-size:12px;color:var(--text-muted);max-width:340px;margin:0 auto 20px">
-    Premium undetected gaming cheats with instant delivery and 24/7 support.
-  </p>
+  <div class="brand" style="justify-content:center;margin-bottom:14px"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
+  <p style="text-align:center;font-size:12px;color:var(--text-muted);max-width:340px;margin:0 auto 18px">Premium undetected gaming cheats with instant delivery and 24/7 support.</p>
   <div class="footer-cols">
-    <div>
-      <h5>Shop</h5>
-      <a href="/index.html">Home</a>
-      <a href="/games.html">Games</a>
-      <a href="/updates.html">Updates</a>
-      <a href="/cart.html">Cart</a>
-    </div>
-    <div>
-      <h5>Account</h5>
-      <a href="/login.html">Login</a>
-      <a href="/profile.html">Profile</a>
-      <a href="/help.html">Help</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-    <div>
-      <h5>Legal</h5>
-      <a href="/terms.html">Terms</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/refund.html">Refund</a>
-    </div>
+    <div><h5>Shop</h5><a href="/index.html">Home</a><a href="/games.html">Games</a><a href="/updates.html">Updates</a><a href="/cart.html">Cart</a></div>
+    <div><h5>Account</h5><a href="/login.html">Login</a><a href="/profile.html">Profile</a><a href="/help.html">Help</a><a href="/contact.html">Contact</a></div>
+    <div><h5>Legal</h5><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refund</a></div>
   </div>
   <p class="footer-bottom">© 2026 ALIF STORE. All rights reserved.</p>
 </footer>
 
-<!-- ============ BOTTOM NAV (mobile) ============ -->
 <nav class="bottom-nav">
-  <a href="/index.html" class="nav-item active">
-    <div class="nav-icon-wrapper"><i class="fa-solid fa-bars"></i></div>
-    <span>Menu</span>
-  </a>
-  <a href="#gamesSection" class="nav-item">
-    <div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad"></i></div>
-    <span>Games</span>
-  </a>
-  <a href="/help.html" class="nav-item">
-    <div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question"></i></div>
-    <span>Help</span>
-  </a>
-  <a href="/updates.html" class="nav-item">
-    <div class="nav-icon-wrapper"><i class="fa-regular fa-bell"></i></div>
-    <span>Updates</span>
-  </a>
-  <a href="/profile.html" class="nav-item">
-    <div class="nav-icon-wrapper"><i class="fa-solid fa-user"></i></div>
-    <span>Profile</span>
-  </a>
+  <a href="/index.html" class="nav-item active"><div class="nav-icon-wrapper"><i class="fa-solid fa-bars"></i></div><span>Menu</span></a>
+  <a href="#gamesSection" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-gamepad"></i></div><span>Games</span></a>
+  <a href="/help.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-circle-question"></i></div><span>Help</span></a>
+  <a href="/updates.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-regular fa-bell"></i></div><span>Updates</span></a>
+  <a href="/profile.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-user"></i></div><span>Profile</span></a>
 </nav>
 
-<!-- ============ PRODUCT MODAL ============ -->
 <div class="modal-overlay" id="productModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('productModal')">✕</button>
@@ -284,9 +234,7 @@
     <h3 id="pmName" style="font-size:18px;font-weight:900;margin-bottom:4px">Product</h3>
     <p id="pmGame" style="font-size:11px;color:var(--accent);font-weight:800;margin-bottom:6px"></p>
     <div id="pmRating" style="font-size:12px;color:var(--yellow);margin-bottom:10px"></div>
-    <div id="pmVideoWrap" class="hidden" style="margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--border)">
-      <video id="pmVideo" controls playsinline style="width:100%;height:170px;object-fit:cover"></video>
-    </div>
+    <div id="pmVideoWrap" class="hidden" style="margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--border)"><video id="pmVideo" controls playsinline style="width:100%;height:170px;object-fit:cover"></video></div>
     <p id="pmDesc" style="font-size:12px;color:var(--text-sec);margin-bottom:16px;line-height:1.5"></p>
     <div id="pmPlans" style="margin-bottom:20px"></div>
     <div style="border-top:1px solid var(--border);padding-top:14px">
@@ -303,7 +251,6 @@
   </div>
 </div>
 
-<!-- ============ GAME MODAL ============ -->
 <div class="modal-overlay" id="gameModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('gameModal')">✕</button>
@@ -311,9 +258,7 @@
       <img id="gmCover" src="" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--bg-elev)">
       <div style="min-width:0">
         <h3 id="gmName" style="font-size:17px;font-weight:900;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Game</h3>
-        <p style="font-size:10px;color:var(--text-muted)">
-          <span id="gmCount">0</span> products · <span style="color:var(--green);font-weight:800">● Undetected</span>
-        </p>
+        <p style="font-size:10px;color:var(--text-muted)"><span id="gmCount">0</span> products · <span style="color:var(--green);font-weight:800">● Undetected</span></p>
       </div>
     </div>
     <div id="gmCheats" style="display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow-y:auto" class="hide-scrollbar"></div>
@@ -321,7 +266,6 @@
   </div>
 </div>
 
-<!-- ============ SCRIPTS ============ -->
 <script src="/js/core/sound.js"></script>
 <script src="/js/core/api.js"></script>
 <script src="/js/core/utils.js"></script>
