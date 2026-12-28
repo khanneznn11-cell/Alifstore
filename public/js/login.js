@@ -1,5 +1,4 @@
 'use strict';
-// ALIF STORE — auth page (login / register / forgot / reset / google)
 (function () {
   let resetToken = null;
 
@@ -26,22 +25,17 @@
     else if (b.dataset.orig) b.innerHTML = b.dataset.orig;
   }
 
-  function saveAuth(res) {
-    const u = Object.assign({}, res.user || {}, {
+  function afterAuth(res) {
+    const userObj = Object.assign({}, res.user || {}, {
       email: res.email || (res.user && res.user.email) || '',
       role: res.role || (res.user && res.user.role) || 'user'
     });
-    window.ALIF.login(res.token, u);
-    return u;
-  }
-
-  function afterAuth(res) {
-    const u = saveAuth(res);
+    window.ALIF.login(res.token, userObj);
     window.toast('Welcome back!', 'ok');
     const params = new URLSearchParams(location.search);
     const next = params.get('next');
     if (next && next.startsWith('/') && !next.startsWith('//')) return location.href = next;
-    if (u.role === 'admin' || u.role === 'staff') return location.href = '/admin.html';
+    if (userObj.role === 'admin' || userObj.role === 'staff') return location.href = '/admin.html';
     location.href = '/index.html';
   }
 
@@ -122,9 +116,7 @@
     try {
       const res = await window.apiFetch('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential: response.credential }) });
       afterAuth(res);
-    } catch (err) {
-      window.toast(err.message || 'Google login failed', 'err');
-    }
+    } catch (err) { window.toast(err.message || 'Google login failed', 'err'); }
   };
 
   async function initGoogle() {
@@ -145,30 +137,18 @@
     } catch (e) {}
   }
 
-  async function hydrateRole() {
-    try {
-      const u = window.ALIF.getUser() || {};
-      if (u.role) return u.role;
-      const me = await window.apiFetch('/api/me');
-      window.ALIF.setUser(Object.assign({}, u, me));
-      return me.role || 'user';
-    } catch (e) { return null; }
-  }
-
   document.addEventListener('DOMContentLoaded', async function () {
     const params = new URLSearchParams(location.search);
     const rt = params.get('reset');
-    if (rt) {
-      resetToken = rt;
-      window.showTab('reset');
-      return;
-    }
-    if (window.ALIF && window.ALIF.isLoggedIn()) {
-      const role = await hydrateRole();
-      if (!role) { window.ALIF.logout(); window.showTab('login'); initGoogle(); return; }
-      if (role === 'admin' || role === 'staff') return location.href = '/admin.html';
+    if (rt) { resetToken = rt; window.showTab('reset'); return; }
+
+    // FIX: never bounce blindly. Verify token via /api/me; invalid -> clear and stay.
+    const me = await window.validateSession();
+    if (me) {
+      if (me.role === 'admin' || me.role === 'staff') return location.href = '/admin.html';
       return location.href = '/index.html';
     }
+    window.ALIF.logout();
     window.showTab('login');
     initGoogle();
   });
