@@ -3,22 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <script>
-(function(){var V='alif-2026-12-28-c3';try{if(localStorage.getItem('alif_ver')!==V){localStorage.removeItem('alif_token');localStorage.removeItem('alif_user');localStorage.setItem('alif_ver',V);}}catch(e){}if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if(window.caches&&caches.keys){caches.keys().then(function(keys){keys.forEach(function(k){caches.delete(k);});}).catch(function(){});}})();
+(function(){
+  var V = 'alif-2026-12-28-c4';
+  try {
+    if (localStorage.getItem('alif_ver') !== V) {
+      localStorage.removeItem('alif_token');
+      localStorage.removeItem('alif_user');
+      localStorage.setItem('alif_ver', V);
+    }
+  } catch(e){}
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+  }
+  if (window.caches && caches.keys) {
+    caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+  }
+})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
-<meta http-equiv="Cache-Control" content="no-store">
 <title>Cart — ALIF STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=3">
-<link rel="stylesheet" href="/css/base.css?v=3">
-<link rel="stylesheet" href="/css/layout.css?v=3">
-<link rel="stylesheet" href="/css/components.css?v=3">
-<link rel="stylesheet" href="/css/animations.css?v=3">
-<link rel="stylesheet" href="/css/responsive.css?v=3">
-<link rel="stylesheet" href="/css/xmas.css?v=3">
+<link rel="stylesheet" href="/css/variables.css?v=4">
+<link rel="stylesheet" href="/css/base.css?v=4">
+<link rel="stylesheet" href="/css/layout.css?v=4">
+<link rel="stylesheet" href="/css/components.css?v=4">
+<link rel="stylesheet" href="/css/animations.css?v=4">
+<link rel="stylesheet" href="/css/responsive.css?v=4">
+<link rel="stylesheet" href="/css/xmas.css?v=4">
 <style>
 .pm-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card-bg);border:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:800;font-size:12px}
 .pm-card.active{border-color:var(--accent);background:rgba(56,189,248,.10)}
@@ -127,9 +141,9 @@
   </div>
 </div>
 
-<script src="/js/core/sound.js?v=3"></script>
-<script src="/js/core/api.js?v=3"></script>
-<script src="/js/core/utils.js?v=3"></script>
-<script src="/js/cart.js?v=3"></script>
+<script src="/js/core/sound.js?v=4"></script>
+<script src="/js/core/api.js?v=4"></script>
+<script src="/js/core/utils.js?v=4"></script>
+<script src="/js/cart.js?v=4"></script>
 </body>
 </html>
