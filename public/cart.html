@@ -2,59 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){var V='alif-2026-12-28-c3';try{if(localStorage.getItem('alif_ver')!==V){localStorage.removeItem('alif_token');localStorage.removeItem('alif_user');localStorage.setItem('alif_ver',V);}}catch(e){}if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if(window.caches&&caches.keys){caches.keys().then(function(keys){keys.forEach(function(k){caches.delete(k);});}).catch(function(){});}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
+<meta http-equiv="Cache-Control" content="no-store">
 <title>Cart — ALIF STORE</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-<link rel="stylesheet" href="/css/variables.css">
-<link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/layout.css">
-<link rel="stylesheet" href="/css/components.css">
-<link rel="stylesheet" href="/css/animations.css">
-<link rel="stylesheet" href="/css/responsive.css">
-
+<link rel="stylesheet" href="/css/variables.css?v=3">
+<link rel="stylesheet" href="/css/base.css?v=3">
+<link rel="stylesheet" href="/css/layout.css?v=3">
+<link rel="stylesheet" href="/css/components.css?v=3">
+<link rel="stylesheet" href="/css/animations.css?v=3">
+<link rel="stylesheet" href="/css/responsive.css?v=3">
+<link rel="stylesheet" href="/css/xmas.css?v=3">
 <style>
-.pm-card { display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card-bg);border:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:800;font-size:12px; }
-.pm-card.active { border-color:var(--accent); background:rgba(56,189,248,.10); }
-.pm-ic { width:32px;height:32px;border-radius:8px;background:var(--key-bg);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;font-size:13px; }
-.pm-ic img { width:18px;height:18px;object-fit:contain; }
-.cart-thumb { width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--bg-elev); }
-.copy-row { display:flex;gap:6px;align-items:center; }
+.pm-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card-bg);border:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:800;font-size:12px}
+.pm-card.active{border-color:var(--accent);background:rgba(56,189,248,.10)}
+.pm-ic{width:32px;height:32px;border-radius:8px;background:var(--key-bg);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;font-size:13px}
+.pm-ic img{width:18px;height:18px;object-fit:contain}
+.cart-thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--bg-elev)}
+.copy-row{display:flex;gap:6px;align-items:center}
 </style>
 </head>
 <body class="page-enter" style="padding-bottom:24px">
 
-<div class="marquee-container">
-  <div class="animate-marquee">
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-    <span><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-  </div>
-</div>
+<div class="marquee-container"><div class="animate-marquee">
+  <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+  <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+  <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+  <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+</div></div>
 
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
     <a href="/index.html" class="icon-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
     <div class="brand" onclick="location.href='/index.html'">
-      <div class="brand-tile">A</div>
+      <span class="brand-logo-wrap">
+        <div class="brand-tile">A</div>
+        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
+          <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
+          <circle cx="28" cy="9" r="4" fill="#ffffff"/>
+        </svg>
+      </span>
       <span class="brand-name">ALIFSTORE</span>
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" data-sound-toggle aria-label="Toggle sound">
-      <i class="fa-solid fa-volume-high"></i>
-    </button>
-    <a href="/cart.html" class="icon-btn" aria-label="Cart">
-      <i class="fa-solid fa-cart-shopping"></i>
-      <span id="cartBadge" class="cart-badge hidden">0</span>
-    </a>
+    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
     <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile">
       <img id="navAvatar" src="" alt="profile" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover">
@@ -127,9 +127,9 @@
   </div>
 </div>
 
-<script src="/js/core/sound.js"></script>
-<script src="/js/core/api.js"></script>
-<script src="/js/core/utils.js"></script>
-<script src="/js/cart.js"></script>
+<script src="/js/core/sound.js?v=3"></script>
+<script src="/js/core/api.js?v=3"></script>
+<script src="/js/core/utils.js?v=3"></script>
+<script src="/js/cart.js?v=3"></script>
 </body>
 </html>
