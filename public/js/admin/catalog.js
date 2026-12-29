@@ -1,3 +1,4 @@
+
 'use strict';
 (function () {
   const A = window.ADM;
@@ -8,7 +9,7 @@
     { key: 'icon', label: 'Icon', render: function (g) { return g.icon ? '<img src="' + esc(g.icon) + '" style="width:32px;height:32px;border-radius:6px;object-fit:cover">' : '—'; } },
     { key: 'name', label: 'Name' }, { key: 'cheat_count', label: 'Products' }
   ], fields: [
-    { name: 'name', label: 'Name' }, { name: 'icon', label: 'Icon URL' }, { name: 'cover', label: 'Cover URL' },
+    { name: 'name', label: 'Name' }, { name: 'icon', label: 'Icon (choose image)' }, { name: 'cover', label: 'Cover (choose image)' },
     { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'status', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'hidden', label: 'Hidden' }] },
     { name: 'featured', label: 'Featured', type: 'checkbox' }
@@ -24,7 +25,7 @@
   A.regCrud('brands', { title: 'Brands', columns: [
     { key: 'id', label: 'ID' }, { key: 'name', label: 'Name' }, { key: 'logo', label: 'Logo' }, { key: 'featured', label: 'Featured' }
   ], fields: [
-    { name: 'name', label: 'Name' }, { name: 'logo', label: 'Logo URL' },
+    { name: 'name', label: 'Name' }, { name: 'logo', label: 'Logo (choose image)' },
     { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'featured', label: 'Featured', type: 'checkbox' }
   ]});
@@ -34,20 +35,21 @@
   ], fields: [
     { name: 'game_id', label: 'Game ID', type: 'number' }, { name: 'product_id', label: 'Product ID (optional)', type: 'number' },
     { name: 'title', label: 'Title' }, { name: 'subtitle', label: 'Subtitle' },
-    { name: 'video_url', label: 'Video URL' }, { name: 'sort_order', label: 'Sort', type: 'number' }
+    { name: 'video_url', label: 'Video (choose video)' }, { name: 'sort_order', label: 'Sort', type: 'number' }
   ]});
 
-  // ---- products ----
   A.renderers.products = async function () {
     const list = await window.apiFetch('/api/admin/products');
     A.cache.products = list || [];
     el('admPanel').innerHTML = A.head('Products',
       '<button class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px" onclick="ADM.productNew()">+ Add Product</button>') +
-      A.table(['Img', 'Name', 'Game', 'Plans', 'Stock', 'Status', 'Actions'], (list || []).map(function (p) {
+      A.table(['Img', 'Name', 'Game', 'Plans', 'Stock', 'Telegram', 'Status', 'Actions'], (list || []).map(function (p) {
         const stock = (p.plans || []).reduce(function (s, pl) { return s + Number(pl.stock || 0); }, 0);
         return '<tr><td>' + (p.img ? '<img src="' + esc(p.img) + '" style="width:40px;height:40px;border-radius:6px;object-fit:cover">' : '—') + '</td>' +
           '<td><b>' + esc(p.name) + '</b></td><td>' + esc(p.category || '') + '</td>' +
-          '<td>' + (p.plans || []).length + '</td><td>' + stock + '</td><td>' + A.badge(p.status || 'active') + '</td>' +
+          '<td>' + (p.plans || []).length + '</td><td>' + stock + '</td>' +
+          '<td>' + (p.telegram_link ? '✓' : '—') + '</td>' +
+          '<td>' + A.badge(p.status || 'active') + '</td>' +
           '<td style="white-space:nowrap">' +
             '<button class="ent-pill" style="padding:4px 8px;font-size:10px" onclick="ADM.productEdit(' + p.id + ')">Edit</button> ' +
             '<button class="ent-pill" style="padding:4px 8px;font-size:10px" onclick="ADM.plansOpen(' + p.id + ')">Plans</button> ' +
@@ -58,10 +60,15 @@
 
   A.productNew = function () {
     A.openEdit({ title: 'Add Product', fields: [
-      { name: 'category', label: 'Game name' }, { name: 'name', label: 'Product name' },
-      { name: 'description', label: 'Description', type: 'textarea' }, { name: 'img', label: 'Image URL' },
-      { name: 'video', label: 'Video URL' }, { name: 'version', label: 'Version', value: '1.0' },
-      { name: 'featured', label: 'Featured', type: 'checkbox' }, { name: 'trending', label: 'Trending', type: 'checkbox' }
+      { name: 'category', label: 'Game name' },
+      { name: 'name', label: 'Product name' },
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'img', label: 'Product image (choose image)' },
+      { name: 'video', label: 'Product video (choose video)' },
+      { name: 'telegram_link', label: 'Telegram Download Link (shown after key)', placeholder: 'https://t.me/+...' },
+      { name: 'version', label: 'Version', value: '1.0' },
+      { name: 'featured', label: 'Featured', type: 'checkbox' },
+      { name: 'trending', label: 'Trending', type: 'checkbox' }
     ], onSave: async function (d) {
       d.platforms = ['pc']; d.tags = [];
       await window.apiFetch('/api/admin/products', { method: 'POST', body: JSON.stringify(d) });
@@ -73,9 +80,12 @@
     const p = (A.cache.products || []).find(function (x) { return x.id === id; });
     if (!p) return;
     A.openEdit({ title: 'Edit Product #' + id, fields: [
-      { name: 'category', label: 'Game', value: p.category }, { name: 'name', label: 'Name', value: p.name },
+      { name: 'category', label: 'Game', value: p.category },
+      { name: 'name', label: 'Name', value: p.name },
       { name: 'description', label: 'Description', type: 'textarea', value: p.description },
-      { name: 'img', label: 'Image URL', value: p.img }, { name: 'video', label: 'Video URL', value: p.video || '' },
+      { name: 'img', label: 'Product image', value: p.img },
+      { name: 'video', label: 'Product video', value: p.video || '' },
+      { name: 'telegram_link', label: 'Telegram Download Link (shown after key)', value: p.telegram_link || '' },
       { name: 'version', label: 'Version', value: p.version || '' },
       { name: 'status', label: 'Status', type: 'select', value: p.status || 'active', options: [{ value: 'active', label: 'Active' }, { value: 'hidden', label: 'Hidden' }] },
       { name: 'featured', label: 'Featured', type: 'checkbox', value: p.featured },
@@ -130,13 +140,10 @@
     });
   };
 
-  // ---- inventory ----
   A.renderers.inventory = async function () {
     const products = await window.apiFetch('/api/admin/products');
     const plans = [];
-    (products || []).forEach(function (p) {
-      (p.plans || []).forEach(function (pl) { plans.push(Object.assign({ product_name: p.name }, pl)); });
-    });
+    (products || []).forEach(function (p) { (p.plans || []).forEach(function (pl) { plans.push(Object.assign({ product_name: p.name }, pl)); }); });
     A.cache.allPlans = plans;
     el('admPanel').innerHTML = A.head('Inventory') +
       '<div class="ent-card" style="margin-bottom:14px"><div class="ent-card-title">Select plan</div>' +
