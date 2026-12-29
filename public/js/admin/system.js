@@ -79,14 +79,13 @@
 
   A.renderers.settings = async function () {
     const rows = await window.apiFetch('/api/admin/settings');
-    const s = {};
-    (rows || []).forEach(function (r) { s[r.key] = r.value; });
+    const s = {}; (rows || []).forEach(function (r) { s[r.key] = r.value; });
     const f = function (label, id, val) {
       return '<div class="form-row"><label class="form-label">' + label + '</label><input id="' + id + '" class="input-box" value="' + esc(val || '') + '"></div>';
     };
     el('admPanel').innerHTML = A.head('Settings') +
       '<div class="ent-card" style="margin-bottom:14px"><div class="ent-card-title">Branding</div>' +
-      f('Logo URL', 'set_logo_url', s.logo_url) +
+      f('Logo URL (upload or paste)', 'set_logo_url', s.logo_url) +
       f('Hero title', 'set_hero_title', s.hero_title) +
       f('Hero subtitle', 'set_hero_subtitle', s.hero_subtitle) +
       f('Hero image URL', 'set_hero_image', s.hero_image) +
@@ -95,13 +94,38 @@
       '<div class="form-row"><label class="form-label">Maintenance mode</label><select id="set_maintenance" class="input-box">' +
       '<option value="false"' + (s.maintenance !== 'true' ? ' selected' : '') + '>Off</option>' +
       '<option value="true"' + (s.maintenance === 'true' ? ' selected' : '') + '>On</option></select></div>' +
-      '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.settingsSave()">Save All Settings</button></div>';
+      '<div class="form-row"><label class="form-label">USD → INR rate (₹ per $1)</label><input id="set_usd_to_inr" class="input-box" type="number" step="0.01" value="' + esc(s.usd_to_inr || '84') + '"></div>' +
+      '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.settingsSave()">Save All Settings</button></div>' +
+      '<div class="ent-card" style="margin-bottom:14px"><div class="ent-card-title">Admin Login</div>' +
+      '<p style="font-size:11px;color:#94a3b8;margin-bottom:10px">Change admin email / password (takes effect next login)</p>' +
+      '<div class="form-row"><label class="form-label">Current password *</label><input id="admCurPass" type="password" class="input-box"></div>' +
+      '<div class="form-row"><label class="form-label">New email (leave empty to keep)</label><input id="admNewEmail" class="input-box" placeholder="new-admin@email.com"></div>' +
+      '<div class="form-row"><label class="form-label">New password (leave empty to keep)</label><input id="admNewPass" type="password" class="input-box" placeholder="min 6 chars"></div>' +
+      '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.saveAdminLogin()">Update Admin Login</button></div>' +
+      '<div class="ent-card"><div class="ent-card-title">Google Login</div>' +
+      '<p style="font-size:11px;color:#94a3b8">Google sign-in is controlled by the <b>GOOGLE_CLIENT_ID</b> environment variable on Render — set it there to enable the Google button on the login page.</p></div>';
   };
+
   A.settingsSave = async function () {
-    const keys = ['logo_url', 'hero_title', 'hero_subtitle', 'hero_image', 'telegram_link', 'announcement', 'maintenance'];
+    const keys = ['logo_url', 'hero_title', 'hero_subtitle', 'hero_image', 'telegram_link', 'announcement', 'maintenance', 'usd_to_inr'];
     const body = {};
     keys.forEach(function (k) { const i = el('set_' + k); if (i) body[k] = i.value; });
     try { await window.apiFetch('/api/admin/settings', { method: 'POST', body: JSON.stringify(body) }); toast('Settings saved', 'ok'); }
     catch (e) { toast(e.message, 'err'); }
+  };
+
+  A.saveAdminLogin = async function () {
+    const cur = el('admCurPass').value;
+    const newEmail = el('admNewEmail').value.trim();
+    const newPass = el('admNewPass').value;
+    if (!cur) return toast('Current password required', 'err');
+    try {
+      const res = await window.apiFetch('/api/admin/change-login', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword: cur, newEmail: newEmail || undefined, newPassword: newPass || undefined })
+      });
+      toast(res.message || 'Admin login updated', 'ok');
+      setTimeout(function () { if (window.ALIF) window.ALIF.logout(); location.href = '/login.html'; }, 1200);
+    } catch (e) { toast(e.message, 'err'); }
   };
 })();
