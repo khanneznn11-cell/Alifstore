@@ -570,3 +570,18 @@ app.post('/api/admin/settings', auth, isAdmin, wrap(async (req, res) => {
     res.json({ message: 'Backup deleted' });
   }));
 };
+app.post('/api/admin/change-login', auth, isSuperAdmin, wrap(async (req, res) => {
+  const { newEmail, newPassword, currentPassword } = req.body || {};
+  const u = await get(`SELECT * FROM users WHERE id=?`, [req.user.id]);
+  if (!u) return res.status(404).json({ error: 'Not found' });
+  if (!(await bcrypt.compare(String(currentPassword || ''), u.password || ''))) return res.status(400).json({ error: 'Current password wrong' });
+  const em = newEmail ? String(newEmail).toLowerCase().trim() : u.email;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return res.status(400).json({ error: 'Invalid email' });
+  if (em !== u.email && await get(`SELECT id FROM users WHERE lower(email)=lower(?) AND id!=?`, [em, u.id])) return res.status(400).json({ error: 'Email in use' });
+  if (newPassword && String(newPassword).length < 6) return res.status(400).json({ error: 'Password min 6' });
+  const h = newPassword ? await bcrypt.hash(String(newPassword), 10) : u.password;
+  await run(`UPDATE users SET email=?, password=? WHERE id=?`, [em, h, u.id]);
+  await logActivity(req.user.id, 'admin_login_change', em, null, req.ip);
+  res.json({ message: 'Admin login updated — please login again' });
+}));
+
