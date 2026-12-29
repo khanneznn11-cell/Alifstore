@@ -139,3 +139,141 @@
     } catch (e) { window.toast(e.message || 'Failed', 'err'); }
     finally { btn.disabled = false; btn.innerHTML = orig; }
   };
+    async function loadWishlist() {
+    try {
+      const items = await window.apiFetch('/api/wishlist');
+      state.wishlist = Array.isArray(items) ? items : [];
+      $('wishlistGrid').innerHTML = state.wishlist.length ? state.wishlist.map(function (p) {
+        const min = (p.plans && p.plans.length) ? Math.min.apply(null, p.plans.map(pl => Number(pl.price) || 0)) : 0;
+        return '<div class="cheat-card"><div style="cursor:pointer" onclick="location.href=\'/product-details.html?id=' + p.id + '\'">' + window.imgTag(p.img, p.name, 'cc-img') + '</div>' +
+          '<h4 class="cc-title">' + esc(p.name) + '</h4><p class="cc-sub">' + esc(p.category || '') + '</p>' +
+          '<p class="cc-price">' + (min ? 'From ' + usd(min) : 'Contact') + '</p>' +
+          '<button class="btn-ghost" style="width:100%;padding:7px;font-size:11px;color:#fca5a5" onclick="removeWishlist(' + p.wishlist_id + ')">Remove</button></div>';
+      }).join('') : '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-heart"></i>No items in wishlist</div>';
+    } catch (e) { $('wishlistGrid').innerHTML = '<p style="font-size:12px;color:#fca5a5;grid-column:1/-1;text-align:center;padding:30px">' + esc(e.message) + '</p>'; }
+  }
+  window.removeWishlist = async function (wid) {
+    try { await window.apiFetch('/api/wishlist/' + wid, { method: 'DELETE' }); window.toast('Removed', 'ok'); loadWishlist(); }
+    catch (e) { window.toast(e.message, 'err'); }
+  };
+
+  async function loadTickets() {
+    try {
+      const list = await window.apiFetch('/api/my-tickets');
+      state.tickets = Array.isArray(list) ? list : [];
+      $('ticketsList').innerHTML = state.tickets.length ? state.tickets.map(function (t) {
+        const stColor = { 'Open': 'badge-blue', 'Pending': 'badge-yellow', 'Closed': 'badge-green' };
+        const lastMsg = (t.messages || []).slice(-1)[0];
+        return '<div class="ticket-row" onclick="openTicket(' + t.id + ')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><p style="font-size:12px;font-weight:800">#' + t.id + ' · ' + esc(t.subject) + '</p><span class="badge ' + (stColor[t.status] || 'badge-gray') + '">' + esc(t.status) + '</span></div>' +
+          '<p style="font-size:10px;color:var(--text-dim)">' + esc(t.category || 'general') + ' · ' + esc((t.created_at || '').slice(0, 16)) + '</p>' +
+          (lastMsg ? '<p style="font-size:11px;color:var(--text-muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc((lastMsg.is_admin ? 'Support: ' : 'You: ') + lastMsg.message) + '</p>' : '') + '</div>';
+      }).join('') : '<p style="font-size:12px;color:var(--text-dim)">No tickets yet</p>';
+    } catch (e) { $('ticketsList').innerHTML = '<p style="font-size:12px;color:#fca5a5">' + esc(e.message) + '</p>'; }
+  }
+  window.openTicket = function (id) {
+    const t = state.tickets.find(x => x.id === id); if (!t) return;
+    const msgs = (t.messages || []).map(m =>
+      '<div style="padding:10px 12px;border-radius:10px;margin-bottom:8px;background:' + (m.is_admin ? 'rgba(56,189,248,.10)' : 'var(--stat-bg)') + '">' +
+      '<p style="font-size:10px;color:var(--text-dim);margin-bottom:4px">' + (m.is_admin ? 'Support' : 'You') + ' · ' + esc((m.created_at || '').slice(0, 16)) + '</p>' +
+      '<p style="font-size:12px;color:var(--text-sec)">' + esc(m.message) + '</p></div>').join('');
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay active';
+    modal.innerHTML = '<div class="modal-box"><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove(); document.body.style.overflow=\'\'">✕</button>' +
+      '<h3 style="font-size:16px;font-weight:900;margin-bottom:4px">#' + t.id + ' — ' + esc(t.subject) + '</h3>' +
+      '<p style="font-size:11px;color:var(--text-dim);margin-bottom:12px">' + esc(t.category) + ' · ' + esc(t.status) + '</p>' +
+      '<div style="max-height:40vh;overflow-y:auto;margin-bottom:12px" class="hide-scrollbar">' + (msgs || '<p style="font-size:12px;color:var(--text-dim)">No messages</p>') + '</div>' +
+      (t.status !== 'Closed' ? '<textarea id="replyText_' + t.id + '" class="input-box" style="min-height:60px" placeholder="Write a reply..."></textarea>' +
+        '<button class="btn-primary btn-shine" style="width:100%;padding:10px" onclick="replyTicket(' + t.id + ')">Send Reply</button>' : '') + '</div>';
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+  };
+  window.replyTicket = async function (id) {
+    const box = $('replyText_' + id); if (!box) return;
+    const message = box.value.trim();
+    if (!message) return window.toast('Write a message', 'err');
+    try {
+      await window.apiFetch('/api/ticket/' + id + '/reply', { method: 'POST', body: JSON.stringify({ message }) });
+      window.toast('Reply sent', 'ok');
+      document.querySelectorAll('.modal-overlay.active').forEach(m => m.remove());
+      document.body.style.overflow = '';
+      await loadTickets();
+    } catch (e) { window.toast(e.message, 'err'); }
+  };
+  window.submitTicket = async function () {
+    const subject = $('ticketSubject').value.trim();
+    const message = $('ticketMessage').value.trim();
+    const category = $('ticketCategory').value;
+    if (!subject || !message) return window.toast('Subject & message required', 'err');
+    const btn = $('ticketBtn'); btn.disabled = true; const orig = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span> Creating...';
+    try {
+      const res = await window.apiFetch('/api/support', { method: 'POST', body: JSON.stringify({ subject, message, category, priority: 'normal' }) });
+      window.toast('Ticket created #' + res.ticketId, 'ok');
+      $('ticketSubject').value = ''; $('ticketMessage').value = '';
+      await loadTickets();
+    } catch (e) { window.toast(e.message || 'Failed', 'err'); }
+    finally { btn.disabled = false; btn.innerHTML = orig; }
+  };
+
+  async function loadNotifications() {
+    try {
+      const list = await window.apiFetch('/api/notifications');
+      state.notifications = Array.isArray(list) ? list : [];
+      const recent = state.notifications.slice(0, 5);
+      $('overviewNotifications').innerHTML = recent.length ? recent.map(n =>
+        '<div class="notif-row ' + (n.is_read ? '' : 'unread') + '"><i class="fa-solid fa-bell" style="color:var(--accent);margin-top:2px"></i>' +
+        '<div style="flex:1;min-width:0"><p style="font-size:12px;color:var(--text-sec);line-height:1.4">' + esc(n.message) + '</p>' +
+        '<p style="font-size:10px;color:var(--text-dim);margin-top:2px">' + esc((n.created_at || '').slice(0, 16)) + '</p></div></div>').join('')
+        : '<p style="font-size:12px;color:var(--text-dim)">No notifications</p>';
+      if (state.notifications.some(n => !n.is_read)) window.apiFetch('/api/notifications/read', { method: 'POST' }).catch(() => {});
+    } catch (e) {}
+  }
+
+  window.saveProfile = async function () {
+    const username = $('setUsername').value.trim();
+    const avatar = $('setAvatar').value.trim();
+    try {
+      await window.apiFetch('/api/profile', { method: 'PATCH', body: JSON.stringify({ username, avatar }) });
+      window.toast('Profile updated', 'ok');
+      if (avatar) $('profAvatar').src = avatar;
+      $('profName').textContent = username;
+      if (state.me) { state.me.username = username; state.me.avatar = avatar; window.ALIF.setUser(state.me); }
+    } catch (e) { window.toast(e.message, 'err'); }
+  };
+  window.toggleNotify = async function (kind, node) {
+    const map = { orders: 'notify_orders', updates: 'notify_updates', support: 'notify_support' };
+    const key = map[kind]; const on = !node.classList.contains('on');
+    node.classList.toggle('on', on);
+    try { await window.apiFetch('/api/profile', { method: 'PATCH', body: JSON.stringify({ [key]: on ? 1 : 0 }) }); }
+    catch (e) { window.toast(e.message, 'err'); }
+  };
+  window.changePassword = async function () {
+    const oldPass = $('curPass').value, newPass = $('newPass').value, newPass2 = $('newPass2').value;
+    if (!newPass || newPass.length < 6) return window.toast('New password min 6', 'err');
+    if (newPass !== newPass2) return window.toast('Passwords do not match', 'err');
+    try {
+      await window.apiFetch('/api/change-password', { method: 'POST', body: JSON.stringify({ oldPass, newPass }) });
+      window.toast('Password updated', 'ok');
+      $('curPass').value = ''; $('newPass').value = ''; $('newPass2').value = '';
+    } catch (e) { window.toast(e.message, 'err'); }
+  };
+  window.logoutAll = async function () {
+    if (!confirm('Logout from all devices?')) return;
+    try { await window.apiFetch('/api/logout-all', { method: 'POST' }); window.ALIF.logout(); location.href = '/login.html'; }
+    catch (e) { window.toast(e.message, 'err'); }
+  };
+  window.doLogout = async function () {
+    try { await window.apiFetch('/api/logout', { method: 'POST' }); } catch (e) {}
+    window.ALIF.logout();
+    location.href = '/index.html';
+  };
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (!window.ALIF.isLoggedIn()) { location.href = '/login.html?next=/profile.html'; return; }
+    if (window.initHeaderAuth) window.initHeaderAuth();
+    await loadProfile();
+    await Promise.all([loadOrders(), loadWallet(), loadWishlist(), loadTickets()]);
+    await loadNotifications();
+    await loadMethods();
+  });
+})();
