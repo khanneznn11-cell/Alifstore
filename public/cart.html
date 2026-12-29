@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{localStorage.setItem('alif_ver','v7');}catch(e){}</script>
+<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
-<title>Cart — ALIF STORE</title>
+<title>Cart — ALIF.STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=7">
-<link rel="stylesheet" href="/css/base.css?v=7">
-<link rel="stylesheet" href="/css/layout.css?v=7">
-<link rel="stylesheet" href="/css/components.css?v=7">
-<link rel="stylesheet" href="/css/animations.css?v=7">
-<link rel="stylesheet" href="/css/responsive.css?v=7">
-<link rel="stylesheet" href="/css/xmas.css?v=7">
+<link rel="stylesheet" href="/css/variables.css?v=8">
+<link rel="stylesheet" href="/css/base.css?v=8">
+<link rel="stylesheet" href="/css/layout.css?v=8">
+<link rel="stylesheet" href="/css/components.css?v=8">
+<link rel="stylesheet" href="/css/animations.css?v=8">
+<link rel="stylesheet" href="/css/responsive.css?v=8">
+<link rel="stylesheet" href="/css/xmas.css?v=8">
 <style>
 .pm-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card-bg);border:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:800;font-size:12px}
 .pm-card.active{border-color:var(--accent);background:rgba(56,189,248,.10)}
@@ -38,24 +38,17 @@
   <div style="display:flex;align-items:center;gap:10px">
     <a href="/index.html" class="icon-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
     <div class="brand" onclick="location.href='/index.html'">
-      <span class="brand-logo-wrap">
-        <div class="brand-tile">A</div>
-        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
-          <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
-          <circle cx="28" cy="9" r="4" fill="#ffffff"/>
-        </svg>
+      <span class="brand-logo-wrap"><div class="brand-tile">A</div>
+        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg"><path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/><path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/><circle cx="28" cy="9" r="4" fill="#ffffff"/></svg>
       </span>
-      <span class="brand-name">ALIFSTORE</span>
+      <span class="brand-name">ALIF.STORE</span>
     </div>
   </div>
   <div class="header-actions">
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
     <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile">
-      <img id="navAvatar" src="" alt="profile" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover">
-    </a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile"><img id="navAvatar" src="" alt="profile" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
   </div>
 </header>
 
@@ -76,38 +69,33 @@
 
     <div class="glass-strong" style="border-radius:20px;padding:18px">
       <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">Order Summary</h3>
-
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
         <span style="color:var(--text-muted)">Subtotal</span>
         <span id="sumSubtotal" style="font-weight:800">$0</span>
       </div>
       <div id="sumDiscountRow" class="hidden" style="justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--green-soft)">
-        <span>Discount</span>
-        <span id="sumDiscount">-$0</span>
+        <span>Discount</span><span id="sumDiscount">-$0</span>
       </div>
-
       <div style="display:flex;gap:8px;margin:10px 0">
         <input id="couponInput" class="input-box" style="margin-bottom:0;flex:1;text-transform:uppercase" placeholder="Coupon code (e.g. ALIF10)">
         <button class="btn-ghost" style="padding:10px 14px" onclick="applyCoupon()">Apply</button>
       </div>
       <p id="couponMsg" style="font-size:11px;margin:-4px 0 8px;min-height:14px"></p>
-
       <div style="border-top:1px solid var(--border);margin:10px 0 12px"></div>
       <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900">
-        <span>Total</span>
-        <span id="sumTotal" style="color:var(--accent)">$0</span>
+        <span>Total</span><span id="sumTotal" style="color:var(--accent)">$0</span>
       </div>
+      <div id="sumTotalInr" style="text-align:right;font-size:11px;color:var(--text-muted);margin-top:2px"></div>
 
       <h3 style="font-size:14px;font-weight:800;margin:18px 0 10px">Payment Method</h3>
       <div id="payMethods" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
-
       <div id="payDetail" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--stat-bg)"></div>
 
       <button id="checkoutBtn" class="btn-primary btn-shine" style="width:100%;padding:13px;margin-top:16px" onclick="placeOrder()">
         <i class="fa-solid fa-lock"></i> Place Order
       </button>
       <p style="font-size:10px;color:var(--text-dim);text-align:center;margin-top:8px">
-        Server-side pricing · Instant key delivery after verified payment
+        Server-side pricing · Key delivered after admin approval · Download link in profile
       </p>
     </div>
   </div>
@@ -124,9 +112,9 @@
   </div>
 </div>
 
-<script src="/js/core/sound.js?v=7"></script>
-<script src="/js/core/api.js?v=7"></script>
-<script src="/js/core/utils.js?v=7"></script>
-<script src="/js/cart.js?v=7"></script>
+<script src="/js/core/sound.js?v=8"></script>
+<script src="/js/core/api.js?v=8"></script>
+<script src="/js/core/utils.js?v=8"></script>
+<script src="/js/cart.js?v=8"></script>
 </body>
 </html>
