@@ -2,22 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
-<title>My Account — ALIF STORE</title>
-
+<title>My Account — ALIF.STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-<link rel="stylesheet" href="/css/variables.css">
-<link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/layout.css">
-<link rel="stylesheet" href="/css/components.css">
-<link rel="stylesheet" href="/css/animations.css">
-<link rel="stylesheet" href="/css/responsive.css">
-
+<link rel="stylesheet" href="/css/variables.css?v=8">
+<link rel="stylesheet" href="/css/base.css?v=8">
+<link rel="stylesheet" href="/css/layout.css?v=8">
+<link rel="stylesheet" href="/css/components.css?v=8">
+<link rel="stylesheet" href="/css/animations.css?v=8">
+<link rel="stylesheet" href="/css/responsive.css?v=8">
+<link rel="stylesheet" href="/css/xmas.css?v=8">
 <style>
 .prof-hero { background: var(--grad-hero); border-radius: 24px; padding: 24px; text-align: center; position: relative; overflow: hidden; margin-bottom: 16px; }
 .prof-avatar { width: 84px; height: 84px; border-radius: 24px; border: 3px solid var(--accent); object-fit: cover; background: var(--bg-elev); margin: 0 auto 10px; }
@@ -42,35 +40,22 @@
 </head>
 <body class="page-enter" style="padding-bottom:24px">
 
-<div class="marquee-container">
-  <div class="animate-marquee">
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-    <span><i class="fa-solid fa-tags"></i> Code ALIF10 → 10% OFF</span>
-    <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
-    <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
-  </div>
-</div>
+<div class="marquee-container"><div class="animate-marquee">
+  <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+  <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+  <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+  <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+</div></div>
 
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
-    <a href="/index.html" class="icon-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
-    <div class="brand" onclick="location.href='/index.html'">
-      <div class="brand-tile">A</div>
-      <span class="brand-name">ALIFSTORE</span>
-    </div>
+    <a href="/index.html" class="icon-btn"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="brand" onclick="location.href='/index.html'"><div class="brand-tile">A</div><span class="brand-name">ALIF.STORE</span></div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" data-sound-toggle aria-label="Toggle sound">
-      <i class="fa-solid fa-volume-high"></i>
-    </button>
-    <a href="/cart.html" class="icon-btn" aria-label="Cart">
-      <i class="fa-solid fa-cart-shopping"></i>
-      <span id="cartBadge" class="cart-badge hidden">0</span>
-    </a>
-    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin">
-      <i class="fa-solid fa-shield-halved"></i>
-    </button>
+    <button class="icon-btn" data-sound-toggle><i class="fa-solid fa-volume-high"></i></button>
+    <a href="/cart.html" class="icon-btn"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
+    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'"><i class="fa-solid fa-shield-halved"></i></button>
   </div>
 </header>
 
@@ -83,8 +68,6 @@
 
   <div id="profileContent" class="hidden">
     <section class="prof-hero">
-      <div class="liquid-blob b1" style="top:-40px;left:-40px;width:140px;height:140px"></div>
-      <div class="liquid-blob b2" style="bottom:-60px;right:-40px;width:180px;height:180px"></div>
       <img id="profAvatar" src="" alt="" class="prof-avatar">
       <h2 id="profName" style="font-size:18px;font-weight:900;margin-bottom:4px">User</h2>
       <p id="profEmail" style="font-size:11px;color:var(--text-muted)"></p>
@@ -104,7 +87,6 @@
       <button class="tab-btn" data-tab="settings" onclick="showProfTab('settings')">Settings</button>
     </div>
 
-    <!-- Overview -->
     <div id="panel-overview" class="tab-panel active">
       <div class="glass-strong" style="border-radius:20px;padding:16px;margin-bottom:12px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">Recent Orders</h3>
@@ -116,33 +98,20 @@
       </div>
     </div>
 
-    <!-- Orders -->
     <div id="panel-orders" class="tab-panel">
       <div id="ordersList"><p style="font-size:12px;color:var(--text-dim);text-align:center;padding:30px">Loading orders...</p></div>
     </div>
 
-    <!-- Wallet -->
     <div id="panel-wallet" class="tab-panel">
       <div class="glass-strong" style="border-radius:20px;padding:18px;margin-bottom:12px">
         <p style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Available Balance</p>
         <p id="walletBalanceBig" style="font-size:34px;font-weight:900;color:var(--green);margin-bottom:14px">$0</p>
         <h4 style="font-size:13px;font-weight:800;margin-bottom:10px">Top up wallet</h4>
-        <div class="form-row">
-          <label class="form-label">Amount (USD)</label>
-          <input id="topupAmount" type="number" min="1" max="10000" class="input-box" placeholder="e.g. 10">
-        </div>
-        <div class="form-row">
-          <label class="form-label">Payment Method</label>
-          <select id="topupMethod" class="input-box"></select>
-        </div>
+        <div class="form-row"><label class="form-label">Amount (USD)</label><input id="topupAmount" type="number" min="1" max="10000" class="input-box" placeholder="e.g. 10"></div>
+        <div class="form-row"><label class="form-label">Payment Method</label><select id="topupMethod" class="input-box"></select></div>
         <div id="topupInstructions" style="font-size:11px;color:var(--text-muted);margin-bottom:10px"></div>
-        <div class="form-row">
-          <label class="form-label">Payment Reference / TXID</label>
-          <input id="topupReference" class="input-box" placeholder="TXID, UTR, or gift card code">
-        </div>
-        <button class="btn-primary btn-shine" style="width:100%;padding:11px" id="topupBtn" onclick="submitTopup()">
-          <i class="fa-solid fa-plus"></i> Submit Top-up
-        </button>
+        <div class="form-row"><label class="form-label">Payment Reference / TXID</label><input id="topupReference" class="input-box" placeholder="TXID, UTR"></div>
+        <button class="btn-primary btn-shine" style="width:100%;padding:11px" id="topupBtn" onclick="submitTopup()"><i class="fa-solid fa-plus"></i> Submit Top-up</button>
       </div>
       <div class="glass-strong" style="border-radius:20px;padding:16px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">Transaction History</h3>
@@ -150,38 +119,17 @@
       </div>
     </div>
 
-    <!-- Wishlist -->
     <div id="panel-wishlist" class="tab-panel">
-      <div id="wishlistGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
-        <p style="font-size:12px;color:var(--text-dim);text-align:center;padding:30px;grid-column:1/-1">Loading wishlist...</p>
-      </div>
+      <div id="wishlistGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"><p style="font-size:12px;color:var(--text-dim);text-align:center;padding:30px;grid-column:1/-1">Loading wishlist...</p></div>
     </div>
 
-    <!-- Support -->
     <div id="panel-support" class="tab-panel">
       <div class="glass-strong" style="border-radius:20px;padding:16px;margin-bottom:12px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">New Support Ticket</h3>
-        <div class="form-row">
-          <label class="form-label">Subject</label>
-          <input id="ticketSubject" class="input-box" placeholder="Brief summary">
-        </div>
-        <div class="form-row">
-          <label class="form-label">Category</label>
-          <select id="ticketCategory" class="input-box">
-            <option value="general">General</option>
-            <option value="order">Order / Delivery</option>
-            <option value="payment">Payment</option>
-            <option value="technical">Technical</option>
-            <option value="account">Account</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label class="form-label">Message</label>
-          <textarea id="ticketMessage" class="input-box" style="min-height:90px" placeholder="Describe your issue in detail..."></textarea>
-        </div>
-        <button class="btn-primary btn-shine" style="width:100%;padding:11px" id="ticketBtn" onclick="submitTicket()">
-          <i class="fa-solid fa-paper-plane"></i> Create Ticket
-        </button>
+        <div class="form-row"><label class="form-label">Subject</label><input id="ticketSubject" class="input-box" placeholder="Brief summary"></div>
+        <div class="form-row"><label class="form-label">Category</label><select id="ticketCategory" class="input-box"><option value="general">General</option><option value="order">Order / Delivery</option><option value="payment">Payment</option><option value="technical">Technical</option><option value="account">Account</option></select></div>
+        <div class="form-row"><label class="form-label">Message</label><textarea id="ticketMessage" class="input-box" style="min-height:90px" placeholder="Describe your issue..."></textarea></div>
+        <button class="btn-primary btn-shine" style="width:100%;padding:11px" id="ticketBtn" onclick="submitTicket()"><i class="fa-solid fa-paper-plane"></i> Create Ticket</button>
       </div>
       <div class="glass-strong" style="border-radius:20px;padding:16px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">My Tickets</h3>
@@ -189,71 +137,35 @@
       </div>
     </div>
 
-    <!-- Settings -->
     <div id="panel-settings" class="tab-panel">
       <div class="glass-strong" style="border-radius:20px;padding:18px;margin-bottom:12px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:14px">Profile</h3>
-        <div class="form-row">
-          <label class="form-label">Username</label>
-          <input id="setUsername" class="input-box" placeholder="2-30 characters">
-        </div>
-        <div class="form-row">
-          <label class="form-label">Avatar URL</label>
-          <input id="setAvatar" class="input-box" placeholder="https://... or leave empty">
-        </div>
-        <button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="saveProfile()">
-          <i class="fa-solid fa-save"></i> Save Profile
-        </button>
+        <div class="form-row"><label class="form-label">Username</label><input id="setUsername" class="input-box" placeholder="2-30 characters"></div>
+        <div class="form-row"><label class="form-label">Avatar URL</label><input id="setAvatar" class="input-box" placeholder="https://... or empty"></div>
+        <button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="saveProfile()"><i class="fa-solid fa-save"></i> Save Profile</button>
       </div>
-
       <div class="glass-strong" style="border-radius:20px;padding:18px;margin-bottom:12px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:14px">Notifications</h3>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-          <div><p style="font-size:12px;font-weight:700">Order updates</p><p style="font-size:10px;color:var(--text-dim)">Order status, delivery, payment</p></div>
-          <div class="toggle-switch" id="tgOrders" onclick="toggleNotify('orders', this)"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-          <div><p style="font-size:12px;font-weight:700">New updates</p><p style="font-size:10px;color:var(--text-dim)">Product launches, patches</p></div>
-          <div class="toggle-switch" id="tgUpdates" onclick="toggleNotify('updates', this)"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
-          <div><p style="font-size:12px;font-weight:700">Support replies</p><p style="font-size:10px;color:var(--text-dim)">Ticket responses from team</p></div>
-          <div class="toggle-switch" id="tgSupport" onclick="toggleNotify('support', this)"></div>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><p style="font-size:12px;font-weight:700">Order updates</p><p style="font-size:10px;color:var(--text-dim)">Order status, delivery, payment</p></div><div class="toggle-switch" id="tgOrders" onclick="toggleNotify('orders', this)"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><p style="font-size:12px;font-weight:700">New updates</p><p style="font-size:10px;color:var(--text-dim)">Product launches, patches</p></div><div class="toggle-switch" id="tgUpdates" onclick="toggleNotify('updates', this)"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><div><p style="font-size:12px;font-weight:700">Support replies</p><p style="font-size:10px;color:var(--text-dim)">Ticket responses</p></div><div class="toggle-switch" id="tgSupport" onclick="toggleNotify('support', this)"></div></div>
       </div>
-
       <div class="glass-strong" style="border-radius:20px;padding:18px;margin-bottom:12px">
         <h3 style="font-size:14px;font-weight:800;margin-bottom:14px">Security</h3>
-        <div class="form-row">
-          <label class="form-label">Current Password</label>
-          <input id="curPass" type="password" class="input-box" placeholder="Current password">
-        </div>
-        <div class="form-row">
-          <label class="form-label">New Password</label>
-          <input id="newPass" type="password" class="input-box" placeholder="Min 6 characters">
-        </div>
-        <div class="form-row">
-          <label class="form-label">Confirm New Password</label>
-          <input id="newPass2" type="password" class="input-box" placeholder="Repeat new password">
-        </div>
-        <button class="btn-primary btn-shine" style="width:100%;padding:11px;margin-bottom:8px" onclick="changePassword()">
-          <i class="fa-solid fa-key"></i> Update Password
-        </button>
-        <button class="btn-ghost" style="width:100%;padding:11px" onclick="logoutAll()">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout from All Devices
-        </button>
+        <div class="form-row"><label class="form-label">Current Password</label><input id="curPass" type="password" class="input-box"></div>
+        <div class="form-row"><label class="form-label">New Password</label><input id="newPass" type="password" class="input-box" placeholder="Min 6 characters"></div>
+        <div class="form-row"><label class="form-label">Confirm New Password</label><input id="newPass2" type="password" class="input-box"></div>
+        <button class="btn-primary btn-shine" style="width:100%;padding:11px;margin-bottom:8px" onclick="changePassword()"><i class="fa-solid fa-key"></i> Update Password</button>
+        <button class="btn-ghost" style="width:100%;padding:11px" onclick="logoutAll()"><i class="fa-solid fa-right-from-bracket"></i> Logout from All Devices</button>
       </div>
-
-      <button class="btn-danger" style="width:100%;padding:11px" onclick="doLogout()">
-        <i class="fa-solid fa-right-from-bracket"></i> Logout
-      </button>
+      <button class="btn-danger" style="width:100%;padding:11px" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
     </div>
   </div>
 </main>
 
-<script src="/js/core/sound.js"></script>
-<script src="/js/core/api.js"></script>
-<script src="/js/core/utils.js"></script>
-<script src="/js/profile.js"></script>
+<script src="/js/core/sound.js?v=8"></script>
+<script src="/js/core/api.js?v=8"></script>
+<script src="/js/core/utils.js?v=8"></script>
+<script src="/js/profile.js?v=8"></script>
 </body>
 </html>
