@@ -2,21 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
+<script>try{localStorage.setItem('alif_ver','v9');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050d1a">
-<title>Admin — ALIF STORE</title>
+<title>Admin — ALIF.STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=8">
-<link rel="stylesheet" href="/css/base.css?v=8">
-<link rel="stylesheet" href="/css/components.css?v=8">
+<link rel="stylesheet" href="/css/variables.css?v=9">
+<link rel="stylesheet" href="/css/base.css?v=9">
+<link rel="stylesheet" href="/css/components.css?v=9">
 <style>
-body { padding:0 !important; background:#050d1a; color:#e8f1ff; }
+body { padding:0 !important; background:#040a16; color:#e8f1ff; }
 .ent-shell { display:grid; grid-template-columns:230px minmax(0,1fr); gap:14px; padding:14px; max-width:1400px; margin:0 auto; }
 @media (max-width:900px){ .ent-shell{ grid-template-columns:1fr; padding:10px; } }
-.ent-side { position:sticky; top:14px; align-self:start; max-height:calc(100vh - 28px); overflow-y:auto; background:linear-gradient(180deg, rgba(13,34,64,.94), rgba(7,20,40,.96)); border:1px solid rgba(96,165,250,.22); border-radius:20px; padding:14px 10px; scrollbar-width:none; }
+.ent-side { position:sticky; top:14px; align-self:start; max-height:calc(100vh - 28px); overflow-y:auto; background:linear-gradient(180deg, rgba(10,24,46,.95), rgba(5,12,26,.97)); border:1px solid rgba(96,165,250,.18); border-radius:20px; padding:14px 10px; scrollbar-width:none; }
 .ent-side::-webkit-scrollbar { display:none; }
 @media (max-width:900px){ .ent-side{ position:fixed; inset:0 auto 0 0; width:250px; z-index:120; border-radius:0 20px 20px 0; transform:translateX(-105%); transition:transform .25s; } .ent-side.open{ transform:none; } }
 .ent-backdrop { position:fixed; inset:0; background:rgba(2,6,14,.66); z-index:110; opacity:0; pointer-events:none; transition:.2s; }
@@ -31,52 +31,52 @@ body { padding:0 !important; background:#050d1a; color:#e8f1ff; }
 .ent-item:hover { color:#fff; background:rgba(56,189,248,.08); }
 .ent-item.active { color:#fff; background:linear-gradient(90deg, rgba(56,189,248,.22), rgba(99,102,241,.2)); border-color:rgba(96,165,250,.4); }
 .ent-main { min-width:0; }
-.ent-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; position:sticky; top:10px; z-index:60; background:rgba(7,18,36,.78); backdrop-filter:blur(14px); border:1px solid rgba(96,165,250,.18); border-radius:15px; padding:9px 11px; }
-.ent-ico { width:36px; height:36px; border-radius:11px; display:inline-grid; place-items:center; background:rgba(14,33,60,.8); border:1px solid rgba(96,165,250,.22); color:#cbd5e1; cursor:pointer; }
+.ent-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; position:sticky; top:10px; z-index:60; background:rgba(6,14,30,.8); backdrop-filter:blur(14px); border:1px solid rgba(96,165,250,.16); border-radius:15px; padding:9px 11px; }
+.ent-ico { width:36px; height:36px; border-radius:11px; display:inline-grid; place-items:center; background:rgba(12,28,52,.8); border:1px solid rgba(96,165,250,.2); color:#cbd5e1; cursor:pointer; }
 .ent-head { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
 .ent-crumb { font-size:10px; color:#64748b; }
 .ent-h1 { font-size:19px; font-weight:900; }
 .ent-filters { display:flex; gap:6px; flex-wrap:wrap; }
-.ent-pill { padding:6px 12px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(14,33,60,.7); border:1px solid rgba(96,165,250,.2); color:#94a3b8; cursor:pointer; }
+.ent-pill { padding:6px 12px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(12,28,52,.7); border:1px solid rgba(96,165,250,.2); color:#94a3b8; cursor:pointer; }
 .ent-pill.active { background:linear-gradient(90deg,#38bdf8,#3b82f6); color:#fff; border-color:transparent; }
-.ent-card { background:linear-gradient(180deg, rgba(14,34,62,.78), rgba(8,20,40,.9)); border:1px solid rgba(96,165,250,.18); border-radius:16px; padding:14px; margin-bottom:14px; }
+.ent-card { background:linear-gradient(180deg, rgba(12,28,54,.78), rgba(6,14,30,.92)); border:1px solid rgba(96,165,250,.16); border-radius:16px; padding:14px; margin-bottom:14px; }
 .ent-card-title { font-size:12px; font-weight:800; color:#cbd5e1; margin-bottom:10px; }
 .ent-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
 @media (min-width:700px){ .ent-kpis{ grid-template-columns:repeat(4,1fr); } }
-.ent-kpi { background:linear-gradient(180deg, rgba(14,34,62,.82), rgba(8,20,40,.92)); border:1px solid rgba(96,165,250,.18); border-radius:14px; padding:12px 14px; }
+.ent-kpi { background:linear-gradient(180deg, rgba(12,28,54,.82), rgba(6,14,30,.94)); border:1px solid rgba(96,165,250,.16); border-radius:14px; padding:12px 14px; }
 .kpi-lbl { font-size:9px; text-transform:uppercase; letter-spacing:.7px; color:#64748b; font-weight:800; }
 .kpi-val { font-size:21px; font-weight:900; margin-top:4px; }
-.ent-tbl-wrap { overflow-x:auto; border:1px solid rgba(96,165,250,.14); border-radius:13px; }
+.ent-tbl-wrap { overflow-x:auto; border:1px solid rgba(96,165,250,.12); border-radius:13px; }
 .ent-tbl { width:100%; border-collapse:collapse; font-size:12px; min-width:540px; }
-.ent-tbl th { text-align:left; padding:9px 11px; font-size:9px; text-transform:uppercase; letter-spacing:.7px; color:#64748b; border-bottom:1px solid rgba(96,165,250,.16); white-space:nowrap; background:rgba(8,22,44,.6); }
-.ent-tbl td { padding:10px 11px; border-bottom:1px solid rgba(96,165,250,.08); color:#b9d2f2; vertical-align:middle; }
+.ent-tbl th { text-align:left; padding:9px 11px; font-size:9px; text-transform:uppercase; letter-spacing:.7px; color:#64748b; border-bottom:1px solid rgba(96,165,250,.14); white-space:nowrap; background:rgba(6,18,38,.6); }
+.ent-tbl td { padding:10px 11px; border-bottom:1px solid rgba(96,165,250,.07); color:#b9d2f2; vertical-align:middle; }
 .ent-b { display:inline-flex; padding:3px 9px; border-radius:999px; font-size:10px; font-weight:800; border:1px solid transparent; }
 .ent-b.green { background:rgba(34,197,94,.14); color:#6ee7a0; border-color:rgba(34,197,94,.3); }
 .ent-b.yellow { background:rgba(250,204,21,.12); color:#fde047; border-color:rgba(250,204,21,.3); }
 .ent-b.red { background:rgba(239,68,68,.14); color:#fca5a5; border-color:rgba(239,68,68,.3); }
 .ent-b.blue { background:rgba(56,189,248,.14); color:#7dd3fc; border-color:rgba(56,189,248,.3); }
 .ent-b.gray { background:rgba(148,163,184,.14); color:#cbd5e1; border-color:rgba(148,163,184,.25); }
-.ent-form { background:rgba(8,22,44,.6); border:1px solid rgba(96,165,250,.16); border-radius:15px; padding:14px; margin-bottom:14px; }
+.ent-form { background:rgba(6,18,38,.6); border:1px solid rgba(96,165,250,.14); border-radius:15px; padding:14px; margin-bottom:14px; }
 .ent-form h3 { font-size:12.5px; font-weight:800; margin-bottom:10px; }
-.ent-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(96,165,250,.1); }
+.ent-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(96,165,250,.08); }
 .ent-row:last-child { border-bottom:0; }
 .ent-row-main { flex:1; min-width:0; }
 .ent-row-title { font-size:12px; font-weight:800; color:#e8f1ff; }
 .ent-row-sub { font-size:10px; color:#64748b; }
 .ent-empty { text-align:center; padding:30px 10px; color:#64748b; font-size:12px; }
-.ent-skel { background:linear-gradient(90deg, rgba(14,34,62,.7) 25%, rgba(22,48,86,.8) 37%, rgba(14,34,62,.7) 63%); background-size:840px 100%; animation:sk 1.2s linear infinite; border-radius:12px; }
+.ent-skel { background:linear-gradient(90deg, rgba(12,28,54,.7) 25%, rgba(20,42,76,.8) 37%, rgba(12,28,54,.7) 63%); background-size:840px 100%; animation:sk 1.2s linear infinite; border-radius:12px; }
 @keyframes sk { 0%{background-position:-420px 0} 100%{background-position:420px 0} }
 .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.85); backdrop-filter:blur(8px); z-index:1000; display:none; align-items:center; justify-content:center; padding:16px; }
 .modal-overlay.active { display:flex; }
-.modal-box { background:#0a1d36; border:1px solid rgba(96,165,250,.28); border-radius:20px; width:100%; max-width:540px; padding:20px; position:relative; max-height:92vh; overflow-y:auto; color:#e8f1ff; }
+.modal-box { background:#071a30; border:1px solid rgba(96,165,250,.26); border-radius:20px; width:100%; max-width:540px; padding:20px; position:relative; max-height:92vh; overflow-y:auto; color:#e8f1ff; }
 .modal-close { position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; background:rgba(148,163,184,.15); color:#cbd5e1; border:0; cursor:pointer; }
-.input-box { width:100%; padding:11px 13px; background:#0c1f3a; border:1px solid rgba(96,165,250,.3); border-radius:11px; color:#e8f1ff; font-size:13px; outline:none; margin-bottom:10px; }
+.input-box { width:100%; padding:11px 13px; background:#0a1c34; border:1px solid rgba(96,165,250,.28); border-radius:11px; color:#e8f1ff; font-size:13px; outline:none; margin-bottom:10px; }
 .form-row { margin-bottom:12px; }
 .form-label { display:block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:#94a3b8; margin-bottom:5px; }
 .ent-check { display:flex; align-items:center; gap:7px; font-size:12px; cursor:pointer; }
 .ent-check input { width:auto; margin:0; accent-color:#38bdf8; }
 .btn-primary { background:linear-gradient(135deg,#38bdf8,#3b82f6 55%,#8b5cf6); color:#fff; border:0; border-radius:11px; font-weight:800; font-size:12.5px; padding:10px 16px; cursor:pointer; }
-.btn-ghost { background:rgba(148,163,184,.08); color:#e8f1ff; border:1px solid rgba(96,165,250,.3); border-radius:11px; font-weight:700; font-size:12px; padding:10px 14px; cursor:pointer; }
+.btn-ghost { background:rgba(148,163,184,.08); color:#e8f1ff; border:1px solid rgba(96,165,250,.28); border-radius:11px; font-weight:700; font-size:12px; padding:10px 14px; cursor:pointer; }
 .btn-danger { background:#ef4444; color:#fff; border:0; border-radius:10px; font-weight:700; font-size:12px; padding:8px 12px; cursor:pointer; }
 .btn-ok { background:#16a34a; color:#fff; border:0; border-radius:10px; font-weight:700; font-size:12px; padding:8px 12px; cursor:pointer; }
 </style>
@@ -87,14 +87,13 @@ body { padding:0 !important; background:#050d1a; color:#e8f1ff; }
   <aside class="ent-side" id="entSide">
     <div class="ent-brand">
       <div class="ent-brand-tile">A</div>
-      <div><div class="ent-brand-name">ALIFSTORE</div><div class="ent-brand-sub">Admin Panel</div></div>
+      <div><div class="ent-brand-name">ALIF.STORE</div><div class="ent-brand-sub">Admin Panel</div></div>
     </div>
     <div class="ent-grp">Overview</div>
     <div class="ent-item active" data-sec="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
     <div class="ent-grp">Catalog</div>
-  <div class="ent-item" data-sec="games"><i class="fa-solid fa-gamepad"></i> Games</div>
-<div class="ent-item" data-sec="products"><i class="fa-solid fa-box"></i> Products</div>
-    <div class="ent-item" data-sec="categories"><i class="fa-solid fa-folder"></i> Categories</div>
+    <div class="ent-item" data-sec="games"><i class="fa-solid fa-gamepad"></i> Games</div>
+    <div class="ent-item" data-sec="products"><i class="fa-solid fa-box"></i> Products</div>
     <div class="ent-item" data-sec="brands"><i class="fa-solid fa-star"></i> Brands</div>
     <div class="ent-item" data-sec="videos"><i class="fa-solid fa-video"></i> Videos</div>
     <div class="ent-item" data-sec="inventory"><i class="fa-solid fa-key"></i> Inventory</div>
@@ -123,14 +122,14 @@ body { padding:0 !important; background:#050d1a; color:#e8f1ff; }
     <div class="ent-item" data-sec="backups"><i class="fa-solid fa-database"></i> Backups</div>
     <div class="ent-item" data-sec="reports"><i class="fa-solid fa-file-csv"></i> Reports</div>
     <div class="ent-item" data-sec="settings"><i class="fa-solid fa-gear"></i> Settings</div>
-    <div style="padding:12px 10px;font-size:10px;color:#475569">v8 · admin core</div>
+    <div style="padding:12px 10px;font-size:10px;color:#475569">v9 · admin core</div>
   </aside>
   <div class="ent-backdrop" id="entBackdrop" onclick="ADM.toggleSide()"></div>
 
   <main class="ent-main">
     <header class="ent-top">
       <button class="ent-ico" onclick="ADM.toggleSide()"><i class="fa-solid fa-bars"></i></button>
-      <div style="flex:1;display:flex;align-items:center;gap:8px;background:rgba(10,26,50,.9);border:1px solid rgba(96,165,250,.22);border-radius:999px;padding:8px 14px">
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:rgba(8,22,44,.9);border:1px solid rgba(96,165,250,.2);border-radius:999px;padding:8px 14px">
         <i class="fa-solid fa-magnifying-glass" style="font-size:12px;color:#64748b"></i>
         <input placeholder="Search anything..." style="flex:1;background:none;border:0;outline:0;color:#e8f1ff;font-size:12.5px">
       </div>
@@ -165,15 +164,15 @@ body { padding:0 !important; background:#050d1a; color:#e8f1ff; }
   </div>
 </div>
 
-<script src="/js/core/sound.js?v=8"></script>
-<script src="/js/core/api.js?v=8"></script>
-<script src="/js/core/utils.js?v=8"></script>
-<script src="/js/admin/core.js?v=8"></script>
-<script src="/js/admin/dashboard.js?v=8"></script>
-<script src="/js/admin/catalog.js?v=8"></script>
-<script src="/js/admin/sales.js?v=8"></script>
-<script src="/js/admin/users.js?v=8"></script>
-<script src="/js/admin/content.js?v=8"></script>
-<script src="/js/admin/system.js?v=8"></script>
+<script src="/js/core/sound.js?v=9"></script>
+<script src="/js/core/api.js?v=9"></script>
+<script src="/js/core/utils.js?v=9"></script>
+<script src="/js/admin/core.js?v=9"></script>
+<script src="/js/admin/dashboard.js?v=9"></script>
+<script src="/js/admin/catalog.js?v=9"></script>
+<script src="/js/admin/sales.js?v=9"></script>
+<script src="/js/admin/users.js?v=9"></script>
+<script src="/js/admin/content.js?v=9"></script>
+<script src="/js/admin/system.js?v=9"></script>
 </body>
 </html>
