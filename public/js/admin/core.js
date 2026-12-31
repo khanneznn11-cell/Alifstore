@@ -47,6 +47,7 @@
     return '<span class="ent-b ' + (m[st] || 'gray') + '">' + esc(st || '—') + '</span>';
   };
 
+  // ---- edit modal (photo/video picker; 'icon' ab sirf text — image tabhi jab type='image' ho ya img/cover/logo) ----
   A.openEdit = function (opts) {
     A.state.form = opts;
     if (el('editTitle')) el('editTitle').textContent = opts.title || 'Edit';
@@ -57,7 +58,7 @@
       if (f.type === 'checkbox') {
         return '<div class="form-row"><label class="ent-check"><input type="checkbox" name="' + name + '" ' + (val ? 'checked' : '') + '> ' + esc(f.label) + '</label></div>';
       }
-      const isImage = f.type === 'image' || /icon|cover|img|logo|image|thumbnail|photo/i.test(name);
+      const isImage = f.type === 'image' || /(img|image|cover|logo|thumb|banner|avatar|photo)/i.test(name);
       const isVideo = f.type === 'video' || /video/i.test(name);
       if (isImage || isVideo) {
         return '<div class="form-row"><label class="form-label">' + esc(f.label) + '</label>' +
@@ -68,7 +69,7 @@
       let inner;
       if (f.type === 'textarea') inner = '<textarea name="' + name + '" class="input-box" style="min-height:60px">' + esc(val) + '</textarea>';
       else if (f.type === 'select') inner = '<select name="' + name + '" class="input-box">' + (f.options || []).map(o => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(val) ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select>';
-      else inner = '<input type="' + (f.type || 'text') + '" name="' + name + '" class="input-box" value="' + esc(val) + '">';
+      else inner = '<input type="' + (f.type || 'text') + '" name="' + name + '" class="input-box" value="' + esc(val) + '" placeholder="' + esc(f.placeholder || '') + '">';
       return '<div class="form-row"><label class="form-label">' + esc(f.label) + '</label>' + inner + '</div>';
     }).join('');
     A.openM('editModal');
