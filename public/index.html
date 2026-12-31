@@ -2,112 +2,125 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
+<script>try{localStorage.setItem('alif_ver','v9');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#07102e">
+<meta name="theme-color" content="#04081a">
 <title>ALIF.STORE — Premium Digital Marketplace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=8">
-<link rel="stylesheet" href="/css/base.css?v=8">
-<link rel="stylesheet" href="/css/layout.css?v=8">
-<link rel="stylesheet" href="/css/components.css?v=8">
-<link rel="stylesheet" href="/css/animations.css?v=8">
-<link rel="stylesheet" href="/css/responsive.css?v=8">
-<link rel="stylesheet" href="/css/xmas.css?v=8">
+<link rel="stylesheet" href="/css/variables.css?v=9">
+<link rel="stylesheet" href="/css/base.css?v=9">
+<link rel="stylesheet" href="/css/layout.css?v=9">
+<link rel="stylesheet" href="/css/components.css?v=9">
+<link rel="stylesheet" href="/css/animations.css?v=9">
+<link rel="stylesheet" href="/css/responsive.css?v=9">
+<link rel="stylesheet" href="/css/xmas.css?v=9">
 <style>
-html { background:#050d1a; }
+html { background:#04081a; }
 body { background:transparent !important; padding-left:0 !important; padding-bottom:96px !important; padding-top:0 !important; }
 .reveal { opacity:1 !important; transform:none !important; }
 .site-header { margin-bottom:0 !important; }
-.marquee-container { margin-bottom:0 !important; }
-@media (max-width:899px){
-  .sidebar { transform:translateX(-105%) !important; }
-  .sidebar.open { transform:none !important; }
-}
+.marquee-container { margin-bottom:0 !important; background:linear-gradient(90deg,#0b1f17,#12261c 30%,#1c1420 55%,#2a1016 80%,#0b1f17) !important; border-bottom:1px solid rgba(96,165,250,.14); box-shadow:none !important; }
+.marquee-container span { color:#cbd5e1 !important; }
+@media (max-width:899px){ .sidebar { transform:translateX(-105%) !important; } .sidebar.open { transform:none !important; } }
 
-/* 3D CHRISTMAS SCENE BG */
-#xmasBg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
-  background:linear-gradient(180deg,#060c28 0%,#0b1240 42%,#1c1148 100%); }
-#xmasBg .aurora { position:absolute; inset:-30%;
-  background:radial-gradient(closest-side, rgba(56,189,248,.28), transparent 70%),
-             radial-gradient(closest-side, rgba(168,85,247,.32), transparent 72%),
-             radial-gradient(closest-side, rgba(236,72,153,.22), transparent 75%);
-  background-size:60% 60%,55% 55%,65% 65%;
-  background-repeat:no-repeat; background-position:20% 20%,80% 30%,50% 80%;
-  filter:blur(20px); animation:auroraMove 18s ease-in-out infinite alternate; }
-@keyframes auroraMove { 0%{ transform:translate3d(-2%,-1%,0) scale(1); } 100%{ transform:translate3d(2%,2%,0) scale(1.08); } }
-#xmasBg .stars { position:absolute; inset:0; opacity:.8;
-  background-image:radial-gradient(1.5px 1.5px at 10% 15%,#fff,transparent),radial-gradient(2px 2px at 25% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 10%,#fff,transparent),radial-gradient(2px 2px at 65% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 80% 12%,#fff,transparent),radial-gradient(2px 2px at 90% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 15% 55%,#fff,transparent),radial-gradient(2px 2px at 55% 50%,#fff,transparent);
-  animation:twinkle 4s ease-in-out infinite alternate; }
-@keyframes twinkle { from{opacity:.35} to{opacity:.9} }
-#xmasBg .moon { position:absolute; top:7%; right:12%; width:76px; height:76px; border-radius:50%;
-  background:radial-gradient(circle at 35% 35%, #fffbe6, #fde68a 55%, #f59e0b 100%);
-  box-shadow:0 0 40px rgba(253,230,138,.65),0 0 100px rgba(253,230,138,.35); animation:moonGlow 6s ease-in-out infinite alternate; }
-@keyframes moonGlow { from{ box-shadow:0 0 30px rgba(253,230,138,.5),0 0 80px rgba(253,230,138,.25);} to{ box-shadow:0 0 55px rgba(253,230,138,.85),0 0 130px rgba(253,230,138,.45);} }
-#xmasBg .mtn { position:absolute; bottom:0; left:-6%; width:112%; height:62%; }
-#xmasBg .mtn svg { width:100%; height:100%; display:block; }
-#xmasBg .mtn1 { opacity:.55; animation:panSlow 30s ease-in-out infinite alternate; }
-#xmasBg .mtn2 { opacity:.8; animation:panSlow 22s ease-in-out infinite alternate-reverse; }
-#xmasBg .mtn3 { opacity:1; animation:panSlow 16s ease-in-out infinite alternate; }
-@keyframes panSlow { 0%{transform:translate3d(-2%,0,0)} 100%{transform:translate3d(2%,0,0)} }
-#xmasBg .village { position:absolute; bottom:6%; left:0; width:100%; height:30%; opacity:.95; }
-#xmasBg .village svg { width:100%; height:100%; display:block; }
-#xmasBg .snow { position:absolute; inset:-12%; opacity:.75;
-  background-image:radial-gradient(2px 2px at 6% 12%,#fff,transparent),radial-gradient(2px 2px at 18% 35%,#fff,transparent),radial-gradient(3px 3px at 30% 8%,#fff,transparent),radial-gradient(2px 2px at 42% 55%,#fff,transparent),radial-gradient(2px 2px at 55% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 68% 70%,#fff,transparent),radial-gradient(2px 2px at 78% 38%,#fff,transparent),radial-gradient(2px 2px at 90% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 25% 85%,#fff,transparent),radial-gradient(2px 2px at 60% 90%,#fff,transparent);
-  animation:snowFall 10s linear infinite; }
-@keyframes snowFall { 0%{transform:translateY(-40px)} 100%{transform:translateY(60px)} }
-#xmasBg .sleigh { position:absolute; top:15%; left:-140px; width:120px; height:64px; animation:sleighFly 24s linear infinite; filter:drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
-@keyframes sleighFly { 0%{transform:translateX(0) translateY(0)} 45%{transform:translateX(48vw) translateY(-12px)} 55%{transform:translateX(56vw) translateY(0)} 100%{transform:translateX(calc(100vw + 180px)) translateY(-6px)} }
-#xmasBg .veil { position:absolute; inset:0; background:radial-gradient(900px 500px at 50% 18%, rgba(4,8,24,.12), rgba(4,8,24,.62) 78%); }
+#xmasBg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:#04081a; }
+#xmasBg .sky { position:absolute; inset:0; background:linear-gradient(180deg,#02040f 0%,#060a24 30%,#150f38 55%,#2a1848 72%,#3c1d44 85%,#4a2236 96%,#1a0f1e 100%); }
+#xmasBg .stars { position:absolute; inset:0; opacity:.55; background-image:radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 28%,#fff,transparent),radial-gradient(1px 1px at 38% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 22%,#fff,transparent),radial-gradient(1px 1px at 70% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 84% 26%,#fff,transparent),radial-gradient(1px 1px at 92% 44%,#fff,transparent),radial-gradient(1px 1px at 14% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 46% 40%,#fff,transparent),radial-gradient(1px 1px at 64% 46%,#fff,transparent); animation:twinkle 5s ease-in-out infinite alternate; }
+@keyframes twinkle { from{opacity:.3} to{opacity:.7} }
+#xmasBg .moon { position:absolute; top:8%; right:13%; width:64px; height:64px; border-radius:50%; background:radial-gradient(circle at 36% 36%, #fff7d6, #e8cf7a 55%, #a8842e 100%); box-shadow:0 0 34px rgba(232,207,122,.42),0 0 90px rgba(232,207,122,.18); animation:moonGlow 7s ease-in-out infinite alternate; }
+@keyframes moonGlow { from{ box-shadow:0 0 26px rgba(232,207,122,.35),0 0 70px rgba(232,207,122,.14);} to{ box-shadow:0 0 44px rgba(232,207,122,.55),0 0 110px rgba(232,207,122,.22);} }
+#xmasBg .aurora { position:absolute; inset:-20%; opacity:.22; filter:blur(24px); background:radial-gradient(closest-side, rgba(56,189,248,.55), transparent 70%),radial-gradient(closest-side, rgba(168,85,247,.5), transparent 72%),radial-gradient(closest-side, rgba(236,72,153,.3), transparent 75%); background-size:58% 55%,52% 50%,60% 60%; background-repeat:no-repeat; background-position:18% 20%,82% 30%,50% 78%; animation:auroraMove 20s ease-in-out infinite alternate; }
+@keyframes auroraMove { 0%{ transform:translate3d(-2%,-1%,0) scale(1); } 100%{ transform:translate3d(2%,2%,0) scale(1.07); } }
 
-/* GAME CASCADE */
+#xmasBg .layer { position:absolute; inset:0; }
+#xmasBg .plx { position:absolute; inset:0; will-change:transform; }
+#xmasBg .layer svg { position:absolute; display:block; }
+#xmasBg .far { filter:blur(3px) brightness(.55) saturate(.75); opacity:.95; }
+#xmasBg .far svg { bottom:0; left:-6%; width:112%; height:56%; }
+#xmasBg .mid { filter:blur(.7px); }
+#xmasBg .mid svg { bottom:0; left:0; width:100%; height:34%; }
+#xmasBg .near svg { bottom:-2%; left:0; width:100%; height:52%; }
+#xmasBg .fg { filter:blur(4px); opacity:.85; }
+#xmasBg .fg .bokeh { position:absolute; inset:0; background-image:radial-gradient(10px 10px at 12% 22%, rgba(255,255,255,.20), transparent 70%),radial-gradient(14px 14px at 30% 70%, rgba(160,220,255,.16), transparent 70%),radial-gradient(9px 9px at 78% 32%, rgba(255,220,180,.16), transparent 70%),radial-gradient(12px 12px at 90% 78%, rgba(255,255,255,.14), transparent 70%),radial-gradient(8px 8px at 52% 16%, rgba(160,220,255,.14), transparent 70%); }
+#xmasBg .fg svg.branch { position:absolute; width:300px; height:200px; opacity:.9; }
+#xmasBg .fg svg.branch.l { top:-40px; left:-70px; transform:rotate(14deg); }
+#xmasBg .fg svg.branch.r { top:-50px; right:-80px; transform:scaleX(-1) rotate(16deg); }
+
+#xmasBg .snow { position:absolute; inset:-12%; pointer-events:none; }
+#xmasBg .snow.back { opacity:.42; animation:snowFall 16s linear infinite; background-image:radial-gradient(1px 1px at 6% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 18% 32%,#fff,transparent),radial-gradient(1px 1px at 30% 6%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 44%,#fff,transparent),radial-gradient(1px 1px at 56% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 68% 60%,#fff,transparent),radial-gradient(1px 1px at 80% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 52%,#fff,transparent),radial-gradient(1px 1px at 24% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 84%,#fff,transparent); }
+#xmasBg .snow.front { opacity:.75; filter:blur(2px); animation:snowFall 7s linear infinite; background-image:radial-gradient(4px 4px at 10% 18%,#fff,transparent),radial-gradient(5px 5px at 34% 52%,rgba(255,255,255,.9),transparent),radial-gradient(4px 4px at 58% 12%,#fff,transparent),radial-gradient(5px 5px at 76% 66%,rgba(255,255,255,.85),transparent),radial-gradient(4px 4px at 90% 28%,#fff,transparent),radial-gradient(3px 3px at 22% 82%,#fff,transparent),radial-gradient(4px 4px at 66% 90%,#fff,transparent); }
+@keyframes snowFall { 0%{transform:translateY(-46px)} 100%{transform:translateY(66px)} }
+
+#xmasBg .sleigh { position:absolute; top:16%; left:-150px; width:110px; height:58px; opacity:.8; filter:blur(.8px) drop-shadow(0 5px 10px rgba(0,0,0,.5)); animation:sleighFly 28s linear infinite; }
+@keyframes sleighFly { 0%{transform:translateX(0) translateY(0)} 45%{transform:translateX(46vw) translateY(-10px)} 55%{transform:translateX(54vw) translateY(0)} 100%{transform:translateX(calc(100vw + 190px)) translateY(-6px)} }
+
+#xmasBg .veil { position:absolute; inset:0; background:radial-gradient(1000px 620px at 50% 26%, rgba(4,8,24,.10), rgba(2,5,14,.62) 72%, rgba(1,3,10,.86) 100%); }
+
+.gaming-hero { position:relative; margin:0 !important; padding:0 !important; width:100%; border-radius:0 !important; border:0 !important; border-bottom:1px solid rgba(96,165,250,.16); min-height: clamp(560px, 88vh, 880px); display:flex; align-items:center; background:linear-gradient(180deg, rgba(2,5,14,.30) 0%, rgba(2,5,14,.55) 55%, rgba(2,5,14,.82) 100%); box-shadow: inset 0 0 160px rgba(1,3,10,.8); overflow:hidden; }
+.gaming-hero::before, .gaming-hero::after { display:none; }
+.hero-inner { width:100%; max-width:1100px; margin:0 auto; padding:64px 20px 56px; position:relative; z-index:2; }
+.g-hero-badge { position:relative; z-index:1; display:inline-flex; align-items:center; gap:6px; padding:6px 13px; border-radius:999px; background:rgba(10,14,34,.72); border:1px solid rgba(236,72,153,.38); color:#f3b6d3; font-size:10px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; margin-bottom:14px; backdrop-filter:blur(6px); }
+.g-hero-badge i { color:#f472b6; }
+.g-hero-title { position:relative; z-index:1; font-size: clamp(30px, 7.2vw, 58px); font-weight:900; line-height:1.03; letter-spacing:-.028em; color:#f6f8ff; margin-bottom:14px; text-shadow:0 4px 30px rgba(0,0,0,.75); }
+.g-hero-title .pink-grad { background:linear-gradient(90deg,#f472b6,#c084fc 55%,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.g-hero-desc { position:relative; z-index:1; font-size:13.5px; color:#a9b7cf; max-width:480px; margin-bottom:22px; line-height:1.65; }
+.g-stars-row { position:relative; z-index:1; display:flex; align-items:center; gap:10px; margin-top:22px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); flex-wrap:wrap; }
+.g-avatars { display:flex; }
+.g-avatars span { width:28px; height:28px; border-radius:50%; border:2px solid #060a1e; margin-left:-9px; display:grid; place-items:center; font-size:10px; font-weight:900; background:linear-gradient(135deg,#4c2a86,#8a2e63); color:#fff; }
+.g-avatars span:first-child { margin-left:0; }
+.g-trust-text { font-size:11px; color:#94a3b8; font-weight:700; }
+.g-trust-text b { color:#eab308; font-size:13px; }
+.gaming-hero .btn-primary { background:linear-gradient(135deg,#2563eb,#4f46e5 60%,#6d28d9); box-shadow:0 8px 26px rgba(37,99,235,.22), inset 0 1px 0 rgba(255,255,255,.14); }
+.gaming-hero .btn-ghost { background:rgba(10,16,36,.6); border:1px solid rgba(96,165,250,.25); color:#dbe6f7; backdrop-filter:blur(6px); }
+
+.g-promo-banner { margin:0 0 16px !important; border-radius:0 !important; background:linear-gradient(120deg,#170a30 0%,#0b1028 55%,#070b1c 100%) !important; border-left:0; border-right:0; border-top:0; box-shadow:none !important; }
+.g-promo-banner::after { opacity:.6; }
+.g-promo-btn { background:linear-gradient(90deg,#b8337a,#6d3ad1); box-shadow:0 6px 18px rgba(184,51,122,.25); }
+.bento-kpis { padding:14px 12px 16px !important; }
+.bento-kpi { background:linear-gradient(180deg, rgba(10,16,38,.86), rgba(4,8,22,.95)); border:1px solid rgba(96,165,250,.14); box-shadow:0 10px 26px rgba(0,0,0,.45); }
+.bento-kpi::after { opacity:.4; }
+.g-testimonial { margin:0 0 18px !important; border-radius:0 !important; border-left:0; border-right:0; background:linear-gradient(160deg, rgba(16,14,44,.86), rgba(4,8,22,.96)); box-shadow:none; }
+.feature-card { background:rgba(10,16,38,.72); border-color:rgba(96,165,250,.14); }
+.section { max-width:1100px; margin-left:auto; margin-right:auto; padding-left:12px; padding-right:12px; }
+.game-tile { min-height:180px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.game-tile:hover { box-shadow: inset 0 0 0 1px rgba(96,165,250,.45), 0 14px 34px rgba(0,0,0,.5); }
+
 #xmasShowcase { position:relative; margin:2px 0 8px; padding:10px 0 4px; text-align:center; }
-#xmasShowcase .sc-head { font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:#7dd3fc; font-weight:800; margin-bottom:2px; }
-#xmasShowcase .sc-title { font-size:clamp(20px,5.4vw,30px); font-weight:900; color:#fff; margin-bottom:3px; text-shadow:0 2px 16px rgba(0,0,0,.6); }
+#xmasShowcase .sc-head { font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:#5b8fd1; font-weight:800; margin-bottom:2px; }
+#xmasShowcase .sc-title { font-size:clamp(20px,5.4vw,30px); font-weight:900; color:#eef4ff; margin-bottom:3px; text-shadow:0 2px 16px rgba(0,0,0,.7); }
 #xmasShowcase .sc-title span { background:linear-gradient(90deg,#f472b6,#c084fc,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
-#xmasShowcase .sc-sub { font-size:11px; color:#94a3b8; margin-bottom:6px; }
+#xmasShowcase .sc-sub { font-size:11px; color:#7f8ca6; margin-bottom:6px; }
 .cascade-stage { position:relative; height:238px; perspective:920px; overflow:hidden; touch-action:pan-y; cursor:grab; }
 .cascade-stage:active { cursor:grabbing; }
 .cascade-ring { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
-.cascade-card { position:absolute; width:120px; height:154px; margin-left:-60px; margin-top:-77px; border-radius:18px;
-  overflow:hidden; background:#0b1730; border:1px solid rgba(96,165,250,.4); box-shadow:0 16px 38px rgba(0,0,0,.65);
-  will-change:transform,opacity; user-select:none; -webkit-user-drag:none; backface-visibility:hidden; }
+.cascade-card { position:absolute; width:120px; height:154px; margin-left:-60px; margin-top:-77px; border-radius:18px; overflow:hidden; background:#070d20; border:1px solid rgba(96,165,250,.32); box-shadow:0 18px 40px rgba(0,0,0,.75); will-change:transform,opacity; user-select:none; -webkit-user-drag:none; backface-visibility:hidden; }
 .cascade-card img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
-.cascade-card .cc-name { position:absolute; left:0; right:0; bottom:0; padding:20px 8px 7px; font-size:10.5px; font-weight:800; color:#fff;
-  background:linear-gradient(to top,rgba(3,6,15,.96),transparent); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cascade-card .cc-buy { position:absolute; top:8px; right:8px; padding:3px 8px; border-radius:999px; font-size:8.5px; font-weight:900;
-  background:linear-gradient(90deg,#ec4899,#8b5cf6); color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.45); }
-.cascade-hint { font-size:10px; color:#94a3b8; margin-top:2px; }
-.cascade-arrow { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%;
-  background:rgba(10,20,40,.8); border:1px solid rgba(96,165,250,.4); color:#e2e8f0; display:grid; place-items:center; z-index:5; cursor:pointer; font-size:20px; line-height:1; }
+.cascade-card .cc-name { position:absolute; left:0; right:0; bottom:0; padding:20px 8px 7px; font-size:10.5px; font-weight:800; color:#fff; background:linear-gradient(to top,rgba(2,4,10,.97),transparent); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cascade-card .cc-buy { position:absolute; top:8px; right:8px; padding:3px 8px; border-radius:999px; font-size:8.5px; font-weight:900; background:linear-gradient(90deg,#b8337a,#6d3ad1); color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.5); }
+.cascade-hint { font-size:10px; color:#64748b; margin-top:2px; }
+.cascade-arrow { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:rgba(8,14,30,.85); border:1px solid rgba(96,165,250,.32); color:#cbd5e1; display:grid; place-items:center; z-index:5; cursor:pointer; font-size:20px; line-height:1; }
 .cascade-arrow.prev { left:8px; } .cascade-arrow.next { right:8px; }
 @media (max-width:380px){ .cascade-card{width:102px;height:134px;margin-left:-51px;margin-top:-67px} .cascade-stage{height:214px} }
-
-.gaming-hero { margin:0 0 12px !important; }
-.bento-kpis { padding:0 12px 12px !important; }
-.section { max-width:1100px; margin-left:auto; margin-right:auto; padding-left:12px; padding-right:12px; }
-.game-tile { min-height:180px; }
-</style>
-</head>
-<body class="page-enter xmas-snow" data-xmas="on">
+                                               </style>
+                  </head>
+<body class="page-enter" data-xmas="on">
 
 <div class="xmas-ride-track" aria-hidden="true">
   <svg class="xmas-rider" viewBox="0 0 130 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M18 36 Q28 24 50 26 Q68 27 86 30 Q98 26 108 32 L112 38 L102 39 L96 46 L90 38 L50 41 L44 48 L38 41 L26 41 L22 48 L16 39 Z" fill="#8b5a2b"/>
-    <path d="M90 28 Q104 22 112 28 L108 33 Q98 30 88 33 Z" fill="#5c3415"/>
-    <path d="M24 28 Q14 30 12 38 Q18 40 24 36" fill="#3f240e"/>
-    <path d="M46 26 Q58 24 70 27 L68 32 Q56 30 46 31 Z" fill="#b91c1c"/>
-    <path d="M48 20 Q56 8 68 12 L76 24 L60 28 L46 26 Z" fill="#dc2626"/>
-    <path d="M52 24 L72 24 L70 29 L50 28 Z" fill="#111827"/>
-    <circle cx="38" cy="22" r="9" fill="#16a34a"/>
-    <circle cx="36" cy="18" r="3" fill="#fde047" opacity=".85"/>
-    <circle cx="70" cy="14" r="6.5" fill="#fde68a"/>
-    <path d="M64 11 Q70 3 79 9 L76 14 Z" fill="#dc2626"/>
-    <circle cx="79" cy="9" r="2.2" fill="#fff"/>
-    <path d="M67 17 Q72 23 77 17 Q73 19 67 17 Z" fill="#fff"/>
-    <path d="M50 40 L44 47 M90 38 L96 46" stroke="#5c3415" stroke-width="2"/>
+    <path d="M18 36 Q28 24 50 26 Q68 27 86 30 Q98 26 108 32 L112 38 L102 39 L96 46 L90 38 L50 41 L44 48 L38 41 L26 41 L22 48 L16 39 Z" fill="#6b4520"/>
+    <path d="M90 28 Q104 22 112 28 L108 33 Q98 30 88 33 Z" fill="#472a12"/>
+    <path d="M24 28 Q14 30 12 38 Q18 40 24 36" fill="#2e1b0a"/>
+    <path d="M46 26 Q58 24 70 27 L68 32 Q56 30 46 31 Z" fill="#8f1d1d"/>
+    <path d="M48 20 Q56 8 68 12 L76 24 L60 28 L46 26 Z" fill="#b91c1c"/>
+    <path d="M52 24 L72 24 L70 29 L50 28 Z" fill="#0f131c"/>
+    <circle cx="38" cy="22" r="9" fill="#14532d"/>
+    <circle cx="36" cy="18" r="3" fill="#eab308" opacity=".7"/>
+    <circle cx="70" cy="14" r="6.5" fill="#e6d3a3"/>
+    <path d="M64 11 Q70 3 79 9 L76 14 Z" fill="#b91c1c"/>
+    <circle cx="79" cy="9" r="2.2" fill="#f1f5f9"/>
+    <path d="M67 17 Q72 23 77 17 Q73 19 67 17 Z" fill="#f1f5f9"/>
   </svg>
 </div>
 
@@ -130,9 +143,9 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
         <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
         <div id="siteLogoTile" class="brand-tile">A</div>
         <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
-          <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
-          <circle cx="28" cy="9" r="4" fill="#ffffff"/>
+          <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#b91c1c"/>
+          <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#f1f5f9"/>
+          <circle cx="28" cy="9" r="4" fill="#f1f5f9"/>
         </svg>
       </span>
       <span class="brand-name">ALIF.STORE</span>
@@ -153,9 +166,9 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
   <div class="brand" onclick="location.href='/index.html'" style="margin-bottom:18px">
     <span class="brand-logo-wrap"><div class="brand-tile">A</div>
       <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg">
-        <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/>
-        <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/>
-        <circle cx="28" cy="9" r="4" fill="#ffffff"/>
+        <path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#b91c1c"/>
+        <path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#f1f5f9"/>
+        <circle cx="28" cy="9" r="4" fill="#f1f5f9"/>
       </svg></span>
     <span class="brand-name">ALIF.STORE</span>
   </div>
@@ -171,7 +184,7 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
   </nav>
 </aside>
 
-<div id="searchOverlay" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);padding:16px">
+<div id="searchOverlay" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);padding:16px">
   <div class="glass-strong" style="border-radius:20px;padding:12px;max-width:520px;margin:0 auto;display:flex;gap:8px">
     <input id="searchInput" oninput="if(window.renderCheats)renderCheats()" placeholder="Search games or cheats..." class="input-box" style="margin-bottom:0;flex:1">
     <button class="btn-ghost" onclick="closeSearch()">✕</button>
@@ -180,18 +193,20 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
 </div>
 
 <section class="gaming-hero">
-  <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18;z-index:0" alt="">
-  <div class="g-hero-badge"><i class="fa-solid fa-fire"></i> Trusted by 5,000+ Gamers · Christmas Drop</div>
-  <h1 class="g-hero-title" id="heroTitle">Undetected <span class="pink-grad">Cheats</span> For Pro Players</h1>
-  <p class="g-hero-desc" id="heroSub">Instant delivery · Auto key system · 24/7 support · Undetected builds updated daily</p>
-  <div style="position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-bolt"></i> Shop Now</button>
-    <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-gamepad"></i> Explore Games</button>
-    <a id="heroTelegram" href="https://t.me/alifstore" target="_blank" class="btn-ghost"><i class="fa-brands fa-telegram"></i> Telegram</a>
-  </div>
-  <div class="g-stars-row">
-    <div class="g-avatars"><span>A</span><span>M</span><span>R</span><span>K</span><span>+</span></div>
-    <div class="g-trust-text"><b>★ 150,000+</b> Happy Customers · Instant delivery</div>
+  <div class="hero-inner">
+    <img id="heroImg" src="" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.14;z-index:0;border-radius:0" alt="">
+    <div class="g-hero-badge"><i class="fa-solid fa-fire"></i> Trusted by 5,000+ Gamers · Christmas Drop</div>
+    <h1 class="g-hero-title" id="heroTitle">Undetected <span class="pink-grad">Cheats</span> For Pro Players</h1>
+    <p class="g-hero-desc" id="heroSub">Instant delivery · Auto key system · 24/7 support · Undetected builds updated daily</p>
+    <div style="position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-primary btn-shine" onclick="document.getElementById('cheatsSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-bolt"></i> Shop Now</button>
+      <button class="btn-ghost" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-gamepad"></i> Explore Games</button>
+      <a id="heroTelegram" href="https://t.me/alifstore" target="_blank" class="btn-ghost"><i class="fa-brands fa-telegram"></i> Telegram</a>
+    </div>
+    <div class="g-stars-row">
+      <div class="g-avatars"><span>A</span><span>M</span><span>R</span><span>K</span><span>+</span></div>
+      <div class="g-trust-text"><b>★ 150,000+</b> Happy Customers · Instant delivery</div>
+    </div>
   </div>
 </section>
 
@@ -203,13 +218,13 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
   </div>
   <a href="#cheatsSection" class="g-promo-btn">Get Key →</a>
 </div>
-
-<section class="bento-kpis">
-  <div class="bento-kpi"><div class="lbl">Games</div><div class="val" id="statGames" style="color:var(--accent)">0</div></div>
-  <div class="bento-kpi"><div class="lbl">Products</div><div class="val" id="statCheats" style="color:var(--purple)">0</div></div>
-  <div class="bento-kpi"><div class="lbl">Delivery</div><div class="val" style="color:var(--green)">Instant</div></div>
-  <div class="bento-kpi"><div class="lbl">Support</div><div class="val" style="color:var(--yellow)">24/7</div></div>
+  <section class="bento-kpis">
+  <div class="bento-kpi"><div class="lbl">Games</div><div class="val" id="statGames" style="color:#7dd3fc">0</div></div>
+  <div class="bento-kpi"><div class="lbl">Products</div><div class="val" id="statCheats" style="color:#a78bfa">0</div></div>
+  <div class="bento-kpi"><div class="lbl">Delivery</div><div class="val" style="color:#4ade80">Instant</div></div>
+  <div class="bento-kpi"><div class="lbl">Support</div><div class="val" style="color:#eab308">24/7</div></div>
 </section>
+
 <section class="section" id="gamesSection">
   <div class="section-head">
     <h3 class="section-title"><span class="live-dot"></span> Featured Games</h3>
@@ -223,7 +238,7 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
 
 <section class="section" id="cheatsSection">
   <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-fire" style="color:var(--red)"></i> Trending Cheats</h3>
+    <h3 class="section-title"><i class="fa-solid fa-fire" style="color:#f87171"></i> Trending Cheats</h3>
     <span style="font-size:11px;color:var(--text-dim)" id="cheatsCount">0</span>
   </div>
   <div class="filter-chips" id="filterChips"></div>
@@ -232,7 +247,7 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
 
 <section class="g-testimonial">
   <div class="g-testi-head">
-    <h3 style="font-size:14px;font-weight:900"><i class="fa-solid fa-quote-left" style="color:var(--accent)"></i> Customer Testimonials</h3>
+    <h3 style="font-size:14px;font-weight:900"><i class="fa-solid fa-quote-left" style="color:#7dd3fc"></i> Customer Testimonials</h3>
     <span class="badge badge-green">Trusted by 150,000+</span>
   </div>
   <div class="g-testi-quote">"The person who helped me with some of my concerns was Lina. They did an amazing job at helping me understand and fixing my problems with the product."</div>
@@ -241,14 +256,14 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
 
 <section class="section">
   <div class="section-head">
-    <h3 class="section-title"><i class="fa-solid fa-bell" style="color:var(--accent)"></i> Latest Updates</h3>
+    <h3 class="section-title"><i class="fa-solid fa-bell" style="color:#7dd3fc"></i> Latest Updates</h3>
     <a href="/updates.html" class="section-link">View all →</a>
   </div>
   <div id="updatesPreview" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
 
 <section class="section">
-  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> Why ALIF.STORE</h3></div>
+  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a78bfa"></i> Why ALIF.STORE</h3></div>
   <div class="feature-grid">
     <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-bolt"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Instant Delivery</p><p style="font-size:11px;color:var(--text-muted)">Keys delivered the second payment verifies.</p></div>
     <div class="feature-card"><div class="feature-ico"><i class="fa-solid fa-shield-halved"></i></div><p style="font-size:13px;font-weight:800;margin-bottom:4px">Undetected</p><p style="font-size:11px;color:var(--text-muted)">Updated against latest anti-cheat patches.</p></div>
@@ -258,7 +273,7 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
 </section>
 
 <section class="section">
-  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-circle-question" style="color:var(--accent)"></i> Frequently Asked</h3></div>
+  <div class="section-head"><h3 class="section-title"><i class="fa-solid fa-circle-question" style="color:#7dd3fc"></i> Frequently Asked</h3></div>
   <div id="faqList"></div>
 </section>
 
@@ -320,10 +335,10 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
   </div>
 </div>
 
-<script src="/js/core/sound.js?v=8"></script>
-<script src="/js/core/api.js?v=8"></script>
-<script src="/js/core/utils.js?v=8"></script>
-<script src="/js/index.js?v=8"></script>
-<script src="/js/xmas-ui.js?v=8"></script>
+<script src="/js/core/sound.js?v=9"></script>
+<script src="/js/core/api.js?v=9"></script>
+<script src="/js/core/utils.js?v=9"></script>
+<script src="/js/index.js?v=9"></script>
+<script src="/js/xmas-ui.js?v=9"></script>
 </body>
 </html>
