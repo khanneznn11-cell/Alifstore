@@ -1,43 +1,41 @@
-
 'use strict';
 (function () {
   const A = window.ADM;
   const el = A.el, esc = A.esc, money = A.money, toast = A.toast;
 
+  // ---- Games ----
   A.regCrud('games', { title: 'Games', columns: [
     { key: 'id', label: 'ID' },
     { key: 'icon', label: 'Icon', render: function (g) { return g.icon ? '<img src="' + esc(g.icon) + '" style="width:32px;height:32px;border-radius:6px;object-fit:cover">' : '—'; } },
     { key: 'name', label: 'Name' }, { key: 'cheat_count', label: 'Products' }
   ], fields: [
-    { name: 'name', label: 'Name' }, { name: 'icon', label: 'Icon (choose image)' }, { name: 'cover', label: 'Cover (choose image)' },
+    { name: 'name', label: 'Game name' },
+    { name: 'icon', label: 'Icon (choose image)', type: 'image' },
+    { name: 'cover', label: 'Cover (choose image)', type: 'image' },
     { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'status', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'hidden', label: 'Hidden' }] },
     { name: 'featured', label: 'Featured', type: 'checkbox' }
   ]});
 
-  A.regCrud('categories', { title: 'Categories', columns: [
-    { key: 'id', label: 'ID' }, { key: 'name', label: 'Name' }, { key: 'icon', label: 'Icon' },
-    { key: 'product_count', label: 'Products' }, { key: 'sort', label: 'Sort' }
-  ], fields: [
-    { name: 'name', label: 'Name' }, { name: 'icon', label: 'Icon class' }, { name: 'sort', label: 'Sort', type: 'number' }
-  ]});
-
+  // ---- Brands ----
   A.regCrud('brands', { title: 'Brands', columns: [
     { key: 'id', label: 'ID' }, { key: 'name', label: 'Name' }, { key: 'logo', label: 'Logo' }, { key: 'featured', label: 'Featured' }
   ], fields: [
-    { name: 'name', label: 'Name' }, { name: 'logo', label: 'Logo (choose image)' },
+    { name: 'name', label: 'Name' }, { name: 'logo', label: 'Logo (choose image)', type: 'image' },
     { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'featured', label: 'Featured', type: 'checkbox' }
   ]});
 
+  // ---- Videos ----
   A.regCrud('videos', { title: 'Videos', endpoint: '/api/admin/videos', columns: [
     { key: 'id', label: 'ID' }, { key: 'title', label: 'Title' }, { key: 'game_name', label: 'Game' }, { key: 'video_url', label: 'URL' }
   ], fields: [
     { name: 'game_id', label: 'Game ID', type: 'number' }, { name: 'product_id', label: 'Product ID (optional)', type: 'number' },
     { name: 'title', label: 'Title' }, { name: 'subtitle', label: 'Subtitle' },
-    { name: 'video_url', label: 'Video (choose video)' }, { name: 'sort_order', label: 'Sort', type: 'number' }
+    { name: 'video_url', label: 'Video (choose video)', type: 'video' }, { name: 'sort_order', label: 'Sort', type: 'number' }
   ]});
 
+  // ---- Products ----
   A.renderers.products = async function () {
     const list = await window.apiFetch('/api/admin/products');
     A.cache.products = list || [];
@@ -58,20 +56,36 @@
       }));
   };
 
-  A.productNew = function () {
+  A.productNew = async function () {
+    let games = [];
+    try { const g = await fetch('/api/games').then(r => r.json()); games = Array.isArray(g) ? g : []; } catch (e) {}
+    const opts = [{ value: '', label: '— select game —' }]
+      .concat(games.map(function (g) { return { value: g.name, label: g.name + ' (' + (g.cheat_count || 0) + ' products)' }; }));
     A.openEdit({ title: 'Add Product', fields: [
-      { name: 'category', label: 'Game name' },
-      { name: 'name', label: 'Product name' },
+      { name: 'category', label: 'Game (from Games tab)', type: 'select', options: opts },
+      { name: 'category_new', label: 'OR type new game name (optional)', type: 'text', placeholder: 'e.g. BGMI' },
+      { name: 'name', label: 'Product / Cheat name' },
       { name: 'description', label: 'Description', type: 'textarea' },
-      { name: 'img', label: 'Product image (choose image)' },
-      { name: 'video', label: 'Product video (choose video)' },
+      { name: 'img', label: 'Product image', type: 'image' },
+      { name: 'video', label: 'Product video', type: 'video' },
       { name: 'telegram_link', label: 'Telegram Download Link (shown after key)', placeholder: 'https://t.me/+...' },
       { name: 'version', label: 'Version', value: '1.0' },
       { name: 'featured', label: 'Featured', type: 'checkbox' },
       { name: 'trending', label: 'Trending', type: 'checkbox' }
     ], onSave: async function (d) {
-      d.platforms = ['pc']; d.tags = [];
-      await window.apiFetch('/api/admin/products', { method: 'POST', body: JSON.stringify(d) });
+      const cat = (d.category_new && d.category_new.trim()) || (d.category && d.category.trim());
+      if (!cat) throw new Error('Select a game or type a new name');
+      if (!d.name || !d.name.trim()) throw new Error('Product / Cheat name required');
+      await window.apiFetch('/api/admin/products', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: cat, name: d.name.trim(), description: d.description || '',
+          img: d.img || '', video: d.video || '', telegram_link: d.telegram_link || '',
+          version: d.version || '1.0',
+          featured: d.featured ? 1 : 0, trending: d.trending ? 1 : 0,
+          platforms: ['pc'], tags: []
+        })
+      });
       toast('Product created', 'ok'); A.renderers.products();
     }});
   };
@@ -80,12 +94,12 @@
     const p = (A.cache.products || []).find(function (x) { return x.id === id; });
     if (!p) return;
     A.openEdit({ title: 'Edit Product #' + id, fields: [
-      { name: 'category', label: 'Game', value: p.category },
-      { name: 'name', label: 'Name', value: p.name },
-      { name: 'description', label: 'Description', type: 'textarea', value: p.description },
-      { name: 'img', label: 'Product image', value: p.img },
+      { name: 'category', label: 'Game name (linked game)', value: p.category || '' },
+      { name: 'name', label: 'Product / Cheat name', value: p.name },
+      { name: 'description', label: 'Description', type: 'textarea', value: p.description || '' },
+      { name: 'img', label: 'Product image', value: p.img || '' },
       { name: 'video', label: 'Product video', value: p.video || '' },
-      { name: 'telegram_link', label: 'Telegram Download Link (shown after key)', value: p.telegram_link || '' },
+      { name: 'telegram_link', label: 'Telegram Download Link', value: p.telegram_link || '' },
       { name: 'version', label: 'Version', value: p.version || '' },
       { name: 'status', label: 'Status', type: 'select', value: p.status || 'active', options: [{ value: 'active', label: 'Active' }, { value: 'hidden', label: 'Hidden' }] },
       { name: 'featured', label: 'Featured', type: 'checkbox', value: p.featured },
@@ -140,11 +154,11 @@
     });
   };
 
+  // ---- Inventory ----
   A.renderers.inventory = async function () {
     const products = await window.apiFetch('/api/admin/products');
     const plans = [];
     (products || []).forEach(function (p) { (p.plans || []).forEach(function (pl) { plans.push(Object.assign({ product_name: p.name }, pl)); }); });
-    A.cache.allPlans = plans;
     el('admPanel').innerHTML = A.head('Inventory') +
       '<div class="ent-card" style="margin-bottom:14px"><div class="ent-card-title">Select plan</div>' +
       '<select id="invPlanSel" class="input-box" style="margin-bottom:0" onchange="ADM.invLoad()"><option value="">— choose plan —</option>' +
