@@ -1,46 +1,51 @@
+
 'use strict';
 module.exports = function registerShopRoutes(app, ctx) {
   const { run, get, all, wrap } = ctx;
 
   app.get('/api/migrate/games-status', wrap(async (req, res) => {
-  let added = false;
-  try { await run(`ALTER TABLE games ADD COLUMN status TEXT DEFAULT 'active'`); added = true; } catch (e) {}
-  res.json({ ok: true, added });
-}));
+    let added = false;
+    try { await run(`ALTER TABLE games ADD COLUMN status TEXT DEFAULT 'active'`); added = true; } catch (e) {}
+    try { await run(`ALTER TABLE products ADD COLUMN telegram_link TEXT DEFAULT ''`); } catch (e) {}
+    try { await run(`ALTER TABLE orders ADD COLUMN total_inr REAL`); } catch (e) {}
+    res.json({ ok: true, added });
+  }));
 
-app.get('/api/games', wrap(async (req, res) => {
-  const base = `SELECT g.*,
-      (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count,
-      COALESCE(NULLIF(g.cover,''), NULLIF(g.icon,''),
-        (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1)) as cover_resolved
-    FROM games g`;
-  let rows;
-  try {
-    rows = await all(base + ` WHERE COALESCE(g.status,'active')='active' ORDER BY g.featured DESC, g.id ASC`);
-  } catch (e) {
-    rows = await all(base + ` ORDER BY g.featured DESC, g.id ASC`);
-  }
-  res.json(rows);
-}));
+  app.get('/api/currency', wrap(async (req, res) => {
+    try {
+      const r = await get(`SELECT value FROM settings WHERE key='usd_to_inr'`);
+      const rate = parseFloat(r && r.value) || 84;
+      res.json({ usd_to_inr: rate });
+    } catch (e) { res.json({ usd_to_inr: 84 }); }
+  }));
 
-app.get('/api/game/:slug', wrap(async (req, res) => {
-  const key = String(req.params.slug || '').trim();
-  let g;
-  try {
-    g = await get(`SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?)) AND COALESCE(status,'active')='active'`, [key, key]);
-  } catch (e) {
-    g = await get(`SELECT * FROM games WHERE slug=? OR lower(name)=lower(?)`, [key, key]);
-  }
-  if (!g) return res.status(404).json({ error: 'Game not found' });
-  const products = await all(`SELECT * FROM products WHERE status='active' AND (game_id=? OR lower(trim(category))=lower(?)) ORDER BY featured DESC, id DESC`, [g.id, g.name]);
-  for (const p of products) {
-    p.plans = await all(`SELECT * FROM plans WHERE product_id=? ORDER BY sort ASC, id ASC`, [p.id]);
-    const r = await get(`SELECT AVG(rating) as avg, COUNT(*) as cnt FROM reviews WHERE product_id=? AND status='approved'`, [p.id]);
-    p.rating = { avg: r.avg || 0, count: r.cnt || 0 };
-  }
-  g.products = products;
-  res.json(g);
-}));
+  app.get('/api/games', wrap(async (req, res) => {
+    const base = `SELECT g.*,
+        (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count,
+        COALESCE(NULLIF(g.cover,''), NULLIF(g.icon,''),
+          (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1)) as cover_resolved
+      FROM games g`;
+    let rows;
+    try { rows = await all(base + ` WHERE COALESCE(g.status,'active')='active' ORDER BY g.featured DESC, g.id ASC`); }
+    catch (e) { rows = await all(base + ` ORDER BY g.featured DESC, g.id ASC`); }
+    res.json(rows);
+  }));
+
+  app.get('/api/game/:slug', wrap(async (req, res) => {
+    const key = String(req.params.slug || '').trim();
+    let g;
+    try { g = await get(`SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?)) AND COALESCE(status,'active')='active'`, [key, key]); }
+    catch (e) { g = await get(`SELECT * FROM games WHERE slug=? OR lower(name)=lower(?)`, [key, key]); }
+    if (!g) return res.status(404).json({ error: 'Game not found' });
+    const products = await all(`SELECT * FROM products WHERE status='active' AND (game_id=? OR lower(trim(category))=lower(?)) ORDER BY featured DESC, id DESC`, [g.id, g.name]);
+    for (const p of products) {
+      p.plans = await all(`SELECT * FROM plans WHERE product_id=? ORDER BY sort ASC, id ASC`, [p.id]);
+      const r = await get(`SELECT AVG(rating) as avg, COUNT(*) as cnt FROM reviews WHERE product_id=? AND status='approved'`, [p.id]);
+      p.rating = { avg: r.avg || 0, count: r.cnt || 0 };
+    }
+    g.products = products;
+    res.json(g);
+  }));
 
   app.get('/api/products', wrap(async (req, res) => {
     const m = await get(`SELECT value FROM settings WHERE key='maintenance'`);
@@ -71,12 +76,16 @@ app.get('/api/game/:slug', wrap(async (req, res) => {
     const p = /^\d+$/.test(key) ? await get(`SELECT * FROM products WHERE id=?`, [key]) : await get(`SELECT * FROM products WHERE slug=?`, [key]);
     if (!p) return res.status(404).json({ error: 'Not found' });
     p.plans = await all(`SELECT * FROM plans WHERE product_id=? ORDER BY sort ASC, id ASC`, [p.id]);
-    p.reviews = await all(`SELECT r.*, COALESCE(u.username, 'User') as username FROM reviews r LEFT JOIN users u ON r.user_id=u.id WHERE r.product_id=? AND r.status='approved' ORDER BY r.id DESC LIMIT 50`, [p.id]);
+    p.reviews = await all(`
+      SELECT r.*, COALESCE(u.username, 'User') as username, COALESCE(u.email,'') as email
+      FROM reviews r LEFT JOIN users u ON r.user_id=u.id
+      WHERE r.product_id=? AND r.status='approved' ORDER BY r.id DESC LIMIT 50`, [p.id]);
     p.related = await all(`SELECT * FROM products WHERE status='active' AND id!=? AND (game_id=? OR category=?) ORDER BY trending DESC, id DESC LIMIT 6`, [p.id, p.game_id, p.category]);
     for (const r of p.related) r.plans = await all(`SELECT * FROM plans WHERE product_id=?`, [r.id]);
     res.json(p);
   }));
-    app.get('/api/categories', wrap(async (req, res) => {
+
+  app.get('/api/categories', wrap(async (req, res) => {
     res.json(await all(`SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.status='active' AND lower(trim(p.category))=lower(c.name)) as product_count FROM categories c ORDER BY c.sort ASC, c.name ASC`));
   }));
 
