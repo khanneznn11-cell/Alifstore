@@ -195,7 +195,7 @@
         '<span class="cc-buy">BUY</span><div class="cc-name">' + (g.name || 'Game') + '</div>';
       el.addEventListener('click', function () {
         if (moved > 10) return;
-        const slug = encodeURIComponent(g.slug || (g.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+        const slug = encodeURIComponent(g.slug_resolved || g.slug || (g.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
         location.href = '/game.html?slug=' + slug;
       });
       ring.appendChild(el);
