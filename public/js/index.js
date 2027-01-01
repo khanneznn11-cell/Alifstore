@@ -18,7 +18,6 @@
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
   function coverOf(g, i) { return g.cover_resolved || g.cover || g.icon || svgCover(g.name, i); }
-
   function deviceOf(p) {
     const t = ((p.name || '') + ' ' + (p.description || '')).toLowerCase();
     if (t.includes('ios') || t.includes('iphone')) return 'ios';
@@ -31,7 +30,6 @@
     list.forEach(p => (p.plans || []).forEach(pl => arr.push(Number(pl.price) || 0)));
     return arr.length ? Math.min.apply(null, arr) : 0;
   }
-
   function planPills(p) {
     if (!p.plans || !p.plans.length) return '';
     return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">' +
@@ -44,20 +42,10 @@
   async function loadSiteInfo() {
     try {
       const c = await (await fetch('/api/site-info')).json();
-      if (c.logo) {
-        const img = $('siteLogoImg'), tile = $('siteLogoTile');
-        if (img && tile) { img.src = c.logo; img.classList.remove('hidden'); tile.classList.add('hidden'); }
-      }
       if (c.hero_title && $('heroTitle')) $('heroTitle').innerHTML = esc(c.hero_title);
       if (c.hero_subtitle && $('heroSub')) $('heroSub').textContent = c.hero_subtitle;
       if (c.hero_image && $('heroImg')) { $('heroImg').src = c.hero_image; $('heroImg').classList.remove('hidden'); }
       if (c.telegram && $('heroTelegram')) $('heroTelegram').href = c.telegram;
-      const mq = document.querySelector('.animate-marquee');
-      if (mq) {
-        const list = (c.announcements && c.announcements.length) ? c.announcements : [c.announcement || 'Instant Delivery · 100% Undetected · Use ALIF10 for 10% OFF'];
-        const html = list.map(a => '<span><i class="fa-solid fa-snowflake"></i> ' + esc(a) + '</span>').join('');
-        mq.innerHTML = html + html;
-      }
     } catch (e) {}
   }
 
@@ -89,7 +77,7 @@
       const list = state.products.filter(p => (p.category || '').toLowerCase() === (g.name || '').toLowerCase() || p.game_id === g.id);
       const min = minPriceOf(list);
       const cover = coverOf(g, i);
-      const slug = g.slug || (g.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const slug = g.slug_resolved || g.slug || (g.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       return '<div class="game-tile" onclick="location.href=\'/game.html?slug=' + encodeURIComponent(slug) + '\'">' +
         '<img class="gt-bg" src="' + esc(cover) + '" alt="' + esc(g.name) + '" onerror="this.style.display=\'none\'">' +
         '<div class="gt-grad"></div>' +
@@ -132,8 +120,6 @@
         '</div>';
       }).join('') || '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i>No cheats found</div>';
     }
-    const sr = $('searchResults');
-    if (sr) sr.innerHTML = q ? filtered.slice(0, 6).map(p => '<div class="glass" style="padding:12px;border-radius:14px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="closeSearch();openProduct(' + p.id + ')"><img src="' + esc(p.img || svgCover(p.name, p.id)) + '" style="width:40px;height:40px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><p style="font-size:12px;font-weight:800">' + esc(p.name) + '</p><p style="font-size:10px;color:var(--text-dim)">' + esc(p.category || '') + '</p></div></div>').join('') : '';
   };
   window.setDevice = d => { state.activeDevice = d; window.renderCheats(); };
 
@@ -141,17 +127,15 @@
     try {
       const p = await window.apiFetch('/api/product/' + id);
       state.currentProduct = p;
-      if ($('pmImg')) { $('pmImg').src = p.img || svgCover(p.name, p.id); }
+      if (!p.plans || !p.plans.length) window.toast('Plans coming soon — add plans in admin', 'err');
+      if ($('pmImg')) $('pmImg').src = p.img || svgCover(p.name, p.id);
       if ($('pmName')) $('pmName').textContent = p.name;
       if ($('pmGame')) $('pmGame').textContent = p.category || '';
       if ($('pmDesc')) $('pmDesc').textContent = p.description || 'Premium undetected cheat.';
       const rev = p.reviews || [];
       const avg = rev.length ? (rev.reduce((s, r) => s + (r.rating || 0), 0) / rev.length).toFixed(1) : '0.0';
       if ($('pmRating')) $('pmRating').textContent = '⭐ ' + avg + ' / 5.0 (' + rev.length + ' reviews)';
-      if ($('pmVideoWrap')) {
-        if (p.video) { $('pmVideoWrap').classList.remove('hidden'); $('pmVideo').src = p.video; }
-        else $('pmVideoWrap').classList.add('hidden');
-      }
+      if ($('pmVideoWrap')) { if (p.video) { $('pmVideoWrap').classList.remove('hidden'); $('pmVideo').src = p.video; } else $('pmVideoWrap').classList.add('hidden'); }
       if ($('pmPlans')) {
         $('pmPlans').innerHTML = (p.plans || []).map(pl =>
           '<div style="background:rgba(30,41,59,.5);padding:12px;border-radius:14px;border:1px solid var(--border);margin-bottom:8px">' +
@@ -198,10 +182,7 @@
   };
   window.openSearch = function () { const o = $('searchOverlay'); if (o) { o.classList.remove('hidden'); const i = $('searchInput'); if (i) i.focus(); } };
   window.closeSearch = function () { const o = $('searchOverlay'); if (o) o.classList.add('hidden'); };
-  window.toggleDrawer = window.toggleDrawer || function () {
-    const s = $('sidebar'), o = $('sidebarOverlay');
-    if (s) s.classList.toggle('open'); if (o) o.classList.toggle('open');
-  };
+  window.toggleDrawer = window.toggleDrawer || function () { const s = $('sidebar'), o = $('sidebarOverlay'); if (s) s.classList.toggle('open'); if (o) o.classList.toggle('open'); };
 
   async function loadUpdates() {
     try {
