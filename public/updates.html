@@ -2,49 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>try{localStorage.setItem('alif_ver','v10');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
-<title>Updates — ALIF STORE</title>
+<title>Updates — ALIF.STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css"><link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/layout.css"><link rel="stylesheet" href="/css/components.css">
-<link rel="stylesheet" href="/css/animations.css"><link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/variables.css?v=10">
+<link rel="stylesheet" href="/css/base.css?v=10">
+<link rel="stylesheet" href="/css/layout.css?v=10">
+<link rel="stylesheet" href="/css/components.css?v=10">
+<link rel="stylesheet" href="/css/animations.css?v=10">
+<link rel="stylesheet" href="/css/responsive.css?v=10">
+<link rel="stylesheet" href="/css/xmas.css?v=10">
 </head>
 <body class="page-enter" style="padding-bottom:24px">
+
+<div class="marquee-container"><div class="animate-marquee">
+  <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+  <span><i class="fa-solid fa-bolt"></i> Instant Auto-Delivery</span>
+  <span><i class="fa-solid fa-shield-halved"></i> 100% Undetected</span>
+  <span><i class="fa-solid fa-snowflake"></i> Merry Christmas — Code ALIF10 → 10% OFF</span>
+</div></div>
+
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
-    <a href="/index.html" class="icon-btn"><i class="fa-solid fa-arrow-left"></i></a>
-    <div class="brand" onclick="location.href='/index.html'"><div class="brand-tile">A</div><span class="brand-name">ALIFSTORE</span></div>
+    <a href="/index.html" class="icon-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="brand" onclick="location.href='/index.html'">
+      <span class="brand-logo-wrap">
+        <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
+        <div id="siteLogoTile" class="brand-tile">A</div>
+        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg"><path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#b91c1c"/><path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#f1f5f9"/><circle cx="28" cy="9" r="4" fill="#f1f5f9"/></svg>
+      </span>
+      <span class="brand-name">ALIF.STORE</span>
+    </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" data-sound-toggle><i class="fa-solid fa-volume-high"></i></button>
-    <a href="/cart.html" class="icon-btn"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
+    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden"><img id="navAvatar" src="" alt="" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile"><img id="navAvatar" src="" alt="" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
   </div>
 </header>
+
 <main style="max-width:920px;margin:0 auto;padding:20px 16px 40px">
   <h1 style="font-size:22px;font-weight:900;margin-bottom:6px">Latest Updates</h1>
   <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Patch notes, new products and promos</p>
-  <div id="updList" style="display:flex;flex-direction:column;gap:10px"><p style="font-size:12px;color:var(--text-dim)">Loading...</p></div>
+  <div id="updList" style="display:flex;flex-direction:column;gap:10px">
+    <p style="font-size:12px;color:var(--text-dim)">Loading...</p>
+  </div>
 </main>
-<script src="/js/core/sound.js"></script><script src="/js/core/api.js"></script><script src="/js/core/utils.js"></script>
+
+<script src="/js/core/sound.js?v=10"></script>
+<script src="/js/core/api.js?v=10"></script>
+<script src="/js/core/utils.js?v=10"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
-  window.initHeaderAuth();
+  if (window.initHeaderAuth) window.initHeaderAuth();
+  try {
+    const c = await (await fetch('/api/site-info')).json();
+    if (c.logo) {
+      const img = document.getElementById('siteLogoImg'), tile = document.getElementById('siteLogoTile');
+      if (img && tile) { img.src = c.logo; img.classList.remove('hidden'); tile.classList.add('hidden'); }
+    }
+  } catch (e) {}
   try {
     const list = await (await fetch('/api/updates')).json();
-    document.getElementById('updList').innerHTML = (list || []).map(function (u) {
+    const wrap = document.getElementById('updList');
+    wrap.innerHTML = (list || []).map(function (u) {
       const st = u.type === 'new_product' ? 'badge-green' : u.type === 'promo' ? 'badge-yellow' : 'badge-blue';
       const lbl = u.type === 'new_product' ? 'NEW' : u.type === 'promo' ? 'PROMO' : 'UPDATE';
-      return '<div class="ent-card" style="padding:14px;display:flex;gap:12px;align-items:center">' +
-        window.imgTag(u.img, u.title, '') +
+      return '<div style="background:var(--bg-glass);border:1px solid var(--border);border-radius:14px;padding:12px 12px 12px 16px;display:flex;gap:12px;align-items:center;position:relative;overflow:hidden">' +
+        '<div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad-primary)"></div>' +
+        (u.img ? '<img src="' + window.esc(u.img) + '" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--bg-elev);flex-shrink:0" onerror="this.style.display=\'none\'">' : '') +
         '<div style="flex:1;min-width:0">' +
           '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">' +
             '<span class="badge ' + st + '">' + lbl + '</span>' +
-            '<span style="font-size:12px;font-weight:800">' + window.esc(u.title || u.game || '') + '</span>' +
+            '<span style="font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + window.esc(u.title || u.game || '') + '</span>' +
           '</div>' +
           '<p style="font-size:12px;color:var(--text-sec)">' + window.esc(u.note || '') + '</p>' +
           '<p style="font-size:10px;color:var(--text-dim);margin-top:4px">' + window.esc((u.created_at || '').slice(0, 16)) + '</p>' +
