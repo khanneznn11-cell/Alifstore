@@ -1,4 +1,3 @@
-
 'use strict';
 module.exports = function registerShopRoutes(app, ctx) {
   const { run, get, all, wrap } = ctx;
@@ -21,6 +20,7 @@ module.exports = function registerShopRoutes(app, ctx) {
 
   app.get('/api/games', wrap(async (req, res) => {
     const base = `SELECT g.*,
+        COALESCE(NULLIF(g.slug,''), lower(replace(g.name,' ','-'))) as slug_resolved,
         (SELECT COUNT(*) FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name))) as cheat_count,
         COALESCE(NULLIF(g.cover,''), NULLIF(g.icon,''),
           (SELECT p.img FROM products p WHERE p.status='active' AND (p.game_id=g.id OR lower(trim(p.category))=lower(g.name)) AND p.img!='' LIMIT 1)) as cover_resolved
@@ -32,10 +32,21 @@ module.exports = function registerShopRoutes(app, ctx) {
   }));
 
   app.get('/api/game/:slug', wrap(async (req, res) => {
-    const key = String(req.params.slug || '').trim();
+    const key = decodeURIComponent(String(req.params.slug || '').trim());
+    const keySpaced = key.replace(/-/g, ' ');
     let g;
-    try { g = await get(`SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?)) AND COALESCE(status,'active')='active'`, [key, key]); }
-    catch (e) { g = await get(`SELECT * FROM games WHERE slug=? OR lower(name)=lower(?)`, [key, key]); }
+    try {
+      g = await get(
+        `SELECT * FROM games WHERE (slug=? OR lower(name)=lower(?) OR lower(replace(name,' ','-'))=lower(?))
+         AND COALESCE(status,'active')='active'`,
+        [key, keySpaced, key]
+      );
+    } catch (e) {
+      g = await get(
+        `SELECT * FROM games WHERE slug=? OR lower(name)=lower(?) OR lower(replace(name,' ','-'))=lower(?)`,
+        [key, keySpaced, key]
+      );
+    }
     if (!g) return res.status(404).json({ error: 'Game not found' });
     const products = await all(`SELECT * FROM products WHERE status='active' AND (game_id=? OR lower(trim(category))=lower(?)) ORDER BY featured DESC, id DESC`, [g.id, g.name]);
     for (const p of products) {
@@ -88,24 +99,19 @@ module.exports = function registerShopRoutes(app, ctx) {
   app.get('/api/categories', wrap(async (req, res) => {
     res.json(await all(`SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.status='active' AND lower(trim(p.category))=lower(c.name)) as product_count FROM categories c ORDER BY c.sort ASC, c.name ASC`));
   }));
-
   app.get('/api/brands', wrap(async (req, res) => {
     res.json(await all(`SELECT * FROM brands ORDER BY featured DESC, name ASC`));
   }));
-
   app.get('/api/payment-methods', wrap(async (req, res) => {
     res.json(await all(`SELECT * FROM payment_methods WHERE enabled=1 ORDER BY sort ASC, id ASC`));
   }));
-
   app.get('/api/updates', wrap(async (req, res) => {
     res.json(await all(`SELECT * FROM updates ORDER BY id DESC LIMIT 100`));
   }));
-
   app.get('/api/videos/:game', wrap(async (req, res) => {
-    const g = String(req.params.game || '');
+    const g = decodeURIComponent(String(req.params.game || ''));
     res.json(await all(`SELECT v.* FROM videos v JOIN games g ON v.game_id=g.id WHERE lower(g.name)=lower(?) ORDER BY v.sort_order ASC, v.id ASC`, [g]));
   }));
-
   app.get('/api/faqs', wrap(async (req, res) => {
     res.json(await all(`SELECT * FROM faqs ORDER BY sort_order ASC, id ASC`));
   }));
