@@ -1,21 +1,20 @@
 'use strict';
 (function () {
-  const state = { games: [], products: [], faqs: [], activeDevice: 'all', currentProduct: null };
+  const state = { games: [], products: [], faqs: [], activeDevice: 'all', currentProduct: null, rate: 84 };
   const $ = id => document.getElementById(id);
   const esc = s => (window.esc ? window.esc(s) : String(s == null ? '' : s));
   const money = v => (window.money ? window.money(v) : '$' + Number(v || 0));
+  const inr = v => '≈₹' + Math.round(Number(v || 0) * state.rate);
 
   function svgCover(name, seed) {
-    const palette = [['#7c3aed','#ec4899'],['#0ea5e9','#22c55e'],['#f59e0b','#ef4444'],['#6366f1','#38bdf8'],['#ec4899','#8b5cf6']];
-    const p = palette[(seed || 0) % palette.length];
-    const t = String(name || 'Game').slice(0, 12);
+    const pal = [['#5b21b6','#be185d'],['#0e7490','#15803d'],['#b45309','#b91c1c'],['#4338ca','#0284c7'],['#9d174d','#6d28d9']];
+    const p = pal[(seed || 0) % pal.length];
+    const t = String(name || 'Game').slice(0, 10).toUpperCase().replace(/[<>&]/g, '');
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">' +
       '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs>' +
       '<rect width="320" height="200" fill="url(#g)"/>' +
       '<circle cx="260" cy="40" r="60" fill="rgba(255,255,255,.14)"/>' +
-      '<circle cx="40" cy="170" r="80" fill="rgba(0,0,0,.18)"/>' +
-      '<text x="160" y="112" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="900" fill="#fff" text-anchor="middle">' + t.replace(/[<>&]/g, '') + '</text>' +
-      '</svg>';
+      '<text x="160" y="112" font-family="Inter,Arial" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">' + t + '</text></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
   function coverOf(g, i) { return g.cover_resolved || g.cover || g.icon || svgCover(g.name, i); }
@@ -31,6 +30,15 @@
     const arr = [];
     list.forEach(p => (p.plans || []).forEach(pl => arr.push(Number(pl.price) || 0)));
     return arr.length ? Math.min.apply(null, arr) : 0;
+  }
+
+  function planPills(p) {
+    if (!p.plans || !p.plans.length) return '';
+    return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">' +
+      p.plans.slice(0, 4).map(pl =>
+        '<span style="font-size:9px;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:#7dd3fc;font-weight:700">' +
+        esc(pl.name) + ' ' + money(pl.price) + '</span>'
+      ).join('') + '</div>';
   }
 
   async function loadSiteInfo() {
@@ -62,6 +70,7 @@
       if (Array.isArray(pr)) products = pr;
       else if (pr && Array.isArray(pr.products)) products = pr.products;
     } catch (e) {}
+    try { const c = await (await fetch('/api/currency')).json(); state.rate = Number(c.usd_to_inr) || 84; } catch (e) {}
     state.games = games;
     state.products = products;
     if ($('statGames')) $('statGames').textContent = games.length;
@@ -117,7 +126,8 @@
           '</div>' +
           '<h4 class="cc-title">' + esc(p.name) + '</h4>' +
           '<p class="cc-sub">' + esc(p.category || '') + ' · <span style="color:#4ade80">●</span> Live</p>' +
-          '<p class="cc-price">' + (min ? 'From ' + money(min) : 'Contact') + '</p>' +
+          '<p class="cc-price">' + (min ? 'From ' + money(min) + ' <span style="font-size:10px;color:var(--text-muted);font-weight:600">' + inr(min) + '</span>' : 'Plans soon') + '</p>' +
+          planPills(p) +
           '<button class="btn-primary btn-shine" style="width:100%;margin-top:auto" onclick="openProduct(' + p.id + ')">Buy Now</button>' +
         '</div>';
       }).join('') || '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i>No cheats found</div>';
@@ -145,12 +155,16 @@
       if ($('pmPlans')) {
         $('pmPlans').innerHTML = (p.plans || []).map(pl =>
           '<div style="background:rgba(30,41,59,.5);padding:12px;border-radius:14px;border:1px solid var(--border);margin-bottom:8px">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:13px;font-weight:800">' + esc(pl.name) + '</span><span style="font-size:13px;color:var(--accent);font-weight:900">' + money(pl.price) + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:13px;font-weight:800">' + esc(pl.name) + '</span><span style="font-size:13px;color:var(--accent);font-weight:900">' + money(pl.price) + ' <span style="font-size:10px;color:var(--text-muted)">' + inr(pl.price) + '</span></span></div>' +
           '<div style="display:flex;gap:8px"><button class="btn-primary btn-shine" style="flex:1;padding:9px;font-size:12px" onclick="buyNow(' + pl.id + ')">Buy Now →</button>' +
-          '<button class="btn-ghost" style="padding:9px 14px;font-size:12px" onclick="addToCart(' + pl.id + ')">+ Cart</button></div></div>').join('') || '<p style="font-size:12px;color:var(--text-dim)">No plans yet.</p>';
+          '<button class="btn-ghost" style="padding:9px 14px;font-size:12px" onclick="addToCart(' + pl.id + ')">+ Cart</button></div></div>').join('') || '<p style="font-size:12px;color:var(--text-dim)">No plans yet — add from admin.</p>';
       }
       if ($('pmReviews')) {
-        $('pmReviews').innerHTML = rev.map(r => '<div style="background:rgba(30,41,59,.5);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:6px"><p style="font-size:10px;color:var(--text-muted)">' + esc(r.username || 'User') + ' · ' + '★'.repeat(r.rating || 5) + '</p><p style="font-size:12px">' + esc(r.comment || '') + '</p></div>').join('') || '<p style="font-size:12px;color:var(--text-dim)">No reviews yet.</p>';
+        $('pmReviews').innerHTML = rev.map(function (r) {
+          const who = r.username || (r.email ? r.email.split('@')[0] : 'User');
+          const verified = r.order_id ? ' <span class="badge badge-green" style="font-size:8px;padding:1px 6px">✓</span>' : '';
+          return '<div style="background:rgba(30,41,59,.5);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:6px"><p style="font-size:10px;color:var(--text-muted)">' + esc(who) + verified + ' · ' + '★'.repeat(r.rating || 5) + '</p><p style="font-size:12px">' + esc(r.comment || '') + '</p></div>';
+        }).join('') || '<p style="font-size:12px;color:var(--text-dim)">No reviews yet.</p>';
       }
       window.openModal('productModal');
     } catch (e) { window.toast(e.message || 'Failed', 'err'); }
@@ -164,6 +178,11 @@
   window.addToCart = async function (planId) {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html'; return; }
     try { await window.apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: planId }) }); window.toast('Added to cart', 'ok'); window.loadCartBadge(); }
+    catch (e) { window.toast(e.message, 'err'); }
+  };
+  window.toggleWishlist = async function (productId) {
+    if (!window.ALIF.isLoggedIn()) { location.href = '/login.html'; return; }
+    try { await window.apiFetch('/api/wishlist', { method: 'POST', body: JSON.stringify({ product_id: productId }) }); window.toast('Wishlist updated', 'ok'); }
     catch (e) { window.toast(e.message, 'err'); }
   };
   window.submitReview = async function () {
@@ -204,13 +223,13 @@
     try {
       const list = await (await fetch('/api/faqs')).json();
       const el = $('faqList'); if (!el) return;
-      el.innerHTML = (list || []).slice(0, 6).map((f, i) =>
-        '<div style="background:var(--bg-glass);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden">' +
-        '<div style="display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:700;font-size:13px" onclick="var b=this.nextElementSibling;b.style.display=b.style.display===\'none\'?\'block\':\'none\'">' +
-        '<div style="width:32px;height:32px;border-radius:10px;background:rgba(56,189,248,.15);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0"><i class="fa-solid fa-question"></i></div>' +
-        '<span style="flex:1">' + esc(f.question) + '</span><i class="fa-solid fa-chevron-down" style="color:var(--text-dim);font-size:12px"></i></div>' +
-        '<div style="display:none;padding:0 14px 14px;font-size:12px;color:var(--text-muted);line-height:1.6">' + esc(f.answer) + '</div></div>'
-      ).join('') || '<p style="font-size:12px;color:var(--text-dim)">No FAQs yet.</p>';
+      el.innerHTML = (list || []).slice(0, 6).map(function (f) {
+        return '<div style="background:var(--bg-glass);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden">' +
+          '<div style="display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:700;font-size:13px" onclick="var b=this.nextElementSibling;b.style.display=b.style.display===\'none\'?\'block\':\'none\'">' +
+          '<div style="width:32px;height:32px;border-radius:10px;background:rgba(56,189,248,.15);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0"><i class="fa-solid fa-question"></i></div>' +
+          '<span style="flex:1">' + esc(f.question) + '</span><i class="fa-solid fa-chevron-down" style="color:var(--text-dim);font-size:12px"></i></div>' +
+          '<div style="display:none;padding:0 14px 14px;font-size:12px;color:var(--text-muted);line-height:1.6">' + esc(f.answer) + '</div></div>';
+      }).join('') || '<p style="font-size:12px;color:var(--text-dim)">No FAQs yet.</p>';
     } catch (e) {}
   }
 
