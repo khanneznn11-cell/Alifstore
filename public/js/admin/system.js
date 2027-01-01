@@ -85,25 +85,33 @@
     };
     el('admPanel').innerHTML = A.head('Settings') +
       '<div class="ent-card" style="margin-bottom:14px"><div class="ent-card-title">Branding</div>' +
-      f('Logo URL (upload or paste)', 'set_logo_url', s.logo_url) +
-      f('Hero title', 'set_hero_title', s.hero_title) +
-      f('Hero subtitle', 'set_hero_subtitle', s.hero_subtitle) +
-      f('Hero image URL', 'set_hero_image', s.hero_image) +
-      f('Telegram link', 'set_telegram_link', s.telegram_link) +
-      f('Announcement', 'set_announcement', s.announcement) +
-      '<div class="form-row"><label class="form-label">Maintenance mode</label><select id="set_maintenance" class="input-box">' +
-      '<option value="false"' + (s.maintenance !== 'true' ? ' selected' : '') + '>Off</option>' +
-      '<option value="true"' + (s.maintenance === 'true' ? ' selected' : '') + '>On</option></select></div>' +
-      '<div class="form-row"><label class="form-label">USD → INR rate (₹ per $1)</label><input id="set_usd_to_inr" class="input-box" type="number" step="0.01" value="' + esc(s.usd_to_inr || '84') + '"></div>' +
-      '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.settingsSave()">Save All Settings</button></div>' +
+        '<div class="form-row"><label class="form-label">Logo</label>' +
+          '<img id="logoPreview" src="' + esc(s.logo_url || '') + '" style="width:64px;height:64px;border-radius:14px;object-fit:cover;background:#0a1c34;border:1px solid rgba(96,165,250,.3);' + (s.logo_url ? '' : 'display:none;') + 'margin-bottom:8px">' +
+          '<input id="set_logo_url" class="input-box" value="' + esc(s.logo_url || '') + '" placeholder="Upload or paste URL">' +
+          '<input type="file" id="setLogoFile" accept="image/*" style="display:none">' +
+          '<button type="button" class="btn-ghost" style="width:100%;padding:8px;font-size:11px" onclick="ADM.pickFile(\'setLogoFile\',\'set_logo_url\',\'logoPreview\')"><i class="fa-solid fa-upload"></i> Choose image</button>' +
+        '</div>' +
+        f('Hero title', 'set_hero_title', s.hero_title) +
+        f('Hero subtitle', 'set_hero_subtitle', s.hero_subtitle) +
+        f('Hero image URL', 'set_hero_image', s.hero_image) +
+        f('Telegram link', 'set_telegram_link', s.telegram_link) +
+        f('Announcement', 'set_announcement', s.announcement) +
+        '<div class="form-row"><label class="form-label">Maintenance mode</label><select id="set_maintenance" class="input-box">' +
+        '<option value="false"' + (s.maintenance !== 'true' ? ' selected' : '') + '>Off</option>' +
+        '<option value="true"' + (s.maintenance === 'true' ? ' selected' : '') + '>On</option></select></div>' +
+        '<div class="form-row"><label class="form-label">USD → INR rate (₹ per $1)</label><input id="set_usd_to_inr" class="input-box" type="number" step="0.01" value="' + esc(s.usd_to_inr || '84') + '"></div>' +
+        '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.settingsSave()">Save All Settings</button>' +
+      '</div>' +
       '<div class="ent-card" style="margin-bottom:14px"><div class="ent-card-title">Admin Login</div>' +
-      '<p style="font-size:11px;color:#94a3b8;margin-bottom:10px">Change admin email / password (takes effect next login)</p>' +
-      '<div class="form-row"><label class="form-label">Current password *</label><input id="admCurPass" type="password" class="input-box"></div>' +
-      '<div class="form-row"><label class="form-label">New email (leave empty to keep)</label><input id="admNewEmail" class="input-box" placeholder="new-admin@email.com"></div>' +
-      '<div class="form-row"><label class="form-label">New password (leave empty to keep)</label><input id="admNewPass" type="password" class="input-box" placeholder="min 6 chars"></div>' +
-      '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.saveAdminLogin()">Update Admin Login</button></div>' +
+        '<p style="font-size:11px;color:#94a3b8;margin-bottom:10px">Change admin email / password (takes effect next login)</p>' +
+        '<div class="form-row"><label class="form-label">Current password *</label><input id="admCurPass" type="password" class="input-box"></div>' +
+        '<div class="form-row"><label class="form-label">New email (leave empty to keep)</label><input id="admNewEmail" class="input-box" placeholder="new-admin@email.com"></div>' +
+        '<div class="form-row"><label class="form-label">New password (leave empty to keep)</label><input id="admNewPass" type="password" class="input-box" placeholder="min 6 chars"></div>' +
+        '<button class="btn-primary btn-shine" style="width:100%;padding:11px" onclick="ADM.saveAdminLogin()">Update Admin Login</button>' +
+      '</div>' +
       '<div class="ent-card"><div class="ent-card-title">Google Login</div>' +
-      '<p style="font-size:11px;color:#94a3b8">Google sign-in is controlled by the <b>GOOGLE_CLIENT_ID</b> environment variable on Render — set it there to enable the Google button on the login page.</p></div>';
+        '<p style="font-size:11px;color:#94a3b8">Google sign-in is controlled by the <b>GOOGLE_CLIENT_ID</b> environment variable on Render — set it there to enable the Google button on the login page.</p>' +
+      '</div>';
   };
 
   A.settingsSave = async function () {
@@ -120,10 +128,7 @@
     const newPass = el('admNewPass').value;
     if (!cur) return toast('Current password required', 'err');
     try {
-      const res = await window.apiFetch('/api/admin/change-login', {
-        method: 'POST',
-        body: JSON.stringify({ currentPassword: cur, newEmail: newEmail || undefined, newPassword: newPass || undefined })
-      });
+      const res = await window.apiFetch('/api/admin/change-login', { method: 'POST', body: JSON.stringify({ currentPassword: cur, newEmail: newEmail || undefined, newPassword: newPass || undefined }) });
       toast(res.message || 'Admin login updated', 'ok');
       setTimeout(function () { if (window.ALIF) window.ALIF.logout(); location.href = '/login.html'; }, 1200);
     } catch (e) { toast(e.message, 'err'); }
