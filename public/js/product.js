@@ -2,7 +2,7 @@
 (function () {
   const state = { product: null, gallery: [], activeImg: 0, rate: 84 };
   const $ = id => document.getElementById(id);
-  const esc = s => window.esc ? window.esc(s) : String(s == null ? '' : s);
+  const esc = s => (window.esc ? window.esc(s) : String(s == null ? '' : s));
   const usd = v => '$' + Number(v || 0);
   const inr = v => '≈ ₹' + Math.round(Number(v || 0) * state.rate);
 
@@ -10,7 +10,7 @@
 
   async function loadProduct() {
     const id = param('id');
-    if (!id) { show('No product specified'); return; }
+    if (!id) { showError('No product specified'); return; }
     try {
       const [p, c] = await Promise.all([
         window.apiFetch('/api/product/' + id),
@@ -26,13 +26,20 @@
       render();
       $('pdLoading').classList.add('hidden');
       $('pdContent').classList.remove('hidden');
-    } catch (e) { show(e.message || 'Product not found'); }
+      if (location.hash === '#review') {
+        setTimeout(function () {
+          const el = $('reviewSection');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 200);
+      }
+    } catch (e) { showError(e.message || 'Product not found'); }
   }
 
-  function show(msg) {
+  function showError(msg) {
     $('pdLoading').classList.add('hidden');
     const c = $('pdContent'); c.classList.remove('hidden');
-    c.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(msg) + '<div style="margin-top:12px"><a href="/index.html" class="btn-primary btn-shine">Back to Home</a></div></div>';
+    c.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(msg) +
+      '<div style="margin-top:12px"><a href="/index.html" class="btn-primary btn-shine">Back to Home</a></div></div>';
   }
 
   function render() {
@@ -50,7 +57,7 @@
         ).join('') + '</div>'
       : '';
 
-    const plansHtml = (p.plans || []).map(pl => {
+    const plansHtml = (p.plans || []).map(function (pl) {
       const orig = pl.original_price && Number(pl.original_price) > Number(pl.price)
         ? '<span style="font-size:11px;color:var(--text-dim);text-decoration:line-through;margin-right:6px">' + usd(pl.original_price) + '</span>' : '';
       return '<div class="pd-plan">' +
@@ -61,23 +68,27 @@
           '<button class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px" onclick="buyNow(' + pl.id + ')">Buy Now</button>' +
           '<button class="btn-ghost" style="padding:8px 12px;font-size:12px" onclick="addToCart(' + pl.id + ')">+ Cart</button>' +
         '</div></div>';
-    }).join('') || '<p style="font-size:12px;color:var(--text-dim)">No plans available yet.</p>';
+    }).join('') || '<p style="font-size:12px;color:var(--text-dim)">No plans available yet — check back soon.</p>';
 
     const videoHtml = p.video ? '<div style="margin:16px 0"><video src="' + esc(p.video) + '" controls playsinline style="width:100%;border-radius:16px;background:#000;max-height:280px"></video></div>' : '';
     const tagsHtml = tags.length ? '<div style="margin-bottom:12px">' + tags.map(t => '<span class="pd-tag">' + esc(t) + '</span>').join('') + '</div>' : '';
     const platformsHtml = platforms.length ? '<span><i class="fa-solid fa-desktop"></i> ' + platforms.map(x => String(x).toUpperCase()).join(' / ') + '</span>' : '';
-    const reviewsHtml = rev.map(r =>
-      '<div class="review-item"><p style="font-size:11px;color:var(--text-muted);margin-bottom:4px">' + esc(r.username || 'User') +
-      ' · <span style="color:var(--yellow)">' + '★'.repeat(r.rating || 5) + '</span> · ' + esc((r.created_at || '').slice(0, 10)) + '</p>' +
-      '<p style="font-size:12px;color:var(--text-sec)">' + esc(r.comment || '') + '</p></div>'
-    ).join('') || '<p style="font-size:12px;color:var(--text-dim)">No reviews yet.</p>';
-    const relatedHtml = (p.related || []).map(r => {
+
+    const reviewsHtml = rev.map(function (r) {
+      const who = r.username || (r.email ? r.email.split('@')[0] : 'User');
+      const verified = r.order_id ? ' <span class="badge badge-green" style="font-size:8px;padding:1px 6px">✓ Verified</span>' : '';
+      return '<div class="review-item"><p style="font-size:11px;color:var(--text-muted);margin-bottom:4px">' + esc(who) + verified +
+        ' · <span style="color:var(--yellow)">' + '★'.repeat(r.rating || 5) + '</span> · ' + esc((r.created_at || '').slice(0, 10)) + '</p>' +
+        '<p style="font-size:12px;color:var(--text-sec)">' + esc(r.comment || '') + '</p></div>';
+    }).join('') || '<p style="font-size:12px;color:var(--text-dim)">No reviews yet — be the first!</p>';
+
+    const relatedHtml = (p.related || []).map(function (r) {
       const min = (r.plans && r.plans.length) ? Math.min.apply(null, r.plans.map(pl => Number(pl.price) || 0)) : 0;
       return '<div class="cheat-card" onclick="location.href=\'/product-details.html?id=' + r.id + '\'" style="cursor:pointer">' +
         window.imgTag(r.img, r.name, 'cc-img') +
         '<h4 class="cc-title">' + esc(r.name) + '</h4>' +
         '<p class="cc-sub">' + esc(r.category || '') + '</p>' +
-        '<p class="cc-price">' + (min ? 'From ' + usd(min) + ' ' + inr(min) : 'Contact') + '</p></div>';
+        '<p class="cc-price">' + (min ? 'From ' + usd(min) + ' ' + inr(min) : 'Plans soon') + '</p></div>';
     }).join('');
 
     $('pdContent').innerHTML =
@@ -96,9 +107,10 @@
             '<span><i class="fa-solid fa-bolt"></i> Instant delivery after approval</span></div>' + tagsHtml +
           '<h3 style="font-size:14px;font-weight:800;margin-bottom:10px">Choose Plan</h3>' + plansHtml +
         '</div></div>' +
-      '<section style="margin-top:24px"><h3 style="font-size:15px;font-weight:900;margin-bottom:12px">Reviews</h3>' +
+      '<section id="reviewSection" style="margin-top:24px">' +
+        '<h3 style="font-size:15px;font-weight:900;margin-bottom:12px"><i class="fa-solid fa-star" style="color:#facc15"></i> Reviews</h3>' +
         '<div class="glass-strong" style="border-radius:16px;padding:14px;margin-bottom:12px">' +
-        '<textarea id="revText" class="input-box" style="min-height:60px" placeholder="Share your experience..."></textarea>' +
+        '<textarea id="revText" class="input-box" style="min-height:60px" placeholder="Share your experience — 5★ helps others!"></textarea>' +
         '<div style="display:flex;gap:8px;align-items:center">' +
         '<select id="revRating" class="input-box" style="margin-bottom:0;width:100px;flex-shrink:0">' +
         '<option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>' +
@@ -114,16 +126,19 @@
     const img = $('pdImg'); if (img) img.src = state.gallery[i];
     document.querySelectorAll('.pd-gallery img').forEach(function (el, idx) { el.classList.toggle('active', idx === i); });
   };
+
   window.buyNow = async function (planId) {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
     try { await window.apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: planId }) }); location.href = '/cart.html'; }
     catch (e) { window.toast(e.message, 'err'); }
   };
+
   window.addToCart = async function (planId) {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html'; return; }
     try { await window.apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: planId }) }); window.toast('Added to cart', 'ok'); window.loadCartBadge(); }
     catch (e) { window.toast(e.message, 'err'); }
   };
+
   window.submitReview = async function () {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html'; return; }
     const comment = $('revText').value.trim();
@@ -137,7 +152,7 @@
     } catch (e) { window.toast(e.message, 'err'); }
   };
 
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
     if (window.initHeaderAuth) window.initHeaderAuth();
     loadProduct();
   });
