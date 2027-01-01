@@ -256,21 +256,38 @@ app.get('/api/admin/order/:id', auth, isAdmin, wrap(async (req, res) => {
 app.post('/api/admin/approve-order', auth, isAdmin, wrap(async (req, res) => {
   const orderId = Number((req.body || {}).orderId);
   if (!orderId) return res.status(400).json({ error: 'orderId required' });
+  const manualRaw = String((req.body || {}).keys || '').trim();
+  const manualKeys = manualRaw ? manualRaw.split('\n').map(k => k.trim()).filter(Boolean) : [];
   const o = await get(`SELECT * FROM orders WHERE id=?`, [orderId]);
   if (!o) return res.status(404).json({ error: 'Not found' });
   if (o.status !== 'Pending') return res.status(400).json({ error: 'Already processed' });
   const items = await all(`SELECT * FROM order_items WHERE order_id=?`, [o.id]);
-  for (const it of items) {
-    if (it.delivered_key) continue;
-    const k = await get(`SELECT id,key_string FROM keys WHERE plan_id=? AND status='available' LIMIT 1`, [it.plan_id]);
-    const dv = k ? k.key_string : 'OUT-OF-STOCK-CONTACT-ADMIN';
-    if (k) await run(`UPDATE keys SET status='sold',order_id=?,delivered_at=CURRENT_TIMESTAMP WHERE id=?`, [o.id, k.id]);
+  const undelivered = items.filter(it => !it.delivered_key);
+  let mi = 0, manualUsed = 0, autoUsed = 0, outOfStock = 0;
+  for (const it of undelivered) {
+    let dv;
+    if (manualKeys[mi]) {
+      dv = manualKeys[mi]; mi++; manualUsed++;
+    } else {
+      const k = await get(`SELECT id,key_string FROM keys WHERE plan_id=? AND status='available' LIMIT 1`, [it.plan_id]);
+      if (k) {
+        dv = k.key_string;
+        await run(`UPDATE keys SET status='sold',order_id=?,delivered_at=CURRENT_TIMESTAMP WHERE id=?`, [o.id, k.id]);
+        autoUsed++;
+      } else {
+        dv = 'OUT-OF-STOCK-CONTACT-ADMIN';
+        outOfStock++;
+      }
+    }
     await run(`UPDATE order_items SET delivered_key=? WHERE id=?`, [dv, it.id]);
   }
   await run(`UPDATE orders SET status='Paid', delivered_at=CURRENT_TIMESTAMP WHERE id=?`, [o.id]);
   if (o.user_id) await run(`INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)`, [o.user_id, 'order', 'Order #' + o.id + ' approved — keys delivered']);
-  await logActivity(req.user.id, 'order_approve', 'order:' + orderId, null, req.ip);
-  res.json({ message: 'Approved' });
+  await logActivity(req.user.id, 'order_approve', 'order:' + orderId, { manualUsed, autoUsed, outOfStock }, req.ip);
+  res.json({
+    message: 'Approved — ' + manualUsed + ' manual key(s)' + (autoUsed ? ', ' + autoUsed + ' auto' : '') + (outOfStock ? ', ' + outOfStock + ' out-of-stock' : ''),
+    manualUsed, autoUsed, outOfStock
+  });
 }));
 
 app.post('/api/admin/reject-order', auth, isAdmin, wrap(async (req, res) => {
