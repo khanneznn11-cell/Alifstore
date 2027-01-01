@@ -47,7 +47,6 @@
     return '<span class="ent-b ' + (m[st] || 'gray') + '">' + esc(st || '—') + '</span>';
   };
 
-  // ---- edit modal (photo/video picker; 'icon' ab sirf text — image tabhi jab type='image' ho ya img/cover/logo) ----
   A.openEdit = function (opts) {
     A.state.form = opts;
     if (el('editTitle')) el('editTitle').textContent = opts.title || 'Edit';
@@ -75,7 +74,7 @@
     A.openM('editModal');
   };
 
-  A.uploadFile = async function (file, targetId) {
+  A.uploadFile = async function (file, targetId, previewId) {
     if (!file) return;
     const target = el(targetId); if (!target) return;
     const old = target.value; target.value = 'Uploading...';
@@ -87,13 +86,18 @@
         r.readAsDataURL(file);
       });
       const res = await window.apiFetch('/api/upload', { method: 'POST', body: JSON.stringify({ filename: file.name, type: file.type, data: data }) });
-      target.value = res.url; A.toast('Uploaded', 'ok');
+      target.value = res.url;
+      if (previewId) {
+        const p = el(previewId);
+        if (p) { p.src = res.url; p.style.display = 'block'; }
+      }
+      A.toast('Uploaded', 'ok');
     } catch (e) { target.value = old; A.toast(e.message || 'Upload failed', 'err'); }
   };
 
-  A.pickFile = function (inputId, targetId) {
+  A.pickFile = function (inputId, targetId, previewId) {
     const inp = el(inputId); if (!inp) return;
-    inp.onchange = function () { A.uploadFile(inp.files[0], targetId); inp.value = ''; };
+    inp.onchange = function () { A.uploadFile(inp.files[0], targetId, previewId); inp.value = ''; };
     inp.click();
   };
 
