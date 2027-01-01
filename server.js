@@ -16,9 +16,8 @@ function load(p) {
 load('./routes_auth');
 load('./routes_shop');
 load('./routes_order');
+load('./routes_chat');
 load('./routes_admin1');
-load('./routes_admin2');
-load('./routes_admin3');
 load('./admin_api');
 load('./admin_api2');
 load('./admin_api3');
