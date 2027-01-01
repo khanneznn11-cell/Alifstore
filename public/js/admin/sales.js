@@ -3,6 +3,7 @@
   const A = window.ADM;
   const el = A.el, esc = A.esc, money = A.money, toast = A.toast;
 
+  // ============ ORDERS ============
   A.renderers.orders = async function () {
     const list = await window.apiFetch('/api/admin/orders');
     el('admPanel').innerHTML = A.head('Orders') +
@@ -15,12 +16,32 @@
             '<button class="btn-danger" style="padding:4px 8px;font-size:10px" onclick="ADM.orderReject(' + o.id + ')">Reject</button>' : '—') + '</td></tr>';
       }));
   };
-  A.orderApprove = function (id) {
-    A.askConfirm('Approve order #' + id + '?', async function () {
-      try { await window.apiFetch('/api/admin/approve-order', { method: 'POST', body: JSON.stringify({ orderId: id }) }); toast('Approved', 'ok'); A.renderers.orders(); }
-      catch (e) { toast(e.message, 'err'); }
+
+  A.orderApprove = async function (id) {
+    let o = null;
+    try { o = await window.apiFetch('/api/admin/order/' + id); } catch (e) {}
+    const itemList = o ? (o.items || []) : [];
+    const need = itemList.filter(it => !it.delivered_key).length;
+    const summary = itemList.map(function (it, i) {
+      return (i + 1) + '. ' + (it.product_name || '') + ' — ' + (it.plan_name || '') +
+        ' · ' + money(it.price) + (it.delivered_key ? ' [delivered]' : ' [needs key]');
+    }).join('\n');
+    A.openEdit({
+      title: 'Approve Order #' + id,
+      fields: [
+        { name: 'info', label: 'Order items (' + need + ' key(s) needed)', type: 'textarea', rows: 3, value: summary || '(no items)' },
+        { name: 'keys', label: 'Paste key(s) — one per line (leave empty to auto-pick from inventory)', type: 'textarea', rows: 4, value: '', placeholder: 'ALIF-KEY-0001\nALIF-KEY-0002' }
+      ],
+      onSave: async function (d) {
+        try {
+          const res = await window.apiFetch('/api/admin/approve-order', { method: 'POST', body: JSON.stringify({ orderId: id, keys: d.keys || '' }) });
+          toast(res.message || 'Approved', 'ok');
+          A.renderers.orders();
+        } catch (e) { toast(e.message, 'err'); }
+      }
     });
   };
+
   A.orderReject = function (id) {
     A.askConfirm('Reject order #' + id + '?', async function () {
       try { await window.apiFetch('/api/admin/reject-order', { method: 'POST', body: JSON.stringify({ orderId: id }) }); toast('Rejected', 'ok'); A.renderers.orders(); }
@@ -28,6 +49,7 @@
     });
   };
 
+  // ============ TOPUPS ============
   A.renderers.topups = async function () {
     const list = await window.apiFetch('/api/admin/topups');
     el('admPanel').innerHTML = A.head('Top-ups') +
@@ -39,6 +61,7 @@
             '<button class="btn-danger" style="padding:4px 8px;font-size:10px" onclick="ADM.topupAct(' + t.id + ',\'reject\')">Reject</button>' : '—') + '</td></tr>';
       }));
   };
+
   A.topupAct = function (id, action) {
     A.askConfirm('Confirm ' + action + '?', async function () {
       try { await window.apiFetch('/api/admin/topup-action', { method: 'POST', body: JSON.stringify({ id: id, action: action }) }); toast('Done', 'ok'); A.renderers.topups(); }
@@ -46,6 +69,7 @@
     });
   };
 
+  // ============ COUPONS ============
   A.regCrud('coupons', { title: 'Coupons', columns: [
     { key: 'code', label: 'Code' }, { key: 'type', label: 'Type' }, { key: 'value', label: 'Value' },
     { key: 'used_count', label: 'Used' }, { key: 'max_uses', label: 'Max' }, { key: 'enabled', label: 'Enabled' }
@@ -56,6 +80,7 @@
     { name: 'max_uses', label: 'Max uses', type: 'number' }, { name: 'enabled', label: 'Enabled', type: 'checkbox' }
   ]});
 
+  // ============ PAYMENT METHODS ============
   A.regCrud('payment-methods', { title: 'Payment Methods', endpoint: '/api/admin/payment-methods', columns: [
     { key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'type', label: 'Type' }, { key: 'enabled', label: 'Enabled' }
   ], fields: [
@@ -65,6 +90,7 @@
     { name: 'enabled', label: 'Enabled', type: 'checkbox' }, { name: 'sort', label: 'Sort', type: 'number' }
   ]});
 
+  // ============ PAYMENT EVENTS ============
   A.renderers.payments = async function () {
     let list = [];
     try { list = await window.apiFetch('/api/admin2/payment-events?limit=200'); }
@@ -83,6 +109,7 @@
       }));
   };
 
+  // ============ RECONCILIATION ============
   A.renderers.reconciliation = async function () {
     let r;
     try { r = await window.apiFetch('/api/admin2/reconciliation'); }
