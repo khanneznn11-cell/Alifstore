@@ -2,9 +2,7 @@
 (function () {
   window.FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">' +
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#0a1224"/><stop offset="1" stop-color="#1a1140"/>' +
-      '</linearGradient></defs>' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1224"/><stop offset="1" stop-color="#1a1140"/></linearGradient></defs>' +
       '<rect width="320" height="200" fill="url(#g)"/>' +
       '<text x="160" y="108" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="#38bdf8" text-anchor="middle" opacity=".6">ALIF.STORE</text>' +
     '</svg>'
@@ -21,9 +19,7 @@
   };
   window.imgTag = function (src, alt, cls) {
     const safe = src ? String(src) : window.FALLBACK_IMG;
-    return '<img class="' + (cls || '') + '" src="' + window.esc(safe) +
-      '" alt="' + window.esc(alt || '') + '" loading="lazy" ' +
-      'onerror="this.onerror=null;this.src=\'' + window.FALLBACK_IMG + '\'">';
+    return '<img class="' + (cls || '') + '" src="' + window.esc(safe) + '" alt="' + window.esc(alt || '') + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + window.FALLBACK_IMG + '\'">';
   };
   window.toast = function (msg, type) {
     let wrap = document.querySelector('.toast-wrap');
@@ -69,12 +65,32 @@
     catch (e) { window.ALIF.logout(); return null; }
   };
 
-  // ---- auto logo + site info on every page ----
+  // ============ THEME (light/dark) ============
+  window.applyTheme = function () {
+    try {
+      const t = localStorage.getItem('alif_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+        b.innerHTML = t === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+        b.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      });
+    } catch (e) {}
+  };
+  window.toggleTheme = function () {
+    try {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('alif_theme', next);
+      window.applyTheme();
+    } catch (e) {}
+  };
+
+  // ============ SITE INFO (auto logo on every page) ============
   window.applySiteInfo = async function () {
     try {
       const c = await (await fetch('/api/site-info')).json();
-      const brands = document.querySelectorAll('.brand');
-      brands.forEach(function (brand) {
+      document.querySelectorAll('.brand').forEach(function (brand) {
         let img = brand.querySelector('#siteLogoImg');
         let tile = brand.querySelector('#siteLogoTile');
         if (!img && c.logo) {
@@ -92,7 +108,7 @@
       const tg = document.getElementById('heroTelegram');
       if (tg && c.telegram) tg.href = c.telegram;
       const mq = document.querySelector('.animate-marquee');
-      if (mq && (c.announcements && c.announcements.length || c.announcement)) {
+      if (mq && ((c.announcements && c.announcements.length) || c.announcement)) {
         const list = (c.announcements && c.announcements.length) ? c.announcements : [c.announcement];
         const html = list.map(a => '<span><i class="fa-solid fa-snowflake"></i> ' + window.esc(a) + '</span>').join('');
         mq.innerHTML = html + html;
@@ -106,10 +122,8 @@
     const adminBtn = document.getElementById('navAdminBtn');
     const avatarImg = document.getElementById('navAvatar');
     if (!window.ALIF) return;
-
     let me = null;
     if (window.ALIF.isLoggedIn()) me = await window.validateSession();
-
     if (me) {
       if (loginBtn) loginBtn.classList.add('hidden');
       if (profileBtn) profileBtn.classList.remove('hidden');
@@ -121,12 +135,13 @@
       if (profileBtn) profileBtn.classList.add('hidden');
       if (adminBtn) adminBtn.classList.add('hidden');
     }
-
     window.applySiteInfo();
+    window.applyTheme();
   };
 
   window.initReveal = function () { document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); }); };
 
-  // auto logo on any page that has utils.js
-  document.addEventListener('DOMContentLoaded', function () { if (window.applySiteInfo) window.applySiteInfo(); });
+  // run theme immediately on any page that loads utils.js
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.applyTheme);
+  else window.applyTheme();
 })();
