@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/css/animations.css?v=10">
 <link rel="stylesheet" href="/css/responsive.css?v=10">
 <link rel="stylesheet" href="/css/xmas.css?v=10">
+<link rel="stylesheet" href="/css/theme.css?v=10">
 </head>
 <body class="page-enter" style="padding-bottom:24px">
 
@@ -39,6 +40,7 @@
     </div>
   </div>
   <div class="header-actions">
+    <button class="icon-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Theme"></button>
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
     <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile"><img id="navAvatar" src="" alt="" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
@@ -48,7 +50,6 @@
 <main style="max-width:720px;margin:0 auto;padding:20px 16px 40px">
   <h1 style="font-size:22px;font-weight:900;margin-bottom:6px">Contact Us</h1>
   <p style="font-size:12px;color:var(--text-muted);margin-bottom:18px">We're here 24/7</p>
-
   <div class="glass-strong" style="border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px">
     <div style="display:flex;gap:12px;align-items:center">
       <div style="width:40px;height:40px;border-radius:12px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.28);color:#7dd3fc;display:grid;place-items:center"><i class="fa-brands fa-telegram"></i></div>
@@ -77,10 +78,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     const c = await (await fetch('/api/site-info')).json();
     if (c.telegram) document.getElementById('tgLink').href = c.telegram;
     if (c.contact_email) document.getElementById('contactEmail').textContent = c.contact_email;
-    if (c.logo) {
-      const img = document.getElementById('siteLogoImg'), tile = document.getElementById('siteLogoTile');
-      if (img && tile) { img.src = c.logo; img.classList.remove('hidden'); tile.classList.add('hidden'); }
-    }
   } catch (e) {}
 });
 </script>
