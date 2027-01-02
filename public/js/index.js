@@ -1,6 +1,6 @@
 'use strict';
 (function () {
-  const state = { games: [], products: [], faqs: [], activeDevice: 'all', currentProduct: null, rate: 84 };
+  const state = { games: [], products: [], activeDevice: 'all', currentProduct: null, rate: 84 };
   const $ = id => document.getElementById(id);
   const esc = s => (window.esc ? window.esc(s) : String(s == null ? '' : s));
   const money = v => (window.money ? window.money(v) : '$' + Number(v || 0));
@@ -10,11 +10,7 @@
     const pal = [['#5b21b6','#be185d'],['#0e7490','#15803d'],['#b45309','#b91c1c'],['#4338ca','#0284c7'],['#9d174d','#6d28d9']];
     const p = pal[(seed || 0) % pal.length];
     const t = String(name || 'Game').slice(0, 10).toUpperCase().replace(/[<>&]/g, '');
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">' +
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs>' +
-      '<rect width="320" height="200" fill="url(#g)"/>' +
-      '<circle cx="260" cy="40" r="60" fill="rgba(255,255,255,.14)"/>' +
-      '<text x="160" y="112" font-family="Inter,Arial" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">' + t + '</text></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs><rect width="320" height="200" fill="url(#g)"/><circle cx="260" cy="40" r="60" fill="rgba(255,255,255,.14)"/><text x="160" y="112" font-family="Inter,Arial" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">' + t + '</text></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
   function coverOf(g, i) { return g.cover_resolved || g.cover || g.icon || svgCover(g.name, i); }
@@ -25,17 +21,11 @@
     if (t.includes('pc') || t.includes('steam') || t.includes('windows')) return 'pc';
     return 'all';
   }
-  function minPriceOf(list) {
-    const arr = [];
-    list.forEach(p => (p.plans || []).forEach(pl => arr.push(Number(pl.price) || 0)));
-    return arr.length ? Math.min.apply(null, arr) : 0;
-  }
   function planPills(p) {
     if (!p.plans || !p.plans.length) return '';
     return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">' +
       p.plans.slice(0, 4).map(pl =>
-        '<span style="font-size:9px;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:#7dd3fc;font-weight:700">' +
-        esc(pl.name) + ' ' + money(pl.price) + '</span>'
+        '<span style="font-size:9px;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:#7dd3fc;font-weight:700">' + esc(pl.name) + ' ' + money(pl.price) + '</span>'
       ).join('') + '</div>';
   }
 
@@ -59,8 +49,7 @@
       else if (pr && Array.isArray(pr.products)) products = pr.products;
     } catch (e) {}
     try { const c = await (await fetch('/api/currency')).json(); state.rate = Number(c.usd_to_inr) || 84; } catch (e) {}
-    state.games = games;
-    state.products = products;
+    state.games = games; state.products = products;
     if ($('statGames')) $('statGames').textContent = games.length;
     if ($('statCheats')) $('statCheats').textContent = products.length;
     renderGames();
@@ -69,24 +58,17 @@
 
   function renderGames() {
     const grid = $('gameGrid'); if (!grid) return;
-    if (!state.games.length) {
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-gamepad"></i>No games yet — add from Admin</div>';
-      return;
-    }
+    if (!state.games.length) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-gamepad"></i>No games yet — add from Admin</div>'; return; }
     grid.innerHTML = state.games.map(function (g, i) {
       const list = state.products.filter(p => (p.category || '').toLowerCase() === (g.name || '').toLowerCase() || p.game_id === g.id);
-      const min = minPriceOf(list);
+      const min = (function () { const arr = []; list.forEach(p => (p.plans || []).forEach(pl => arr.push(Number(pl.price) || 0))); return arr.length ? Math.min.apply(null, arr) : 0; })();
       const cover = coverOf(g, i);
-      const slug = g.slug_resolved || g.slug || (g.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      return '<div class="game-tile" onclick="location.href=\'/game.html?slug=' + encodeURIComponent(slug) + '\'">' +
+      return '<div class="game-tile" onclick="location.href=\'/game.html?id=' + g.id + '\'">' +
         '<img class="gt-bg" src="' + esc(cover) + '" alt="' + esc(g.name) + '" onerror="this.style.display=\'none\'">' +
-        '<div class="gt-grad"></div>' +
-        '<span class="gt-undet"><span class="d"></span> UNDETECTED</span>' +
-        '<div class="gt-info">' +
-          '<p class="gt-name">' + esc(g.name) + '</p>' +
-          '<p class="gt-count">' + list.length + (list.length === 1 ? ' product' : ' products') + '</p>' +
-          '<p class="gt-from">from <span class="gt-price">' + (min ? money(min) : '—') + '</span></p>' +
-        '</div></div>';
+        '<div class="gt-grad"></div><span class="gt-undet"><span class="d"></span> UNDETECTED</span>' +
+        '<div class="gt-info"><p class="gt-name">' + esc(g.name) + '</p>' +
+        '<p class="gt-count">' + list.length + (list.length === 1 ? ' product' : ' products') + '</p>' +
+        '<p class="gt-from">from <span class="gt-price">' + (min ? money(min) : '—') + '</span></p></div></div>';
     }).join('');
   }
 
@@ -110,22 +92,26 @@
         const min = (p.plans && p.plans.length) ? Math.min.apply(null, p.plans.map(pl => Number(pl.price) || 0)) : 0;
         return '<div class="cheat-card">' +
           '<div style="position:relative;cursor:pointer" onclick="openProduct(' + p.id + ')">' +
-          '<img class="cc-img" src="' + esc(p.img || svgCover(p.name, p.id)) + '" onerror="this.onerror=null;this.src=\'' + svgCover(p.name, p.id) + '\'">' +
-          '</div>' +
+          '<img class="cc-img" src="' + esc(p.img || svgCover(p.name, p.id)) + '" onerror="this.onerror=null;this.src=\'' + svgCover(p.name, p.id) + '\'"></div>' +
           '<h4 class="cc-title">' + esc(p.name) + '</h4>' +
           '<p class="cc-sub">' + esc(p.category || '') + ' · <span style="color:#4ade80">●</span> Live</p>' +
           '<p class="cc-price">' + (min ? 'From ' + money(min) + ' <span style="font-size:10px;color:var(--text-muted);font-weight:600">' + inr(min) + '</span>' : 'Plans soon') + '</p>' +
           planPills(p) +
-          '<button class="btn-primary btn-shine" style="width:100%;margin-top:auto" onclick="openProduct(' + p.id + ')">Buy Now</button>' +
-        '</div>';
+          '<button class="btn-primary btn-shine" style="width:100%;margin-top:auto" onclick="openProduct(' + p.id + ')">Buy Now</button></div>';
       }).join('') || '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i>No cheats found</div>';
     }
   };
   window.setDevice = d => { state.activeDevice = d; window.renderCheats(); };
 
   window.openProduct = async function (id) {
+    let p = null;
+    try { p = await window.apiFetch('/api/product/' + id); }
+    catch (e) {
+      p = (state.products || []).find(x => String(x.id) === String(id)) || null;
+      if (!p) return window.toast('Product not found', 'err');
+      p.reviews = p.reviews || [];
+    }
     try {
-      const p = await window.apiFetch('/api/product/' + id);
       state.currentProduct = p;
       if (!p.plans || !p.plans.length) window.toast('Plans coming soon — add plans in admin', 'err');
       if ($('pmImg')) $('pmImg').src = p.img || svgCover(p.name, p.id);
@@ -133,7 +119,7 @@
       if ($('pmGame')) $('pmGame').textContent = p.category || '';
       if ($('pmDesc')) $('pmDesc').textContent = p.description || 'Premium undetected cheat.';
       const rev = p.reviews || [];
-      const avg = rev.length ? (rev.reduce((s, r) => s + (r.rating || 0), 0) / rev.length).toFixed(1) : '0.0';
+      const avg = rev.length ? (rev.reduce((s, r) => s + (r.rating || 0), 0) / rev.length).toFixed(1) : ((p.rating && p.rating.avg) ? Number(p.rating.avg).toFixed(1) : '0.0');
       if ($('pmRating')) $('pmRating').textContent = '⭐ ' + avg + ' / 5.0 (' + rev.length + ' reviews)';
       if ($('pmVideoWrap')) { if (p.video) { $('pmVideoWrap').classList.remove('hidden'); $('pmVideo').src = p.video; } else $('pmVideoWrap').classList.add('hidden'); }
       if ($('pmPlans')) {
