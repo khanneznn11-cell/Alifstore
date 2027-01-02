@@ -1,9 +1,7 @@
-// ALIF STORE — global click sound + mute toggle
+'use strict';
 (function () {
-  'use strict';
   const STORAGE_KEY = 'alif_sound_enabled';
-  let audioCtx = null;
-  let lastPlay = 0;
+  let audioCtx = null, lastPlay = 0;
 
   function isEnabled() {
     try { return localStorage.getItem(STORAGE_KEY) !== 'off'; }
@@ -12,9 +10,8 @@
   function setEnabled(v) {
     try { localStorage.setItem(STORAGE_KEY, v ? 'on' : 'off'); } catch (e) {}
     if (v) document.documentElement.removeAttribute('data-sound-off');
-    else   document.documentElement.setAttribute('data-sound-off', '');
+    else document.documentElement.setAttribute('data-sound-off', '');
   }
-
   if (!isEnabled()) document.documentElement.setAttribute('data-sound-off', '');
 
   function ensureCtx() {
