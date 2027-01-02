@@ -126,19 +126,16 @@
     const img = $('pdImg'); if (img) img.src = state.gallery[i];
     document.querySelectorAll('.pd-gallery img').forEach(function (el, idx) { el.classList.toggle('active', idx === i); });
   };
-
   window.buyNow = async function (planId) {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
     try { await window.apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: planId }) }); location.href = '/cart.html'; }
     catch (e) { window.toast(e.message, 'err'); }
   };
-
   window.addToCart = async function (planId) {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html'; return; }
     try { await window.apiFetch('/api/cart', { method: 'POST', body: JSON.stringify({ plan_id: planId }) }); window.toast('Added to cart', 'ok'); window.loadCartBadge(); }
     catch (e) { window.toast(e.message, 'err'); }
   };
-
   window.submitReview = async function () {
     if (!window.ALIF.isLoggedIn()) { location.href = '/login.html'; return; }
     const comment = $('revText').value.trim();
@@ -152,7 +149,7 @@
     } catch (e) { window.toast(e.message, 'err'); }
   };
 
-  document.addEventListener('DOMContentLoaded', async function () {
+  document.addEventListener('DOMContentLoaded', function () {
     if (window.initHeaderAuth) window.initHeaderAuth();
     loadProduct();
   });
