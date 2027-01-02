@@ -16,8 +16,10 @@
 <link rel="stylesheet" href="/css/animations.css?v=10">
 <link rel="stylesheet" href="/css/responsive.css?v=10">
 <link rel="stylesheet" href="/css/xmas.css?v=10">
+<link rel="stylesheet" href="/css/theme.css?v=10">
 <style>
 html { background:#04081a; }
+html[data-theme="light"] { background:#f8fafc; }
 .bottom-nav .nav-item { width: 54px !important; }
 body { background:transparent !important; padding-left:0 !important; padding-bottom:96px !important; padding-top:0 !important; }
 .reveal { opacity:1 !important; transform:none !important; }
@@ -155,6 +157,7 @@ body { background:transparent !important; padding-left:0 !important; padding-bot
   <div class="header-actions">
     <button class="icon-btn" onclick="openSearch()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <button class="icon-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Theme"></button>
     <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin"><i class="fa-solid fa-shield-halved"></i></button>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 15px;font-size:12px">Log in</a>
