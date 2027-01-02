@@ -18,25 +18,41 @@
     const slug = param('slug');
     if (!id && !slug) return null;
 
+    // 1) direct endpoints
     if (id) {
       try { return await window.apiFetch('/api/game-by-id/' + encodeURIComponent(id)); } catch (e) {}
+      try { return await window.apiFetch('/api/game/' + encodeURIComponent(id)); } catch (e) {}
     }
     if (slug) {
       try { return await window.apiFetch('/api/game/' + encodeURIComponent(slug)); } catch (e) {}
     }
+
+    // 2) fallback: build from /api/games + /api/products
     try {
-      const list = await fetch('/api/games').then(r => r.json());
+      const [gamesRaw, prodRaw] = await Promise.all([
+        fetch('/api/games').then(r => r.json()).catch(() => []),
+        fetch('/api/products?limit=100').then(r => r.json()).catch(() => null)
+      ]);
+      const games = Array.isArray(gamesRaw) ? gamesRaw : [];
+      let products = [];
+      if (Array.isArray(prodRaw)) products = prodRaw;
+      else if (prodRaw && Array.isArray(prodRaw.products)) products = prodRaw.products;
+
       const key = String(id || slug || '').toLowerCase();
-      const found = (Array.isArray(list) ? list : []).find(function (x) {
+      const keySpaced = key.replace(/-/g, ' ');
+      const g = games.find(function (x) {
         const s1 = (x.slug_resolved || x.slug || '').toLowerCase();
         const s2 = (x.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        return s1 === key || s2 === key || String(x.id) === key || (x.name || '').toLowerCase() === key;
+        const n  = (x.name || '').toLowerCase();
+        return String(x.id) === key || s1 === key || s2 === key || n === key || n === keySpaced;
       });
-      if (found) {
-        try { return await window.apiFetch('/api/game-by-id/' + found.id); } catch (e) {}
-      }
-    } catch (e) {}
-    return null;
+      if (!g) return null;
+      const prods = products.filter(function (p) {
+        return String(p.game_id) === String(g.id) ||
+               (p.category || '').toLowerCase() === (g.name || '').toLowerCase();
+      });
+      return Object.assign({}, g, { products: prods });
+    } catch (e) { return null; }
   }
 
   async function loadGame() {
