@@ -16,7 +16,9 @@
 <link rel="stylesheet" href="/css/animations.css?v=10">
 <link rel="stylesheet" href="/css/responsive.css?v=10">
 <link rel="stylesheet" href="/css/xmas.css?v=10">
+<link rel="stylesheet" href="/css/theme.css?v=10">
 <style>
+.bottom-nav .nav-item { width: 54px !important; }
 .chat-wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 110px; }
 .chat-box { background: linear-gradient(180deg, rgba(12,28,54,.84), rgba(6,14,30,.96)); border: 1px solid rgba(96,165,250,.18); border-radius: 18px; height: calc(100vh - 300px); min-height: 360px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
 .chat-list { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
@@ -33,7 +35,13 @@
 .chat-send:disabled { opacity: .5; }
 .chat-gate { text-align: center; padding: 26px 16px; }
 .chat-gate .lock-ic { width: 48px; height: 48px; border-radius: 14px; background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.3); color: #7dd3fc; display: grid; place-items: center; margin: 0 auto 12px; font-size: 18px; }
-.chat-day-sep { text-align: center; font-size: 10px; color: #64748b; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; margin: 6px 0; }
+html[data-theme="light"] .chat-box { background: linear-gradient(180deg, #ffffff, #f8fafc); border-color: rgba(15,23,42,.1); }
+html[data-theme="light"] .chat-msg { background: #f1f5f9; border-color: rgba(15,23,42,.08); }
+html[data-theme="light"] .chat-msg .txt { color: #0f172a; }
+html[data-theme="light"] .chat-msg.mine { background: linear-gradient(135deg, #dbeafe, #ede9fe); border-color: rgba(37,99,235,.3); }
+html[data-theme="light"] .chat-msg .who { color: #1d4ed8; }
+html[data-theme="light"] .chat-input-row { background: #f8fafc; border-top-color: rgba(15,23,42,.08); }
+html[data-theme="light"] .chat-input-row textarea { background: #ffffff; border-color: rgba(15,23,42,.15); color: #0f172a; }
 </style>
 </head>
 <body class="page-enter" style="padding-bottom: 90px">
@@ -58,6 +66,7 @@
     </div>
   </div>
   <div class="header-actions">
+    <button class="icon-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Theme"></button>
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
     <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
@@ -109,24 +118,6 @@
   const $ = id => document.getElementById(id);
   const esc = s => (window.esc ? window.esc(s) : String(s == null ? '' : s));
 
-  function injectStyle() {
-    if (document.getElementById('chatNavStyle')) return;
-    const st = document.createElement('style');
-    st.id = 'chatNavStyle';
-    st.textContent = '.bottom-nav .nav-item { width: 54px !important; }';
-    document.head.appendChild(st);
-  }
-
-  async function loadSiteInfo() {
-    try {
-      const c = await (await fetch('/api/site-info')).json();
-      if (c.logo) {
-        const img = $('siteLogoImg'), tile = $('siteLogoTile');
-        if (img && tile) { img.src = c.logo; img.classList.remove('hidden'); tile.classList.add('hidden'); }
-      }
-    } catch (e) {}
-  }
-
   function render(list, append) {
     const box = $('chatList');
     if (!append) box.innerHTML = '';
@@ -162,9 +153,7 @@
       if (list.length) {
         lastId = list[list.length - 1].id;
         render(list, append);
-      } else if (!append) {
-        render([], false);
-      }
+      } else if (!append) { render([], false); }
     } catch (e) {}
   }
 
@@ -173,8 +162,7 @@
     const inp = $('chatInput');
     const msg = inp.value.trim();
     if (!msg) return;
-    const btn = $('chatSendBtn');
-    btn.disabled = true;
+    const btn = $('chatSendBtn'); btn.disabled = true;
     try {
       await window.apiFetch('/api/chat/messages', { method: 'POST', body: JSON.stringify({ message: msg }) });
       inp.value = '';
@@ -184,10 +172,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', async function () {
-    injectStyle();
     if (window.initHeaderAuth) window.initHeaderAuth();
-    loadSiteInfo();
-
     let me = null;
     if (window.validateSession) me = await window.validateSession();
     else if (window.ALIF && window.ALIF.isLoggedIn()) me = window.ALIF.getUser();
@@ -198,18 +183,12 @@
       $('chatGate').classList.remove('hidden');
       $('chatInputRow').classList.add('hidden');
     }
-
     await fetchMessages(false);
     pollTimer = setInterval(function () { fetchMessages(true); }, 4000);
 
     const inp = $('chatInput');
-    inp.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.sendChat(); }
-    });
-    inp.addEventListener('input', function () {
-      inp.style.height = 'auto';
-      inp.style.height = Math.min(92, inp.scrollHeight) + 'px';
-    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.sendChat(); } });
+    inp.addEventListener('input', function () { inp.style.height = 'auto'; inp.style.height = Math.min(92, inp.scrollHeight) + 'px'; });
   });
 })();
 </script>
