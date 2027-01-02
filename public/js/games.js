@@ -9,18 +9,40 @@
     const pal = [['#5b21b6','#be185d'],['#0e7490','#15803d'],['#b45309','#b91c1c'],['#4338ca','#0284c7']];
     const p = pal[(seed || 0) % pal.length];
     const label = String(name || 'Game').slice(0, 12).replace(/[<>&]/g, '');
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">' +
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs>' +
-      '<rect width="320" height="200" fill="url(#g)"/>' +
-      '<text x="160" y="110" font-family="Inter,Arial" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">' + label + '</text></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs><rect width="320" height="200" fill="url(#g)"/><text x="160" y="110" font-family="Inter,Arial" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">' + label + '</text></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
 
-  async function loadGame() {
+  async function resolveGame() {
+    const id = param('id');
     const slug = param('slug');
-    if (!slug) { showError('No game specified'); return; }
+    if (!id && !slug) return null;
+
+    if (id) {
+      try { return await window.apiFetch('/api/game-by-id/' + encodeURIComponent(id)); } catch (e) {}
+    }
+    if (slug) {
+      try { return await window.apiFetch('/api/game/' + encodeURIComponent(slug)); } catch (e) {}
+    }
     try {
-      const g = await window.apiFetch('/api/game/' + encodeURIComponent(slug));
+      const list = await fetch('/api/games').then(r => r.json());
+      const key = String(id || slug || '').toLowerCase();
+      const found = (Array.isArray(list) ? list : []).find(function (x) {
+        const s1 = (x.slug_resolved || x.slug || '').toLowerCase();
+        const s2 = (x.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        return s1 === key || s2 === key || String(x.id) === key || (x.name || '').toLowerCase() === key;
+      });
+      if (found) {
+        try { return await window.apiFetch('/api/game-by-id/' + found.id); } catch (e) {}
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function loadGame() {
+    try {
+      const g = await resolveGame();
+      if (!g) { showError('Game not found'); return; }
       render(g);
       $('gLoading').classList.add('hidden');
       $('gContent').classList.remove('hidden');
@@ -31,11 +53,11 @@
     $('gLoading').classList.add('hidden');
     const c = $('gContent'); c.classList.remove('hidden');
     c.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(msg) +
-      '<div style="margin-top:12px"><a href="/games.html" class="btn-primary btn-shine">Browse Games</a></div></div>';
+      '<div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a href="/games.html" class="btn-primary btn-shine">Browse Games</a><a href="/index.html" class="btn-ghost">Home</a></div></div>';
   }
 
   function render(g) {
-    const cover = g.cover || g.icon || fallbackCover(g.name, 1);
+    const cover = g.cover_resolved || g.cover || g.icon || fallbackCover(g.name, g.id || 1);
     const products = g.products || [];
 
     const productsHtml = products.length ? products.map(function (p) {
@@ -58,7 +80,7 @@
             '<button style="font-size:10px;color:var(--accent);font-weight:800;margin-top:4px;background:none;border:0" onclick="location.href=\'/product-details.html?id=' + p.id + '\'">Details →</button>' +
           '</div>' +
           '<div style="text-align:right;font-size:11px;font-weight:800;color:var(--accent)">' + (min ? 'from ' + money(min) : '') + '</div>' +
-        '</div>' + plans + '</div>';
+        '</div>' + (plans || '<p style="font-size:11px;color:var(--text-dim)">No plans yet — add from admin.</p>') + '</div>';
     }).join('') : '<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-box-open"></i>No products yet for this game</div>';
 
     $('gContent').innerHTML =
@@ -90,15 +112,8 @@
     catch (e) { window.toast(e.message, 'err'); }
   };
 
-  document.addEventListener('DOMContentLoaded', async function () {
+  document.addEventListener('DOMContentLoaded', function () {
     if (window.initHeaderAuth) window.initHeaderAuth();
-    try {
-      const c = await (await fetch('/api/site-info')).json();
-      if (c.logo) {
-        const img = $('siteLogoImg'), tile = $('siteLogoTile');
-        if (img && tile) { img.src = c.logo; img.classList.remove('hidden'); tile.classList.add('hidden'); }
-      }
-    } catch (e) {}
     loadGame();
   });
 })();
