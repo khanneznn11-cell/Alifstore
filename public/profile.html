@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
+<script>try{localStorage.setItem('alif_ver','v10');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
 <title>My Account — ALIF.STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=8">
-<link rel="stylesheet" href="/css/base.css?v=8">
-<link rel="stylesheet" href="/css/layout.css?v=8">
-<link rel="stylesheet" href="/css/components.css?v=8">
-<link rel="stylesheet" href="/css/animations.css?v=8">
-<link rel="stylesheet" href="/css/responsive.css?v=8">
-<link rel="stylesheet" href="/css/xmas.css?v=8">
+<link rel="stylesheet" href="/css/variables.css?v=10">
+<link rel="stylesheet" href="/css/base.css?v=10">
+<link rel="stylesheet" href="/css/layout.css?v=10">
+<link rel="stylesheet" href="/css/components.css?v=10">
+<link rel="stylesheet" href="/css/animations.css?v=10">
+<link rel="stylesheet" href="/css/responsive.css?v=10">
+<link rel="stylesheet" href="/css/xmas.css?v=10">
+<link rel="stylesheet" href="/css/theme.css?v=10">
 <style>
 .prof-hero { background: var(--grad-hero); border-radius: 24px; padding: 24px; text-align: center; position: relative; overflow: hidden; margin-bottom: 16px; }
 .prof-avatar { width: 84px; height: 84px; border-radius: 24px; border: 3px solid var(--accent); object-fit: cover; background: var(--bg-elev); margin: 0 auto 10px; }
@@ -36,6 +37,9 @@
 .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: var(--text-muted); border-radius: 50%; transition: .2s; }
 .toggle-switch.on { background: rgba(34,197,94,.25); }
 .toggle-switch.on::after { transform: translateX(20px); background: var(--green); }
+html[data-theme="light"] .prof-hero { background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 55%, #ede9fe 100%); }
+html[data-theme="light"] .prof-stat { background: rgba(255,255,255,.7); }
+html[data-theme="light"] .prof-stat b, html[data-theme="light"] .prof-hero h2 { color: #0f172a !important; }
 </style>
 </head>
 <body class="page-enter" style="padding-bottom:24px">
@@ -49,13 +53,21 @@
 
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
-    <a href="/index.html" class="icon-btn"><i class="fa-solid fa-arrow-left"></i></a>
-    <div class="brand" onclick="location.href='/index.html'"><div class="brand-tile">A</div><span class="brand-name">ALIF.STORE</span></div>
+    <a href="/index.html" class="icon-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="brand" onclick="location.href='/index.html'">
+      <span class="brand-logo-wrap">
+        <img id="siteLogoImg" src="" class="brand-logo hidden" alt="logo">
+        <div id="siteLogoTile" class="brand-tile">A</div>
+        <svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg"><path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#b91c1c"/><path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#f1f5f9"/><circle cx="28" cy="9" r="4" fill="#f1f5f9"/></svg>
+      </span>
+      <span class="brand-name">ALIF.STORE</span>
+    </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" data-sound-toggle><i class="fa-solid fa-volume-high"></i></button>
-    <a href="/cart.html" class="icon-btn"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
-    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'"><i class="fa-solid fa-shield-halved"></i></button>
+    <button class="icon-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Theme"></button>
+    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
+    <button id="navAdminBtn" class="icon-btn hidden" onclick="location.href='/admin.html'" aria-label="Admin"><i class="fa-solid fa-shield-halved"></i></button>
   </div>
 </header>
 
@@ -163,9 +175,9 @@
   </div>
 </main>
 
-<script src="/js/core/sound.js?v=8"></script>
-<script src="/js/core/api.js?v=8"></script>
-<script src="/js/core/utils.js?v=8"></script>
-<script src="/js/profile.js?v=8"></script>
+<script src="/js/core/sound.js?v=10"></script>
+<script src="/js/core/api.js?v=10"></script>
+<script src="/js/core/utils.js?v=10"></script>
+<script src="/js/profile.js?v=10"></script>
 </body>
 </html>
