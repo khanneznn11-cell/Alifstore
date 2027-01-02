@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/css/animations.css?v=10">
 <link rel="stylesheet" href="/css/responsive.css?v=10">
 <link rel="stylesheet" href="/css/xmas.css?v=10">
+<link rel="stylesheet" href="/css/theme.css?v=10">
 </head>
 <body class="page-enter" style="padding-bottom:24px">
 
@@ -39,6 +40,7 @@
     </div>
   </div>
   <div class="header-actions">
+    <button class="icon-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Theme"></button>
     <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
     <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
@@ -49,9 +51,7 @@
 <main style="max-width:920px;margin:0 auto;padding:20px 16px 40px">
   <h1 style="font-size:22px;font-weight:900;margin-bottom:6px">Help Center</h1>
   <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">FAQs and support</p>
-
   <div id="faqList"><p style="font-size:12px;color:var(--text-dim)">Loading FAQs...</p></div>
-
   <div class="glass-strong" style="border-radius:18px;padding:18px;margin-top:20px;text-align:center">
     <p style="font-size:13px;font-weight:800;margin-bottom:6px">Still need help?</p>
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Open a support ticket from your profile.</p>
@@ -66,16 +66,8 @@
 document.addEventListener('DOMContentLoaded', async function () {
   if (window.initHeaderAuth) window.initHeaderAuth();
   try {
-    const c = await (await fetch('/api/site-info')).json();
-    if (c.logo) {
-      const img = document.getElementById('siteLogoImg'), tile = document.getElementById('siteLogoTile');
-      if (img && tile) { img.src = c.logo; img.classList.remove('hidden'); tile.classList.add('hidden'); }
-    }
-  } catch (e) {}
-  try {
     const list = await (await fetch('/api/faqs')).json();
-    const wrap = document.getElementById('faqList');
-    wrap.innerHTML = (list || []).map(function (f) {
+    document.getElementById('faqList').innerHTML = (list || []).map(function (f) {
       return '<div class="faq-item" style="background:var(--bg-glass);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden">' +
         '<div class="faq-q" style="display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:700;font-size:13px" onclick="toggleFaq(this)">' +
           '<div class="faq-ic" style="width:30px;height:30px;border-radius:9px;background:rgba(56,189,248,.15);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0"><i class="fa-solid fa-question"></i></div>' +
