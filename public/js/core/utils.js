@@ -65,7 +65,7 @@
     catch (e) { window.ALIF.logout(); return null; }
   };
 
-  // ============ THEME (light/dark) ============
+  // ============ THEME (light/dark) — auto injected on every page ============
   window.applyTheme = function () {
     try {
       const t = localStorage.getItem('alif_theme') || 'dark';
@@ -86,7 +86,26 @@
     } catch (e) {}
   };
 
-  // ============ SITE INFO (auto logo on every page) ============
+  window.ensureTheme = function () {
+    if (!document.getElementById('alifThemeCss')) {
+      const l = document.createElement('link');
+      l.id = 'alifThemeCss'; l.rel = 'stylesheet';
+      l.href = '/css/theme.css?v=10';
+      document.head.appendChild(l);
+    }
+    document.querySelectorAll('.header-actions').forEach(function (ha) {
+      if (ha.querySelector('[data-theme-toggle]')) return;
+      const b = document.createElement('button');
+      b.className = 'icon-btn';
+      b.setAttribute('data-theme-toggle', '');
+      b.setAttribute('aria-label', 'Theme');
+      b.addEventListener('click', window.toggleTheme);
+      ha.insertBefore(b, ha.firstChild);
+    });
+    window.applyTheme();
+  };
+
+  // ============ SITE INFO (auto logo) ============
   window.applySiteInfo = async function () {
     try {
       const c = await (await fetch('/api/site-info')).json();
@@ -95,9 +114,7 @@
         let tile = brand.querySelector('#siteLogoTile');
         if (!img && c.logo) {
           img = document.createElement('img');
-          img.id = 'siteLogoImg';
-          img.className = 'brand-logo';
-          img.alt = 'logo';
+          img.id = 'siteLogoImg'; img.className = 'brand-logo'; img.alt = 'logo';
           const wrap = brand.querySelector('.brand-logo-wrap');
           if (wrap) wrap.insertBefore(img, wrap.firstChild); else brand.insertBefore(img, brand.firstChild);
         }
@@ -117,11 +134,12 @@
   };
 
   window.initHeaderAuth = async function () {
+    window.ensureTheme();
     const loginBtn = document.getElementById('navLoginBtn');
     const profileBtn = document.getElementById('navProfileBtn');
     const adminBtn = document.getElementById('navAdminBtn');
     const avatarImg = document.getElementById('navAvatar');
-    if (!window.ALIF) return;
+    if (!window.ALIF) { window.applySiteInfo(); return; }
     let me = null;
     if (window.ALIF.isLoggedIn()) me = await window.validateSession();
     if (me) {
@@ -136,12 +154,11 @@
       if (adminBtn) adminBtn.classList.add('hidden');
     }
     window.applySiteInfo();
-    window.applyTheme();
   };
 
   window.initReveal = function () { document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); }); };
 
-  // run theme immediately on any page that loads utils.js
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.applyTheme);
-  else window.applyTheme();
+  // run theme + inject on any page that loads utils.js
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.ensureTheme(); window.applySiteInfo(); });
+  else { window.ensureTheme(); window.applySiteInfo(); }
 })();
