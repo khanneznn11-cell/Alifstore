@@ -17,6 +17,7 @@ load('./routes_auth');
 load('./routes_shop');
 load('./routes_order');
 load('./routes_chat');
+load('./routes_seed');
 load('./routes_admin1');
 load('./admin_api');
 load('./admin_api2');
