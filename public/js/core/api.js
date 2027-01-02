@@ -1,7 +1,5 @@
-
-// ALIF STORE — auth state + fetch wrapper
+'use strict';
 (function () {
-  'use strict';
   const TOKEN_KEY = 'alif_token';
   const USER_KEY  = 'alif_user';
 
