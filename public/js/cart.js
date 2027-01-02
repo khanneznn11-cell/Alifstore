@@ -139,9 +139,7 @@
         '<div class="copy-row" style="margin-bottom:10px"><code style="flex:1;font-size:11px;background:var(--key-bg);padding:8px 10px;border-radius:8px;color:var(--key-color);word-break:break-all">' + esc(m.address) + '</code>' +
         '<button class="btn-ghost" style="padding:8px 10px" onclick="copyText(\'' + esc(m.address) + '\')"><i class="fa-solid fa-copy"></i></button></div>';
     }
-    if (isUpi) {
-      html += '<p style="font-size:12px;font-weight:800;color:var(--green-soft);margin-bottom:6px">Pay exactly: ' + inr(state.total) + ' (' + usd(state.total) + ')</p>';
-    }
+    if (isUpi) html += '<p style="font-size:12px;font-weight:800;color:var(--green-soft);margin-bottom:6px">Pay exactly: ' + inr(state.total) + ' (' + usd(state.total) + ')</p>';
     if (m.instructions) html += '<p style="font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:10px">' + esc(m.instructions) + '</p>';
     html += '<label class="form-label">' + (isAuto ? 'TXID (64-char hash)' : 'Payment reference / UTR') + '</label><input id="payRef" class="input-box" style="margin-bottom:0" placeholder="' + (isAuto ? 'Paste transaction hash' : 'Enter reference') + '">';
     box.innerHTML = html;
