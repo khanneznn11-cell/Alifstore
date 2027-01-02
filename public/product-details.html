@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{localStorage.setItem('alif_ver','v8');}catch(e){}</script>
+<script>try{localStorage.setItem('alif_ver','v10');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050a18">
 <title>Product — ALIF.STORE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/variables.css?v=8">
-<link rel="stylesheet" href="/css/base.css?v=8">
-<link rel="stylesheet" href="/css/layout.css?v=8">
-<link rel="stylesheet" href="/css/components.css?v=8">
-<link rel="stylesheet" href="/css/animations.css?v=8">
-<link rel="stylesheet" href="/css/responsive.css?v=8">
-<link rel="stylesheet" href="/css/xmas.css?v=8">
+<link rel="stylesheet" href="/css/variables.css?v=10">
+<link rel="stylesheet" href="/css/base.css?v=10">
+<link rel="stylesheet" href="/css/layout.css?v=10">
+<link rel="stylesheet" href="/css/components.css?v=10">
+<link rel="stylesheet" href="/css/animations.css?v=10">
+<link rel="stylesheet" href="/css/responsive.css?v=10">
+<link rel="stylesheet" href="/css/xmas.css?v=10">
+<link rel="stylesheet" href="/css/theme.css?v=10">
 <style>
 body { padding-bottom: 24px; }
 .pd-hero { display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:16px; }
@@ -45,13 +46,14 @@ body { padding-bottom: 24px; }
 <header class="site-header">
   <div style="display:flex;align-items:center;gap:10px">
     <a href="/index.html" class="icon-btn"><i class="fa-solid fa-arrow-left"></i></a>
-    <div class="brand" onclick="location.href='/index.html'"><span class="brand-logo-wrap"><div class="brand-tile">A</div><svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg"><path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#dc2626"/><path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#ffffff"/><circle cx="28" cy="9" r="4" fill="#ffffff"/></svg></span><span class="brand-name">ALIF.STORE</span></div>
+    <div class="brand" onclick="location.href='/index.html'"><span class="brand-logo-wrap"><div class="brand-tile">A</div><svg class="xmas-cap" viewBox="0 0 32 28" xmlns="http://www.w3.org/2000/svg"><path d="M4 22 Q2 8 14 3 Q24 -1 28 8 Q20 10 18 22 Z" fill="#b91c1c"/><path d="M3 22 Q16 26 20 22 Q16 19 3 22 Z" fill="#f1f5f9"/><circle cx="28" cy="9" r="4" fill="#f1f5f9"/></svg></span><span class="brand-name">ALIF.STORE</span></div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" data-sound-toggle><i class="fa-solid fa-volume-high"></i></button>
-    <a href="/cart.html" class="icon-btn"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
+    <button class="icon-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Theme"></button>
+    <button class="icon-btn" data-sound-toggle aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <a href="/cart.html" class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartBadge" class="cart-badge hidden">0</span></a>
     <a id="navLoginBtn" href="/login.html" class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px">Log in</a>
-    <a id="navProfileBtn" href="/profile.html" class="hidden"><img id="navAvatar" src="" alt="" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
+    <a id="navProfileBtn" href="/profile.html" class="hidden" aria-label="Profile"><img id="navAvatar" src="" alt="" style="width:36px;height:36px;border-radius:12px;border:2px solid var(--accent);object-fit:cover"></a>
   </div>
 </header>
 
@@ -64,9 +66,9 @@ body { padding-bottom: 24px; }
   <div id="pdContent" class="hidden"></div>
 </main>
 
-<script src="/js/core/sound.js?v=8"></script>
-<script src="/js/core/api.js?v=8"></script>
-<script src="/js/core/utils.js?v=8"></script>
-<script src="/js/product.js?v=8"></script>
+<script src="/js/core/sound.js?v=10"></script>
+<script src="/js/core/api.js?v=10"></script>
+<script src="/js/core/utils.js?v=10"></script>
+<script src="/js/product.js?v=10"></script>
 </body>
 </html>
