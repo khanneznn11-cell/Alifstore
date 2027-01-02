@@ -1,5 +1,4 @@
 'use strict';
-// ALIF STORE — login.js (v7, no auto-redirect)
 (function () {
   let resetToken = null;
 
@@ -32,31 +31,21 @@
     const b = document.getElementById(btnId);
     if (!b) return;
     b.disabled = !!loading;
-    if (loading) {
-      b.dataset.orig = b.innerHTML;
-      b.innerHTML = '<span class="spinner"></span> ' + (text || 'Please wait...');
-    } else if (b.dataset.orig) {
-      b.innerHTML = b.dataset.orig;
-    }
+    if (loading) { b.dataset.orig = b.innerHTML; b.innerHTML = '<span class="spinner"></span> ' + (text || 'Please wait...'); }
+    else if (b.dataset.orig) b.innerHTML = b.dataset.orig;
   }
 
   function afterAuth(res) {
-    const u = Object.assign({}, res.user || {}, {
+    const userObj = Object.assign({}, res.user || {}, {
       email: res.email || (res.user && res.user.email) || '',
       role: res.role || (res.user && res.user.role) || 'user'
     });
-    window.ALIF.login(res.token, u);
+    window.ALIF.login(res.token, userObj);
     window.toast('Welcome back!', 'ok');
     const params = new URLSearchParams(location.search);
     const next = params.get('next');
-    if (next && next.startsWith('/') && !next.startsWith('//')) {
-      location.href = next;
-      return;
-    }
-    if (u.role === 'admin' || u.role === 'staff') {
-      location.href = '/admin.html';
-      return;
-    }
+    if (next && next.startsWith('/') && !next.startsWith('//')) return location.href = next;
+    if (userObj.role === 'admin' || userObj.role === 'staff') return location.href = '/admin.html';
     location.href = '/index.html';
   }
 
@@ -67,10 +56,7 @@
     if (!email || !password) return false;
     setLoading('loginBtn', true, 'Signing in...');
     try {
-      const res = await window.apiFetch('/api/login', {
-        method: 'POST',
-        body: JSON.stringify({ email: email, password: password })
-      });
+      const res = await window.apiFetch('/api/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       afterAuth(res);
     } catch (err) {
       window.toast(err.message || 'Login failed', 'err');
@@ -87,15 +73,9 @@
     if (password !== confirm) { window.toast('Passwords do not match', 'err'); return false; }
     setLoading('regBtn', true, 'Creating...');
     try {
-      await window.apiFetch('/api/register', {
-        method: 'POST',
-        body: JSON.stringify({ email: email, password: password })
-      });
+      await window.apiFetch('/api/register', { method: 'POST', body: JSON.stringify({ email, password }) });
       window.toast('Account created! Signing in...', 'ok');
-      const res = await window.apiFetch('/api/login', {
-        method: 'POST',
-        body: JSON.stringify({ email: email, password: password })
-      });
+      const res = await window.apiFetch('/api/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       afterAuth(res);
     } catch (err) {
       window.toast(err.message || 'Registration failed', 'err');
@@ -110,10 +90,7 @@
     if (!email) return false;
     setLoading('forgotBtn', true, 'Sending...');
     try {
-      const res = await window.apiFetch('/api/auth/forgot', {
-        method: 'POST',
-        body: JSON.stringify({ email: email })
-      });
+      const res = await window.apiFetch('/api/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) });
       window.toast(res.message || 'Reset link sent', 'ok');
       setLoading('forgotBtn', false);
       window.showTab('login');
@@ -132,10 +109,7 @@
     if (!resetToken) { window.toast('Invalid reset link', 'err'); return false; }
     setLoading('resetBtn', true, 'Resetting...');
     try {
-      const res = await window.apiFetch('/api/auth/reset', {
-        method: 'POST',
-        body: JSON.stringify({ token: resetToken, newPass: newPass })
-      });
+      const res = await window.apiFetch('/api/auth/reset', { method: 'POST', body: JSON.stringify({ token: resetToken, newPass }) });
       window.toast(res.message || 'Password reset — please login', 'ok');
       resetToken = null;
       history.replaceState(null, '', '/login.html');
@@ -150,14 +124,9 @@
 
   window.handleGoogleCredential = async function (response) {
     try {
-      const res = await window.apiFetch('/api/auth/google', {
-        method: 'POST',
-        body: JSON.stringify({ credential: response.credential })
-      });
+      const res = await window.apiFetch('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential: response.credential }) });
       afterAuth(res);
-    } catch (err) {
-      window.toast(err.message || 'Google login failed', 'err');
-    }
+    } catch (err) { window.toast(err.message || 'Google login failed', 'err'); }
   };
 
   async function initGoogle() {
@@ -168,37 +137,21 @@
       if (wrap) wrap.classList.remove('hidden');
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
+      script.async = true; script.defer = true;
       script.onload = function () {
         if (!window.google || !window.google.accounts) return;
-        window.google.accounts.id.initialize({
-          client_id: cfg.googleClientId,
-          callback: window.handleGoogleCredential
-        });
+        window.google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: window.handleGoogleCredential });
         const btn = document.getElementById('googleBtn');
-        if (btn) {
-          window.google.accounts.id.renderButton(btn, {
-            theme: 'filled_black', size: 'large', shape: 'pill',
-            text: 'continue_with', width: 320
-          });
-        }
+        if (btn) window.google.accounts.id.renderButton(btn, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 320 });
       };
       document.head.appendChild(script);
     } catch (e) {}
   }
 
-  // ---- init: NEVER auto-redirect away from login page ----
   document.addEventListener('DOMContentLoaded', function () {
     const params = new URLSearchParams(location.search);
     const rt = params.get('reset');
-    if (rt) {
-      resetToken = rt;
-      window.showTab('reset');
-      initGoogle();
-      return;
-    }
-    // always show login form — no bounce
+    if (rt) { resetToken = rt; window.showTab('reset'); initGoogle(); return; }
     window.showTab('login');
     initGoogle();
   });
