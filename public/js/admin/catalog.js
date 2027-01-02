@@ -38,9 +38,9 @@
   // ---- Products ----
   A.renderers.products = async function () {
     const list = await window.apiFetch('/api/admin/products');
-    A.cache.products = list || [];
-    el('admPanel').innerHTML = A.head('Products',
-      '<button class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px" onclick="ADM.productNew()">+ Add Product</button>') +
+    A.cache.products = list || [];el('admPanel').innerHTML = A.head('Products',
+  '<button class="btn-primary btn-shine" style="padding:8px 14px;font-size:12px" onclick="ADM.productNew()">+ Add Product</button>' +
+  '<button class="ent-pill" style="padding:8px 12px;font-size:11px;margin-left:8px" onclick="ADM.seedCatalog()"><i class="fa-solid fa-seedling"></i> Seed Catalog</button>') +
       A.table(['Img', 'Name', 'Game', 'Plans', 'Stock', 'Telegram', 'Status', 'Actions'], (list || []).map(function (p) {
         const stock = (p.plans || []).reduce(function (s, pl) { return s + Number(pl.stock || 0); }, 0);
         return '<tr><td>' + (p.img ? '<img src="' + esc(p.img) + '" style="width:40px;height:40px;border-radius:6px;object-fit:cover">' : '—') + '</td>' +
@@ -153,7 +153,15 @@
       catch (e) { toast(e.message, 'err'); }
     });
   };
-
+  A.seedCatalog = function () {
+  A.askConfirm('Seed all games + products + plans (skips existing)?', async function () {
+    try {
+      const res = await window.apiFetch('/api/admin/seed-catalog', { method: 'POST' });
+      A.toast('Seeded: ' + res.added.games + ' games, ' + res.added.products + ' products, ' + res.added.plans + ' plans', 'ok');
+      A.renderers.products();
+    } catch (e) { A.toast(e.message, 'err'); }
+  });
+};
   // ---- Inventory ----
   A.renderers.inventory = async function () {
     const products = await window.apiFetch('/api/admin/products');
